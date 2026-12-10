@@ -2515,7 +2515,7 @@ function hotBox(L,slotLbl){
     +`<div class="bc up"><div class="bct">👍 붐업 <small>잘 잡히는 지역·스팟</small></div>${up.map(x=>row(x,'u')).join('')||'<div class="bem">기록 없음</div>'}</div>`
     +`<div class="bc dn"><div class="bct">👎 붐다운 <small>헛걸음 많은 지역·스팟</small></div>${dn.map(x=>row(x,'d')).join('')||'<div class="bem">기록 없음</div>'}</div>`
     +`</div>`
-    +(loss.length?`<div class="blh">💸 기다리느라 손해 본 곳 <small>대기 시간 × 인천 평균</small></div>`
+    +(loss.length?`<div class="blh">💸 기다리느라 손해 본 곳 <small>대기 시간 × ${hrLossSrc()} ${won(hrLoss())}/시간</small></div>`
       +loss.map(x=>`<div class="brw"><b>${labFull(x)}</b><span>${r1(x.w)}분 · ${won(x.w*hrLoss()/60)}</span></div>`).join(''):'')
     +`</div>`;
 }
