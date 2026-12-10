@@ -1773,6 +1773,7 @@ function cxInit(){
 // 시외 기준점(거점/내 위치)에서 가까운 인천 지역 → 바로 복귀했을 때 영업 시작까지 걸리는 시간
 function cxCalc(noSave){
   const cbEl=document.getElementById('cxCb');
+  if(!cbEl)return;   // 시외 계산 영역이 아직 화면에 없을 때는 건너뜄요(다른 화면에서 배율을 바꿨 때 오류 방지)
   if(!noSave){st.calc=st.calc||{};st.calc.cb=cbEl.value;save()}
   const now=incNow(),D=incDet(now.d,now.s),M=D.M,B=Math.round(D.v),pm=B/60,mw=v=>r1(v/10000)+'만';
   const mTag=M===1?'':` × 배율 ${r1(M)} = ${mw(B)}/시간`;
@@ -2387,14 +2388,14 @@ function setHourly(){const v=id=>parseFloat(document.getElementById(id).value);c
 function setIncAvg(){const h=document.getElementById('cfgH'),s=document.getElementById('cfgS');if(h)h.value=CFG_DEF.hourly/10000;if(s)s.value=CFG_DEF.speed;st.cfg.hourly=CFG_DEF.hourly;st.cfg.speed=CFG_DEF.speed;st.cfg.hourlyUser=0;st.cfg.v=3;save();calRefresh();render();toast('인천 평균(2.5만원/시간 · 53.1km/h)으로 맞췄어요')}
 function multLineHtml(){return `💸 손실·기대수입 <b>${won(hrRate())}/시간</b> · 운행 <b>${won(hrRide())}/시간</b><br><small style="font-weight:400;color:var(--sub)">${hrLossSrc()} ${won(hrBase())} × 배율 ${mult()} · 운행 목표 ${won(hr())} × 배율 ${mult()}${hrUserSet()?' · 위 칸에 넣은 값':' · 위 칸 비우면 달력 실측 평균'}</small>`}
 // 배율 입력: 칸에 치는 동안 바로 저장·재계산(포커스 유지), 칸을 비우거나 0 이하를 넣고 나가면 2.5로 되돌려요
+// 배율 입력 중에는 문구·시외 카드를 가볍게 다시 계산하고(입력칸 포커스를 잃지 않게), 확정(칸 밖으로 나가기·바로가기 버튼)에는 화면 전체를 다시 그려요
 function setMult(v){const x=parseFloat(v);if(x>0&&isFinite(x)){st.cfg.mult=x;save()}const el=document.getElementById('multLine');if(el)el.innerHTML=multLineHtml();cxCalc(true)}
 function multDone(){
-  const el=document.getElementById('cfgM'),x=parseFloat(el&&el.value);
-  if(!(x>0)||!isFinite(x)){st.cfg.mult=2.5;save();render();toast('배율은 0보다 커야 해요 — 2.5로 되돌렸어요');return}
-  st.cfg.mult=x;save();render();
+  const el=document.getElementById('cfgM'),x=parseFloat(el&&el.value),bad=!(x>0)||!isFinite(x);
+  st.cfg.mult=bad?2.5:x;save();render();cxCalc(true);
+  if(bad)toast('배율은 0보다 커야 해요 — 2.5로 되돌렸어요');
 }
-function multSet(v){st.cfg.mult=v;save();render()}
-function setMult(v){const x=parseFloat(v);if(x>0){st.cfg.mult=x;save()}const el=document.getElementById('multLine');if(el)el.innerHTML=multLineHtml();cxCalc(true)}
+function multSet(v){st.cfg.mult=v;save();render();cxCalc(true)}
 function cfgHtml(){return `<div class="info cfg">💰 시간당 목표 <input id="cfgH" type="number" step="0.1" min="0" inputmode="decimal" value="${hr()/10000}"> 만원 · 평균속도 <input id="cfgS" type="number" step="0.1" min="0" inputmode="decimal" value="${spdF()}"> km/h <button onclick="setHourly()">적용</button> <button type="button" onclick="setIncAvg()" style="background:#1d2b38;color:var(--tx);border:1px solid var(--line);font-weight:600">🏙 인천 평균</button><div style="width:100%;font-size:11px;color:var(--sub);line-height:1.45">기본값: 인천 야간 추정 평균 2.5만/시간 · 인천시 심야(22~05시) 평균속도 53.1km/h (2024 도시교통기초조사)</div><div style="width:100%;font-size:11px;color:var(--tx);line-height:1.45">💸 실측 보정 배율 <input id="cfgM" type="number" step="0.1" min="0" inputmode="decimal" value="${mult()}" style="width:62px;padding:6px 0;text-align:center;display:inline-block" oninput="setMult(this.value)" onchange="multDone()"> 배 <button type="button" onclick="multSet(2.5)" style="background:#1d2b38;color:var(--tx);border:1px solid var(--line);font-weight:600">2.5</button> <button type="button" onclick="multSet(1)" style="background:#1d2b38;color:var(--tx);border:1px solid var(--line);font-weight:600">1</button> <div style="font-size:11px;color:${hrUserSet()?'var(--tx)':'#ffd166'};line-height:1.45" id="multLine">${multLineHtml()}</div></div><label style="display:flex;gap:6px;align-items:center;width:100%;margin-top:4px"><input type="checkbox" style="width:auto;padding:0" ${autoNav()?'checked':''} onchange="setAutoNav(this.checked)"> 🧭 출발·콜 잡음 때 네이버지도 내비 자동 실행</label></div>`}
 function setStatSlot(s){statSlot=s;renderStats()}
 function agg(l){
