@@ -1773,7 +1773,7 @@ function cxInit(){
 // 시외 기준점(거점/내 위치)에서 가까운 인천 지역 → 바로 복귀했을 때 영업 시작까지 걸리는 시간
 function cxCalc(noSave){
   const cbEl=document.getElementById('cxCb');
-  if(!cbEl)return;   // 시외 계산 영역이 아직 화면에 없을 때는 건너뜄요(다른 화면에서 배율을 바꿨 때 오류 방지)
+  if(!cbEl)return;   // 시외 계산 영역이 아직 화면에 없으면 cxCalc를 건너뜁니다(다른 화면에서 배율을 바꿔도 오류 없이)
   if(!noSave){st.calc=st.calc||{};st.calc.cb=cbEl.value;save()}
   const now=incNow(),D=incDet(now.d,now.s),M=D.M,B=Math.round(D.v),pm=B/60,mw=v=>r1(v/10000)+'만';
   const mTag=M===1?'':` × 배율 ${r1(M)} = ${mw(B)}/시간`;
@@ -2508,7 +2508,7 @@ function waitTop(L){
   const a=placeAgg(L).filter(x=>x.wn>=2).sort((x,y)=>y.w/y.wn-x.w/x.wn||y.n-x.n);
   return a[0]||null;
 }
-// ① 대기 손실 ↔ 운행 수입: 둘 다 같은 인천 평균 시간당 목표로 환산
+// ① 대기 손실 ↔ 운행 수입: 둘 다 같은 배율을 곱해 비교해요(대기·이동은 실측 기준단가×배율, 운행은 목표 단가×배율)
 function lossBox(L,T,slName){
   const top=waitTop(L),same=Math.round(hrRate())===Math.round(hrRide());
   let h=`<div class="wcard"><div class="wch">💸 대기 손실 <small>${statRangeLbl()} · ${slName} · ${mult()===1?`${hrLossSrc()} ${won(hrRate())}/시간`:`${hrLossSrc()} ${won(hrBase())}/시간 × 배율 ${mult()} = ${won(hrRate())}/시간`} 기준</small></div>`
@@ -2622,7 +2622,7 @@ function dowTable(L){
 }
 let cfgOpen=false,dayOpen=false;
 function cfgBox(){
-  return `<details class="allsp cfgbox" id="cfgBox"${cfgOpen?' open':''} ontoggle="cfgOpen=this.open"><summary>⚙️ 계산 기준 설정 (시간당 목표·평균속도·내비 자동 실행)</summary>${cfgHtml()}</details>`;
+  return `<details class="allsp cfgbox" id="cfgBox"${cfgOpen?' open':''} ontoggle="cfgOpen=this.open"><summary>⚙️ 계산 기준 설정 (시간당 목표·보정 배율·평균속도·내비 자동 실행)</summary>${cfgHtml()}</details>`;
 }
 function renderStats(){
   const el=document.getElementById('viewStats');
@@ -2650,7 +2650,7 @@ function renderStats(){
   h+=dowTable(L);                                             // ③ 요일별 — 어느 요일이 잘 되나
   h+=dayTable(L);                                              // ④ 일별 — 얼마나 됐나
   h+=`<button class="btn2" onclick="copyCsv()">📋 전체 기록 CSV 복사 (엑셀용)</button>`;
-  h+=`<p class="note">※ 대기·이동 손실은 <b>${mult()===1?`${hrLossSrc()} ${won(hrRate())}/시간`:`${hrLossSrc()} ${won(hrBase())}/시간 × 배율 ${mult()} = ${won(hrRate())}/시간`}</b>, 운행 수입은 ${mult()===1?'목표 '+won(hr())+'/시간':'목표 '+won(hr())+' × 배율 '+mult()+' = '+won(hrRide())+'/시간'}으로 환산한 금액이에요(운행 수입에도 같은 배율을 곱해요). ${hrUserSet()?'':'기준단가는 설정에서 직접 넣은 값이 먼저이고, 비우면 근무 달력 기록의 실측 평균을 써요. '}배율은 설정(⚙️ 계산 기준 설정)에서 바꿀 수 있고 1로 두면 기준단가 그대로예요. 대기 = 도착 후 탑승(또는 다음 스팟)까지 기다린 시간, 운행 = 탑승을 누른 뒤 📍 도착(또는 다음 출발)을 누를 때까지의 시간. 운행 시간을 재기 전(기록 없음)의 기록은 운행 합계에서 빠지고 '-'로 보여요. 손님을 태우고 달린 시간은 손실이 아니라 수입으로 잡혀요.</p>`;
+  h+=`<p class="note">※ 대기·이동 손실은 <b>${mult()===1?`${hrLossSrc()} ${won(hrRate())}/시간`:`${hrLossSrc()} ${won(hrBase())}/시간 × 배율 ${mult()} = ${won(hrRate())}/시간`}</b>, 운행 수입은 ${mult()===1?'목표 '+won(hr())+'/시간':'목표 '+won(hr())+' × 배율 '+mult()+' = '+won(hrRide())+'/시간'}으로 환산한 금액이에요(운행 수입에도 같은 배율을 곱해요). 손님 태운 실제 요금·달력 매출·실제 시간당 실적은 기록값 그대로예요(배율 없음). ${hrUserSet()?'':'기준단가는 설정에서 직접 넣은 값이 먼저이고, 비우면 근무 달력 기록의 실측 평균을 써요. '}배율은 설정(⚙️ 계산 기준 설정)에서 바꿀 수 있고 1로 두면 기준단가 그대로예요. 대기 = 도착 후 탑승(또는 다음 스팟)까지 기다린 시간, 운행 = 탑승을 누른 뒤 📍 도착(또는 다음 출발)을 누를 때까지의 시간. 운행 시간을 재기 전(기록 없음)의 기록은 운행 합계에서 빠지고 '-'로 보여요. 손님을 태우고 달린 시간은 손실이 아니라 수입으로 잡혀요.</p>`;
   h+=cfgBox();
   h+=backupHtml();
   el.innerHTML=h;
