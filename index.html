@@ -1733,15 +1733,15 @@ function calSign(d){
 function calAutoLoad(){
   try{
     if(!window.fetch||location.protocol==='file:')return;
-    fetch('calendar-data.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok){if(location.search.indexOf('dbg')>=0)incInfo('DBG HTTP '+r.status);return null}return r.json()}).then(d=>{
-      if(!d||d.app!=='taxi-cal'||!d.months){if(location.search.indexOf('dbg')>=0)incInfo('DBG not-cal');return}
+    fetch('calendar-data.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
+      if(!d||d.app!=='taxi-cal'||!d.months)return;
       const sig=calSign(d);
       if(st.calAutoSig===sig&&st.incMeta&&st.incMeta.auto)return;   // 같은 기록이 이미 반영돼 있어요
-      if(!calApply(d,{auto:1,sig})){if(location.search.indexOf('dbg')>=0)incInfo('DBG no-rows');return}
+      if(!calApply(d,{auto:1,sig}))return;
       save();calRefresh();
       const m=st.incMeta;
       toast(`📅 근무 달력 기록 자동 반영 · ${m.from.slice(5)}~${m.to.slice(5)} 근무 ${m.days}일 ${m.hours}시간 → ${m.n}칸`);
-    }).catch(e=>{if(location.search.indexOf('dbg')>=0)incInfo('DBG err '+(e&&e.message||e))});
+    }).catch(()=>{});
   }catch(e){}
 }
 function incClear(){ask('요일·시간대별 기대수입 표와 누적한 달력 기록을 모두 비울까요?',()=>{st.calRaw={};st.inc={};st.incUser={};st.calInc={};st.incAvg={};st.incMeta=null;st.calAutoSig='';save();calRefresh()})}
