@@ -1537,7 +1537,7 @@ function incBaseDet(d,s){
   return {v:w>0?base*(1-w)+my.hourly*w:base,src,base,w,my};
 }
 // 실제 계산에 쓰는 기대수입: 기준단가에 실측 보정 배율을 곱해요(배율 1이면 기준단가 그대로)
-function incDet(d,s){const D=incBaseDet(d,s),M=mult();return {v:D.v*M,src:D.src,base:D.base*M,w:D.w,my:D.my}}
+function incDet(d,s){const D=incBaseDet(d,s),M=mult();return {v:D.v*M,v0:D.v,src:D.src,base:D.base,w:D.w,my:D.my,M}}
 function incRate(d,s){return incDet(d,s).v}
 function incFb(d,s){if(s==null){s=d;d=incNow().d}return incBaseDet(d,s).v/10000}
 function incSet(d,s,v){st.inc=st.inc||{};st.incUser=st.incUser||{};const x=parseFloat(v),k=d+'_'+s;if(x>0){st.inc[k]=x;st.incUser[k]=x}else{delete st.incUser[k];const cv=st.calInc&&st.calInc[k];if(cv>0)st.inc[k]=cv;else delete st.inc[k]}save();cxCalc()}
@@ -1771,13 +1771,14 @@ function cxInit(){
 function cxCalc(noSave){
   const cbEl=document.getElementById('cxCb');
   if(!noSave){st.calc=st.calc||{};st.calc.cb=cbEl.value;save()}
-  const now=incNow(),D=incDet(now.d,now.s),B=D.v,pm=B/60,mw=v=>r1(v/10000)+'만';
+  const now=incNow(),D=incDet(now.d,now.s),M=D.M,B=Math.round(D.v),pm=B/60,mw=v=>r1(v/10000)+'만';
+  const mTag=M===1?'':` × 배율 ${r1(M)} = ${mw(B)}/시간`;
   let src;
-  if(D.src==='my')src=`직접 넣은 값 ${mw(D.base)}`;
-  else if(D.w>0)src=`${D.src==='cal'?'달력 평균':'추정'} ${mw(D.base)} + 내 기록 ${Math.round(D.w*100)}%(${D.my.n}건) 반영 → ${mw(B)}/시간`;
-  else src=`${D.src==='cal'?'달력 평균':'추정'} ${mw(D.base)}/시간`+(D.src==='est'?'(추정치 · 기록이 쌓이면 최대 80%까지 자동 반영)':'');
+  if(D.src==='my')src=`직접 넣은 값 ${mw(D.base)}/시간${mTag}`;
+  else if(D.w>0)src=`${D.src==='cal'?'달력 평균':'추정'} ${mw(D.base)} + 내 기록 ${Math.round(D.w*100)}%(${D.my.n}건) 반영 → ${mw(D.v0)}/시간${mTag}`;
+  else src=`${D.src==='cal'?'달력 평균':'추정'} ${mw(D.base)}/시간${mTag}`+(D.src==='est'?'(추정치 · 기록이 쌓이면 최대 80%까지 자동 반영)':'');
   document.getElementById('cxDef').textContent=` (지금 ${mw(B)})`;
-  document.getElementById('cxNow').innerHTML=`<div class="verdict" style="margin-top:8px">🏙 지금 인천 영업 기대 <b>${won(B)}/시간</b><small>${INC_D[now.d]}요일 ${SLN[now.s]} 기준 · ${src} · 분당 ${won(pm)}${mult()!==1?` · 배율 ${mult()} 적용`:""}</small></div>`;
+  document.getElementById('cxNow').innerHTML=`<div class="verdict" style="margin-top:8px">🏙 지금 인천 영업 기대 <b>${won(B)}/시간</b><small>${INC_D[now.d]}요일 ${SLN[now.s]} 기준 · ${src} · 분당 ${won(pm)}</small></div>`;
   const cb=(parseFloat(cbEl.value)||0)*10000;
   // 지금 기다릴지 vs 바로 복귀할지 — 거리·내 시외 대기 기록·지금 시각을 함께 봄
   const km=parseFloat(document.getElementById('cxKm').value)||0;
