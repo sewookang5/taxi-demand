@@ -508,6 +508,11 @@ function logSlot(l){return SLOTS.some(s=>s.id===l.slot)?l.slot:slotOf(new Date(l
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 const r1=v=>v==null?'-':(Math.round(v*10)/10).toString().replace(/\.0$/,'');
 const hr=()=>st.cfg.hourly||CFG_DEF.hourly;
+// 대기·이동 손실에 쓰는 시간당 단가: 설정에서 직접 넣은 값 > 달력 실측 평균 > 인천 추정 평균
+const hrLossCal=()=>{const m=st.incMeta;return (m&&m.avg>0)?Math.round(m.avg):null};
+const hrUserSet=()=>!!(st.cfg&&st.cfg.hourlyUser&&st.cfg.hourly>0);
+const hrLoss=()=>hrUserSet()?st.cfg.hourly:(hrLossCal()!=null?hrLossCal():hr());
+const hrLossSrc=()=>hrUserSet()?'직접 설정':(hrLossCal()!=null?'달력 실측 평균':'인천 추정 평균');
 const spdF=()=>st.cfg.speed||CFG_DEF.speed;
 const kmOf=x=>{
   if(x.from!=='out'&&x.to!=='out'&&LL[x.from]&&LL[x.to])return x.from===x.to?2:hav(LL[x.from],LL[x.to])*1.3;
@@ -844,13 +849,13 @@ function holdLimit(k,sp){
 function updateHold(){
   const a=st.active,el=document.getElementById('holdMsg');
   const tc=document.getElementById('tcost');
-  if(a&&!a.t1&&tc){const m=(Date.now()-a.t0)/60000,km=m/60*spdF();tc.innerHTML=`💸 이동 시간 환산 <b>약 ${won(m*hr()/60)}</b> <small>(시간당 ${won(hr())} 기준 · 약 ${r1(km)}km 추정)</small>`}
+  if(a&&!a.t1&&tc){const m=(Date.now()-a.t0)/60000,km=m/60*spdF();tc.innerHTML=`💸 이동 시간 환산 <b>약 ${won(m*hrLoss()/60)}</b> <small>(시간당 ${won(hrLoss())} · ${hrLossSrc()} 기준 · 약 ${r1(km)}km 추정)</small>`}
   if(!a||!a.t1||!el)return;
   const wc=document.getElementById('wcost');
   if(wc){
     const tv=(a.t1-a.t0)/60000,w=(Date.now()-a.t1)/60000;
-    const tcost=tv*hr()/60,wcost=w*hr()/60;
-    wc.innerHTML=`💸 이 콜에 쓴 돈 <b>약 ${won(tcost+wcost)}</b> <small>(이동 ${won(tcost)} + 대기 ${won(wcost)} · 시간당 ${won(hr())} 기준)</small>`;
+    const tcost=tv*hrLoss()/60,wcost=w*hrLoss()/60;
+    wc.innerHTML=`💸 이 콜에 쓴 돈 <b>약 ${won(tcost+wcost)}</b> <small>(이동 ${won(tcost)} + 대기 ${won(wcost)} · 시간당 ${won(hrLoss())} · ${hrLossSrc()} 기준)</small>`;
   }
   const h=holdLimit(a.to,a.toSpot),remain=h.m*60000-(Date.now()-a.t1);
   const nt=topSpots(a.to)[0];
@@ -1708,7 +1713,7 @@ function calApply(d,opt){
   if(opt&&opt.auto){st.incMeta.auto=1;st.calAutoSig=opt.sig||''}
   return a;
 }
-function calRefresh(){document.getElementById('incGrid').innerHTML=cxGrid();incInfo();cxCalc(true)}
+function calRefresh(){document.getElementById('incGrid').innerHTML=cxGrid();incInfo();cxCalc(true);if(view==='stats')renderStats()}
 function calImport(inp){
   const f=inp.files&&inp.files[0];if(!f)return;
   const r=new FileReader();
@@ -2366,9 +2371,9 @@ function inStatRange(l){
 function setStatRange(k){if(!STATR.some(r=>r[0]===k))return;statRange=k;try{localStorage.setItem(STATR_KEY,statRange)}catch(e){}renderStats()}
 function rangeCtl(){return `<div class="ctl">`+STATR.map(([k,n])=>`<button class="${statRange===k?'on':''}" onclick="setStatRange('${k}')">${n}</button>`).join('')+`</div>`}
 function rangeHead(n,total){return `<div class="rhead">📅 <b>${statRangeLbl()}</b> · ${n}건`+(statRange==='all'?'':` <span>· 전체 ${total}건</span>`)+`</div>`}
-function setHourly(){const v=id=>parseFloat(document.getElementById(id).value);const h=v('cfgH'),sp=v('cfgS');if(!(h>0&&sp>0)){toast('모든 값은 0보다 커야 해요 (시간당 목표는 만원 단위)');return}st.cfg.hourly=Math.round(h*10000);st.cfg.speed=sp;save();render()}
-function setIncAvg(){const h=document.getElementById('cfgH'),s=document.getElementById('cfgS');if(h)h.value=CFG_DEF.hourly/10000;if(s)s.value=CFG_DEF.speed;st.cfg.hourly=CFG_DEF.hourly;st.cfg.speed=CFG_DEF.speed;st.cfg.v=3;save();render();toast('인천 평균(2.5만원/시간 · 53.1km/h)으로 맞췄어요')}
-function cfgHtml(){return `<div class="info cfg">💰 시간당 목표 <input id="cfgH" type="number" step="0.1" min="0" inputmode="decimal" value="${hr()/10000}"> 만원 · 평균속도 <input id="cfgS" type="number" step="0.1" min="0" inputmode="decimal" value="${spdF()}"> km/h <button onclick="setHourly()">적용</button> <button type="button" onclick="setIncAvg()" style="background:#1d2b38;color:var(--tx);border:1px solid var(--line);font-weight:600">🏙 인천 평균</button><div style="width:100%;font-size:11px;color:var(--sub);line-height:1.45">기본값: 인천 야간 추정 평균 2.5만/시간 · 인천시 심야(22~05시) 평균속도 53.1km/h (2024 도시교통기초조사)</div><label style="display:flex;gap:6px;align-items:center;width:100%;margin-top:4px"><input type="checkbox" style="width:auto;padding:0" ${autoNav()?'checked':''} onchange="setAutoNav(this.checked)"> 🧭 출발·콜 잡음 때 네이버지도 내비 자동 실행</label></div>`}
+function setHourly(){const v=id=>parseFloat(document.getElementById(id).value);const h=v('cfgH'),sp=v('cfgS');if(!(h>0&&sp>0)){toast('모든 값은 0보다 커야 해요 (시간당 목표는 만원 단위)');return}st.cfg.hourly=Math.round(h*10000);st.cfg.hourlyUser=1;st.cfg.speed=sp;save();calRefresh();render();toast('대기·이동 손실도 직접 넣은 시간당 값으로 계산해요')}
+function setIncAvg(){const h=document.getElementById('cfgH'),s=document.getElementById('cfgS');if(h)h.value=CFG_DEF.hourly/10000;if(s)s.value=CFG_DEF.speed;st.cfg.hourly=CFG_DEF.hourly;st.cfg.speed=CFG_DEF.speed;st.cfg.hourlyUser=0;st.cfg.v=3;save();calRefresh();render();toast('인천 평균(2.5만원/시간 · 53.1km/h)으로 맞췄어요')}
+function cfgHtml(){return `<div class="info cfg">💰 시간당 목표 <input id="cfgH" type="number" step="0.1" min="0" inputmode="decimal" value="${hr()/10000}"> 만원 · 평균속도 <input id="cfgS" type="number" step="0.1" min="0" inputmode="decimal" value="${spdF()}"> km/h <button onclick="setHourly()">적용</button> <button type="button" onclick="setIncAvg()" style="background:#1d2b38;color:var(--tx);border:1px solid var(--line);font-weight:600">🏙 인천 평균</button><div style="width:100%;font-size:11px;color:var(--sub);line-height:1.45">기본값: 인천 야간 추정 평균 2.5만/시간 · 인천시 심야(22~05시) 평균속도 53.1km/h (2024 도시교통기초조사)</div><div style="width:100%;font-size:11px;color:${hrUserSet()?'var(--tx)':'#ffd166'};line-height:1.45">💸 대기·이동 손실 단가: <b>${won(hrLoss())}/시간</b> (${hrLossSrc()})${hrUserSet()?' · 위 칸에 넣은 값':' · 위 칸에 값을 넣고 적용하면 그 값이 우선, 비워 두면 달력 실측 평균'}</div><label style="display:flex;gap:6px;align-items:center;width:100%;margin-top:4px"><input type="checkbox" style="width:auto;padding:0" ${autoNav()?'checked':''} onchange="setAutoNav(this.checked)"> 🧭 출발·콜 잡음 때 네이버지도 내비 자동 실행</label></div>`}
 function setStatSlot(s){statSlot=s;renderStats()}
 function agg(l){
   const n=l.length,ok=l.filter(x=>x.ok).length;
@@ -2376,8 +2381,8 @@ function agg(l){
   const fl=l.filter(x=>x.fare!=null),fs=fl.reduce((a,x)=>a+x.fare,0);
   const pt=l.filter(x=>!x.ok||x.fare!=null).reduce((a,x)=>a+x.travel+(x.wait||0),0);
   const wsum=l.reduce((a,x)=>a+(x.wait||0),0);                          // 기다린 시간 합(분)
-  const wl=wsum*hr()/60;                                                // 대기 손실 = 대기 분 × 시간당 목표
-  const tl=l.reduce((a,x)=>a+x.travel,0)*hr()/60;
+  const wl=wsum*hrLoss()/60;                                                // 대기 손실 = 대기 분 × 시간당 단가(직접 설정 > 달력 실측 > 추정)
+  const tl=l.reduce((a,x)=>a+x.travel,0)*hrLoss()/60;
   const rl=l.filter(x=>x.ride!=null&&x.ride>=0),rsum=rl.reduce((a,x)=>a+x.ride,0);  // 운행 시간(탑승~📍 도착) 합
   const km=l.reduce((a,x)=>a+kmOf(x),0);
   const calls=l.filter(x=>kindOf(x)==='call').length,hails=l.filter(x=>kindOf(x)==='hail').length,rides=l.filter(x=>kindOf(x)==='ride').length;
@@ -2482,13 +2487,13 @@ function waitTop(L){
 }
 // ① 대기 손실 ↔ 운행 수입: 둘 다 같은 인천 평균 시간당 목표로 환산
 function lossBox(L,T,slName){
-  const top=waitTop(L);
-  let h=`<div class="wcard"><div class="wch">💸 대기 손실 <small>${statRangeLbl()} · ${slName} · 인천 평균 시간당 ${won(hr())} 기준</small></div>`
+  const top=waitTop(L),same=Math.round(hrLoss())===Math.round(hr());
+  let h=`<div class="wcard"><div class="wch">💸 대기 손실 <small>${statRangeLbl()} · ${slName} · ${hrLossSrc()} ${won(hrLoss())}/시간 기준</small></div>`
     +`<div class="wcbig">${won(T.wloss)}</div>`
-    +`<div class="wcmeta">총 대기 <b>${dur(T.wsum)}</b> · 콜당 평균 <b>${T.wt!=null?r1(T.wt)+'분':'-'}</b>`
+    +`<div class="wcmeta">총 대기 <b>${dur(T.wsum)}</b> · 콜당 평균 <b>${T.wt!=null?r1(T.wt)+'분':'-'}</b> · 1분 <b>${won(hrLoss()/60)}</b>`
     +(top?` · 가장 오래 <b>${placeLbl(top.k,top.sp)}</b> ${r1(top.w/top.wn)}분`:'')+`</div>`
     +`<div class="wcv"><span>🚕 운행 수입 <b class="gv">${T.rn?won(T.rmoney):'-'}</b></span><small>${T.rn?`운행 ${dur(T.rsum)} · 탑승 ${T.ok}건 중 ${T.rn}건 기록`:(T.ok?'운행 시간 기록 없음 · 📍 도착을 누르면 쌓여요':'아직 탑승 기록이 없어요')}</small></div>`
-    +`<div class="wcf">같은 잣대로: 대기 ${dur(T.wsum)} = <b style="color:var(--r)">${won(T.wloss)}</b> 손실 · 운행 ${T.rn?dur(T.rsum)+' = <b style="color:var(--g)">'+won(T.rmoney)+'</b>':'-'} 수입</div></div>`;
+    +`<div class="wcf">${same?'같은 잣대로':'대기·이동은 '+hrLossSrc()+' '+won(hrLoss())+'/시간, 운행은 목표 '+won(hr())+'/시간 기준'}: 대기 ${dur(T.wsum)} = <b style="color:var(--r)">${won(T.wloss)}</b> 손실 · 운행 ${T.rn?dur(T.rsum)+' = <b style="color:var(--g)">'+won(T.rmoney)+'</b>':'-'} 수입</div></div>`;
   return h;
 }
 function hotBox(L,slotLbl){
@@ -2511,7 +2516,7 @@ function hotBox(L,slotLbl){
     +`<div class="bc dn"><div class="bct">👎 붐다운 <small>헛걸음 많은 지역·스팟</small></div>${dn.map(x=>row(x,'d')).join('')||'<div class="bem">기록 없음</div>'}</div>`
     +`</div>`
     +(loss.length?`<div class="blh">💸 기다리느라 손해 본 곳 <small>대기 시간 × 인천 평균</small></div>`
-      +loss.map(x=>`<div class="brw"><b>${labFull(x)}</b><span>${r1(x.w)}분 · ${won(x.w*hr()/60)}</span></div>`).join(''):'')
+      +loss.map(x=>`<div class="brw"><b>${labFull(x)}</b><span>${r1(x.w)}분 · ${won(x.w*hrLoss()/60)}</span></div>`).join(''):'')
     +`</div>`;
 }
 // 잘 나온 지역: 그 날/요일에 탑승 성공(ok)한 콜을 '콜을 잡은 자리'(cntK)로 묶어 가장 많이 잡힌 곳 하나.
@@ -2622,7 +2627,7 @@ function renderStats(){
   h+=dowTable(L);                                             // ③ 요일별 — 어느 요일이 잘 되나
   h+=dayTable(L);                                              // ④ 일별 — 얼마나 됐나
   h+=`<button class="btn2" onclick="copyCsv()">📋 전체 기록 CSV 복사 (엑셀용)</button>`;
-  h+=`<p class="note">※ 대기 손실과 운행 수입은 모두 인천 평균 시간당 목표(${won(hr())})로 환산한 금액이에요. 대기 = 도착 후 탑승(또는 다음 스팟)까지 기다린 시간, 운행 = 탑승을 누른 뒤 📍 도착(또는 다음 출발)을 누를 때까지의 시간. 운행 시간을 재기 전(기록 없음)의 기록은 운행 합계에서 빠지고 '-'로 보여요. 손님을 태우고 달린 시간은 손실이 아니라 수입으로 잡혀요.</p>`;
+  h+=`<p class="note">※ 대기·이동 손실은 <b>${hrLossSrc()} ${won(hrLoss())}/시간</b>, 운행 수입은 목표 ${won(hr())}/시간으로 환산한 금액이에요. ${hrUserSet()?'':'설정에서 시간당 값을 직접 넣으면 그 값이 우선이고, 넣지 않으면 근무 달력 기록에서 나온 실측 평균을 써요. '}대기 = 도착 후 탑승(또는 다음 스팟)까지 기다린 시간, 운행 = 탑승을 누른 뒤 📍 도착(또는 다음 출발)을 누를 때까지의 시간. 운행 시간을 재기 전(기록 없음)의 기록은 운행 합계에서 빠지고 '-'로 보여요. 손님을 태우고 달린 시간은 손실이 아니라 수입으로 잡혀요.</p>`;
   h+=cfgBox();
   h+=backupHtml();
   el.innerHTML=h;
