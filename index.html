@@ -2515,7 +2515,7 @@ function lossBox(L,T,slName){
     +`<div class="wcmeta">총 대기 <b>${dur(T.wsum)}</b> · 콜당 평균 <b>${T.wt!=null?r1(T.wt)+'분':'-'}</b> · 1분 <b>${won(hrRate()/60)}</b>`
     +(top?` · 가장 오래 <b>${placeLbl(top.k,top.sp)}</b> ${r1(top.w/top.wn)}분`:'')+`</div>`
     +`<div class="wcv"><span>🚕 운행 수입 <b class="gv">${T.rn?won(T.rmoney):'-'}</b></span><small>${T.rn?`운행 ${dur(T.rsum)} · 탑승 ${T.ok}건 중 ${T.rn}건 기록`:(T.ok?'운행 시간 기록 없음 · 📍 도착을 누르면 쌓여요':'아직 탑승 기록이 없어요')}</small></div>`
-    +`<div class="wcf">${same?'같은 잣대로':'대기·이동은 '+hrLossSrc()+' '+won(hrRate())+'/시간, 운행은 '+(mult()===1?'목표 '+won(hr())+'/시간':'목표 '+won(hr())+' × 배율 '+mult()+' = '+won(hrRide())+'/시간')+' 기준'}: 대기 ${dur(T.wsum)} = <b style="color:var(--r)">${won(T.wloss)}</b> 손실 · 운행 ${T.rn?dur(T.rsum)+' = <b style="color:var(--g)">'+won(T.rmoney)+'</b>':'-'} 수입</div></div>`;
+    +`<div class="wcf">${same?'같은 잣대로':'대기·이동은 '+hrLossSrc()+' '+(mult()===1?won(hrRate()):won(hrBase())+' × 배율 '+mult()+' = '+won(hrRate()))+'/시간, 운행은 '+(mult()===1?'목표 '+won(hr())+'/시간':'목표 '+won(hr())+' × 배율 '+mult()+' = '+won(hrRide())+'/시간')+' 기준'}: 대기 ${dur(T.wsum)} = <b style="color:var(--r)">${won(T.wloss)}</b> 손실 · 운행 ${T.rn?dur(T.rsum)+' = <b style="color:var(--g)">'+won(T.rmoney)+'</b>':'-'} 수입</div></div>`;
   return h;
 }
 function hotBox(L,slotLbl){
