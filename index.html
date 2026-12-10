@@ -518,6 +518,9 @@ const hrLossCal=()=>{const m=st.incMeta;return (m&&m.avg>0)?Math.round(m.avg):nu
 const hrUserSet=()=>!!(st.cfg&&st.cfg.hourlyUser&&st.cfg.hourly>0);
 const hrBase=()=>hrUserSet()?st.cfg.hourly:(hrLossCal()!=null?hrLossCal():hr());
 const hrRate=()=>Math.round(hrBase()*mult());
+// 운행 수입 단가 = 목표 단가(hr) × 배율. 손실·기대수입(hrRate)은 실측 기준단가(hrBase) × 배율 — 둘 다 같은 배율을 써요.
+// 달력 실측 매출·시간, 손님 태운 실제 요금, 실제 시간당 실적에는 배율을 곱하지 않아요(그건 기록값 그대로).
+const hrRide=()=>Math.round(hr()*mult());
 const hrLossSrc=()=>hrUserSet()?'직접 설정':(hrLossCal()!=null?'달력 실측 평균':'인천 추정 평균');
 const spdF=()=>st.cfg.speed||CFG_DEF.speed;
 const kmOf=x=>{
@@ -2167,7 +2170,7 @@ function renderActive(){
     const b=st.board;
     if(!b){el.innerHTML='';return}
     // 탑승을 누른 뒤: 손님을 태우고 달리는 시간(수입이 나는 시간)을 초 단위로 보여 줘요
-    el.innerHTML=`<div class="active ride"><div class="tt">🚕 손님 태움 · 운행 중 <small>${hhmm(b.at)} 탑승 · 도착 전엔 아래 📍 내 위치에서 가까운 스팟 찾기로 주변을 미리 보고, 내리면 📍 도착을 눌러요</small></div><div class="tm" id="rtick">${mmss(Date.now()-b.at)}</div><div class="hold" id="rmoney">운행 수입 약 <b>${won((Date.now()-b.at)/60000*hr()/60)}</b> <small>(시간당 ${won(hr())} 기준)</small></div><div class="bt"><button class="g" onclick="rideEnd()">📍 도착</button></div></div>`;
+    el.innerHTML=`<div class="active ride"><div class="tt">🚕 손님 태움 · 운행 중 <small>${hhmm(b.at)} 탑승 · 도착 전엔 아래 📍 내 위치에서 가까운 스팟 찾기로 주변을 미리 보고, 내리면 📍 도착을 눌러요</small></div><div class="tm" id="rtick">${mmss(Date.now()-b.at)}</div><div class="hold" id="rmoney">운행 수입 약 <b>${won((Date.now()-b.at)/60000*hrRide()/60)}</b> <small>(시간당 ${won(hrRide())} 기준${mult()===1?'':' · 목표 '+won(hr())+' × 배율 '+mult()})</small></div><div class="bt"><button class="g" onclick="rideEnd()">📍 도착</button></div></div>`;
     return;
   }
   if(a.askFare){
@@ -2192,7 +2195,7 @@ setInterval(()=>{
   if(!a&&b){                                   // 운행 중 타이머·수입도 1초마다 갱신 (화면이 켜져 있는 동안)
     const m=(Date.now()-b.at)/60000,r=document.getElementById('rtick'),mo=document.getElementById('rmoney');
     if(r)r.textContent=mmss(Date.now()-b.at);
-    if(mo)mo.innerHTML=`운행 수입 약 <b>${won(m*hr()/60)}</b> <small>(시간당 ${won(hr())} 기준)</small>`;
+    if(mo)mo.innerHTML=`운행 수입 약 <b>${won(m*hrRide()/60)}</b> <small>(시간당 ${won(hrRide())} 기준${mult()===1?'':' · 목표 '+won(hr())+' × 배율 '+mult()})</small>`;
   }
   updateHold();wakeSync()
 },1000);
@@ -2382,7 +2385,7 @@ function rangeCtl(){return `<div class="ctl">`+STATR.map(([k,n])=>`<button class
 function rangeHead(n,total){return `<div class="rhead">📅 <b>${statRangeLbl()}</b> · ${n}건`+(statRange==='all'?'':` <span>· 전체 ${total}건</span>`)+`</div>`}
 function setHourly(){const v=id=>parseFloat(document.getElementById(id).value);const h=v('cfgH'),sp=v('cfgS');if(!(h>0&&sp>0)){toast('모든 값은 0보다 커야 해요 (시간당 목표는 만원 단위)');return}st.cfg.hourly=Math.round(h*10000);st.cfg.hourlyUser=1;st.cfg.speed=sp;save();calRefresh();render();toast('대기·이동 손실도 직접 넣은 시간당 값으로 계산해요')}
 function setIncAvg(){const h=document.getElementById('cfgH'),s=document.getElementById('cfgS');if(h)h.value=CFG_DEF.hourly/10000;if(s)s.value=CFG_DEF.speed;st.cfg.hourly=CFG_DEF.hourly;st.cfg.speed=CFG_DEF.speed;st.cfg.hourlyUser=0;st.cfg.v=3;save();calRefresh();render();toast('인천 평균(2.5만원/시간 · 53.1km/h)으로 맞췄어요')}
-function multLineHtml(){return `💸 손실·기대수입 단가: <b>${won(hrRate())}/시간</b> (${mult()===1?`${hrLossSrc()} ${won(hrBase())}/시간`:`${hrLossSrc()} ${won(hrBase())}/시간 × 배율 ${mult()} = ${won(hrRate())}/시간`})${hrUserSet()?' · 위 칸에 넣은 값':' · 위 칸 비우면 달력 실측 평균'}`}
+function multLineHtml(){return `💸 손실·기대수입 <b>${won(hrRate())}/시간</b> · 운행 <b>${won(hrRide())}/시간</b><br><small style="font-weight:400;color:var(--sub)">${hrLossSrc()} ${won(hrBase())} × 배율 ${mult()} · 운행 목표 ${won(hr())} × 배율 ${mult()}${hrUserSet()?' · 위 칸에 넣은 값':' · 위 칸 비우면 달력 실측 평균'}</small>`}
 // 배율 입력: 칸에 치는 동안 바로 저장·재계산(포커스 유지), 칸을 비우거나 0 이하를 넣고 나가면 2.5로 되돌려요
 function setMult(v){const x=parseFloat(v);if(x>0&&isFinite(x)){st.cfg.mult=x;save()}const el=document.getElementById('multLine');if(el)el.innerHTML=multLineHtml();cxCalc(true)}
 function multDone(){
@@ -2406,7 +2409,7 @@ function agg(l){
   const km=l.reduce((a,x)=>a+kmOf(x),0);
   const calls=l.filter(x=>kindOf(x)==='call').length,hails=l.filter(x=>kindOf(x)==='hail').length,rides=l.filter(x=>kindOf(x)==='ride').length;
   return {n,ok,calls,hails,rides,per:ok?T/ok:null,rate:n?ok/n:0,wt:avg(l.filter(x=>!x.enroute).map(x=>x.wait)),fare:fs,nf:fl.length,avgFare:fl.length?fs/fl.length:null,hourly:(fs&&pt>=3)?fs/(pt/60):null,wloss:wl,tl,km,
-    wsum,rsum,rmoney:rsum*hr()/60,rn:rl.length};
+    wsum,rsum,rmoney:rsum*hrRide()/60,rn:rl.length};   // 운행(기대) 수입 = 운행 분 × (목표 단가 × 배율). 실제 요금 기록(fare)은 곱하지 않고 그대로
 }
 let statMode='in';
 function setStatMode(m){statMode=m;renderStats()}
@@ -2506,13 +2509,13 @@ function waitTop(L){
 }
 // ① 대기 손실 ↔ 운행 수입: 둘 다 같은 인천 평균 시간당 목표로 환산
 function lossBox(L,T,slName){
-  const top=waitTop(L),same=Math.round(hrRate())===Math.round(hr());
+  const top=waitTop(L),same=Math.round(hrRate())===Math.round(hrRide());
   let h=`<div class="wcard"><div class="wch">💸 대기 손실 <small>${statRangeLbl()} · ${slName} · ${mult()===1?`${hrLossSrc()} ${won(hrRate())}/시간`:`${hrLossSrc()} ${won(hrBase())}/시간 × 배율 ${mult()} = ${won(hrRate())}/시간`} 기준</small></div>`
     +`<div class="wcbig">${won(T.wloss)}</div>`
     +`<div class="wcmeta">총 대기 <b>${dur(T.wsum)}</b> · 콜당 평균 <b>${T.wt!=null?r1(T.wt)+'분':'-'}</b> · 1분 <b>${won(hrRate()/60)}</b>`
     +(top?` · 가장 오래 <b>${placeLbl(top.k,top.sp)}</b> ${r1(top.w/top.wn)}분`:'')+`</div>`
     +`<div class="wcv"><span>🚕 운행 수입 <b class="gv">${T.rn?won(T.rmoney):'-'}</b></span><small>${T.rn?`운행 ${dur(T.rsum)} · 탑승 ${T.ok}건 중 ${T.rn}건 기록`:(T.ok?'운행 시간 기록 없음 · 📍 도착을 누르면 쌓여요':'아직 탑승 기록이 없어요')}</small></div>`
-    +`<div class="wcf">${same?'같은 잣대로':'대기·이동은 '+hrLossSrc()+' '+won(hrRate())+'/시간, 운행은 목표 '+won(hr())+'/시간 기준'}: 대기 ${dur(T.wsum)} = <b style="color:var(--r)">${won(T.wloss)}</b> 손실 · 운행 ${T.rn?dur(T.rsum)+' = <b style="color:var(--g)">'+won(T.rmoney)+'</b>':'-'} 수입</div></div>`;
+    +`<div class="wcf">${same?'같은 잣대로':'대기·이동은 '+hrLossSrc()+' '+won(hrRate())+'/시간, 운행은 '+(mult()===1?'목표 '+won(hr())+'/시간':'목표 '+won(hr())+' × 배율 '+mult()+' = '+won(hrRide())+'/시간')+' 기준'}: 대기 ${dur(T.wsum)} = <b style="color:var(--r)">${won(T.wloss)}</b> 손실 · 운행 ${T.rn?dur(T.rsum)+' = <b style="color:var(--g)">'+won(T.rmoney)+'</b>':'-'} 수입</div></div>`;
   return h;
 }
 function hotBox(L,slotLbl){
@@ -2646,7 +2649,7 @@ function renderStats(){
   h+=dowTable(L);                                             // ③ 요일별 — 어느 요일이 잘 되나
   h+=dayTable(L);                                              // ④ 일별 — 얼마나 됐나
   h+=`<button class="btn2" onclick="copyCsv()">📋 전체 기록 CSV 복사 (엑셀용)</button>`;
-  h+=`<p class="note">※ 대기·이동 손실은 <b>${mult()===1?`${hrLossSrc()} ${won(hrRate())}/시간`:`${hrLossSrc()} ${won(hrBase())}/시간 × 배율 ${mult()} = ${won(hrRate())}/시간`}</b>, 운행 수입은 목표 ${won(hr())}/시간으로 환산한 금액이에요. ${hrUserSet()?'':'기준단가는 설정에서 직접 넣은 값이 먼저이고, 비우면 근무 달력 기록의 실측 평균을 써요. '}배율은 설정(⚙️ 계산 기준 설정)에서 바꿀 수 있고 1로 두면 기준단가 그대로예요. 대기 = 도착 후 탑승(또는 다음 스팟)까지 기다린 시간, 운행 = 탑승을 누른 뒤 📍 도착(또는 다음 출발)을 누를 때까지의 시간. 운행 시간을 재기 전(기록 없음)의 기록은 운행 합계에서 빠지고 '-'로 보여요. 손님을 태우고 달린 시간은 손실이 아니라 수입으로 잡혀요.</p>`;
+  h+=`<p class="note">※ 대기·이동 손실은 <b>${mult()===1?`${hrLossSrc()} ${won(hrRate())}/시간`:`${hrLossSrc()} ${won(hrBase())}/시간 × 배율 ${mult()} = ${won(hrRate())}/시간`}</b>, 운행 수입은 ${mult()===1?'목표 '+won(hr())+'/시간':'목표 '+won(hr())+' × 배율 '+mult()+' = '+won(hrRide())+'/시간'}으로 환산한 금액이에요(운행 수입에도 같은 배율을 곱해요). ${hrUserSet()?'':'기준단가는 설정에서 직접 넣은 값이 먼저이고, 비우면 근무 달력 기록의 실측 평균을 써요. '}배율은 설정(⚙️ 계산 기준 설정)에서 바꿀 수 있고 1로 두면 기준단가 그대로예요. 대기 = 도착 후 탑승(또는 다음 스팟)까지 기다린 시간, 운행 = 탑승을 누른 뒤 📍 도착(또는 다음 출발)을 누를 때까지의 시간. 운행 시간을 재기 전(기록 없음)의 기록은 운행 합계에서 빠지고 '-'로 보여요. 손님을 태우고 달린 시간은 손실이 아니라 수입으로 잡혀요.</p>`;
   h+=cfgBox();
   h+=backupHtml();
   el.innerHTML=h;
