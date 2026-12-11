@@ -197,6 +197,10 @@
   .wcv b{font-size:17px;color:var(--g);font-weight:800;font-variant-numeric:tabular-nums;margin-left:2px}
   .wcv small{font-size:10px;color:var(--sub);text-align:right;line-height:1.35}
   .wcf{margin-top:6px;font-size:10.5px;color:var(--sub);line-height:1.45}
+  /* 손님이 낸 요금 추정 — 운행 수입 아래, 지금 평균속도로 매번 다시 계산 */
+  .wvf{margin-top:7px;padding-top:7px;border-top:1px solid #1b2733;font-size:12px;color:var(--sub);line-height:1.4}
+  .wvf b{font-size:17px;color:var(--ac);font-weight:800;font-variant-numeric:tabular-nums;margin-left:2px}
+  .wvf small{display:block;font-size:10px;color:var(--sub);line-height:1.35}
   .blh{margin-top:8px;padding-top:7px;border-top:1px solid #1b2733;font-size:11.5px;font-weight:700}
   .blh small{display:block;font-size:9.5px;color:var(--sub);font-weight:400;margin-top:1px}
   .brw2{font-size:9.5px;color:var(--sub);padding:0 0 3px;margin-top:-1px;line-height:1.3}
@@ -2557,11 +2561,21 @@ function waitTop(L){
 // ① 대기 손실 ↔ 운행 수입: 둘 다 같은 배율을 곱해 비교해요(대기·이동은 실측 기준단가×배율, 운행은 목표 단가×배율)
 function lossBox(L,T,slName){
   const top=waitTop(L),same=Math.round(hrRate())===Math.round(hrRide());
+  // 💰 손님이 낸 요금 추정: 탑승 기록의 이동 시간(travel)에 지금 설정된 평균속도를 곱해 거리를 역산하고, 요금표·할증으로 다시 계산해요
+  //    저장된 fareEst는 쓰지 않아요 — 설정에서 평균속도를 바꾸면 이 숫자가 바로 따라 움직여야 하니까요
+  const fRides=L.filter(x=>x.ok);                                   // 운행 수입과 같은 모집단(같은 기간·시간대·탑승 판정)
+  const fCalc=fRides.filter(x=>typeof x.travel==='number'&&x.travel>0);
+  const fSum=fCalc.reduce((a,x)=>a+estFare(x.travel,x.t0,callOut(x)).c.fare,0);
+  const fSkip=fRides.length-fCalc.length;                           // 이동 시간 기록이 없어 빠진 건
+  const fAct=L.filter(x=>x.fare!=null&&x.fare>0);                   // 실제 받은 요금이 기록된 건(비교용)
+  const fActSum=fAct.reduce((a,x)=>a+x.fare,0);
+  const fSpd=r1(spdF());
   let h=`<div class="wcard"><div class="wch">💸 대기 손실 <small>${statRangeLbl()} · ${slName} · ${mult()===1?`${hrLossSrc()} ${won(hrRate())}/시간`:`${hrLossSrc()} ${won(hrBase())}/시간 × 배율 ${mult()} = ${won(hrRate())}/시간`} 기준</small></div>`
     +`<div class="wcbig">${won(T.wloss)}</div>`
     +`<div class="wcmeta">총 대기 <b>${dur(T.wsum)}</b> · 콜당 평균 <b>${T.wt!=null?r1(T.wt)+'분':'-'}</b> · 1분 <b>${won(hrRate()/60)}</b>`
     +(top?` · 가장 오래 <b>${placeLbl(top.k,top.sp)}</b> ${r1(top.w/top.wn)}분`:'')+`</div>`
     +`<div class="wcv"><span>🚕 운행 수입 <b class="gv">${T.rn?won(T.rmoney):'-'}</b></span><small>${T.rn?`운행 ${dur(T.rsum)} · 탑승 ${T.ok}건 중 ${T.rn}건 기록`:(T.ok?'운행 시간 기록 없음 · 📍 도착을 누르면 쌓여요':'아직 탑승 기록이 없어요')}</small></div>`
+    +`<div class="wvf"><span>💰 손님이 낸 요금 추정 <b class="gv">${fCalc.length?won(fSum):'-'}</b></span><small>${fCalc.length?`지금 평균속도 ${fSpd}km/h 기준 · ${fCalc.length}건${fSkip?` · 제외 ${fSkip}건(시간 기록 없음)`:''}`:(fRides.length?'이동 시간 기록이 없어 계산할 수 없어요':'탑승 기록이 없어요')}${fAct.length?`<br>실제 기록 ${fAct.length}건 합계 ${won(fActSum)}`:''}</small></div>`
     +`<div class="wcf">${same?'같은 잣대로':'대기·이동은 '+hrLossSrc()+' '+(mult()===1?won(hrRate()):won(hrBase())+' × 배율 '+mult()+' = '+won(hrRate()))+'/시간, 운행은 '+(mult()===1?'목표 '+won(hr())+'/시간':'목표 '+won(hr())+' × 배율 '+mult()+' = '+won(hrRide())+'/시간')+' 기준'}: 대기 ${dur(T.wsum)} = <b style="color:var(--r)">${won(T.wloss)}</b> 손실 · 운행 ${T.rn?dur(T.rsum)+' = <b style="color:var(--g)">'+won(T.rmoney)+'</b>':'-'} 수입</div></div>`;
   return h;
 }
@@ -2696,7 +2710,7 @@ function renderStats(){
   h+=dowTable(L);                                             // ③ 요일별 — 어느 요일이 잘 되나
   h+=dayTable(L);                                              // ④ 일별 — 얼마나 됐나
   h+=`<button class="btn2" onclick="copyCsv()">📋 전체 기록 CSV 복사 (엑셀용)</button>`;
-  h+=`<p class="note">※ 대기·이동 손실은 <b>${mult()===1?`${hrLossSrc()} ${won(hrRate())}/시간`:`${hrLossSrc()} ${won(hrBase())}/시간 × 배율 ${mult()} = ${won(hrRate())}/시간`}</b>, 운행 수입은 ${mult()===1?'목표 '+won(hr())+'/시간':'목표 '+won(hr())+' × 배율 '+mult()+' = '+won(hrRide())+'/시간'}으로 환산한 금액이에요(운행 수입에도 같은 배율을 곱해요). 손님 태운 실제 요금·달력 매출·실제 시간당 실적은 기록값 그대로예요(배율 없음). ${hrUserSet()?'':'기준단가는 설정에서 직접 넣은 값이 먼저이고, 비우면 근무 달력 기록의 실측 평균을 써요. '}배율은 설정(⚙️ 계산 기준 설정)에서 바꿀 수 있고 1로 두면 기준단가 그대로예요. 대기 = 도착 후 탑승(또는 다음 스팟)까지 기다린 시간, 운행 = 탑승을 누른 뒤 📍 도착(또는 다음 출발)을 누를 때까지의 시간. 운행 시간을 재기 전(기록 없음)의 기록은 운행 합계에서 빠지고 '-'로 보여요. 손님을 태우고 달린 시간은 손실이 아니라 수입으로 잡혀요.</p>`;
+  h+=`<p class="note">※ 대기·이동 손실은 <b>${mult()===1?`${hrLossSrc()} ${won(hrRate())}/시간`:`${hrLossSrc()} ${won(hrBase())}/시간 × 배율 ${mult()} = ${won(hrRate())}/시간`}</b>, 운행 수입은 ${mult()===1?'목표 '+won(hr())+'/시간':'목표 '+won(hr())+' × 배율 '+mult()+' = '+won(hrRide())+'/시간'}으로 환산한 금액이에요(운행 수입에도 같은 배율을 곱해요). 손님 태운 실제 요금·달력 매출·실제 시간당 실적은 기록값 그대로예요(배율 없음). ${hrUserSet()?'':'기준단가는 설정에서 직접 넣은 값이 먼저이고, 비우면 근무 달력 기록의 실측 평균을 써요. '}배율은 설정(⚙️ 계산 기준 설정)에서 바꿀 수 있고 1로 두면 기준단가 그대로예요. 대기 = 도착 후 탑승(또는 다음 스팟)까지 기다린 시간, 운행 = 탑승을 누른 뒤 📍 도착(또는 다음 출발)을 누를 때까지의 시간. 운행 시간을 재기 전(기록 없음)의 기록은 운행 합계에서 빠지고 '-'로 보여요. 손님을 태우고 달린 시간은 손실이 아니라 수입으로 잡혀요. 손님이 낸 요금 추정은 기록의 이동 시간에 지금 설정된 평균속도를 곱해 거리를 역산하고, 요금표·할증(시내는 시계외 제외)을 적용해 계산해요. 평균속도를 바꾸면 이 값이 바로 바뀝니다.</p>`;
   h+=cfgBox();
   h+=backupHtml();
   el.innerHTML=h;
