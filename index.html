@@ -393,9 +393,10 @@
       <div class="hn" style="font-size:11px;color:var(--sub)">출발을 누르면 맨 위에 타이머가 시작돼요. "도착"을 누르면 대기 타이머로 바뀌고, 콜 잡음/못 잡음을 누르면 통계(시외 탭)에 저장됩니다.</div>
       <div style="border-top:1px solid var(--line);margin:14px 0 8px"></div>
       <div style="font-size:14px;font-weight:700">🧮 기대값 계산 <small style="font-weight:400;color:var(--sub)">· 갈지 말지 정하고 위에서 출발</small></div>
-      <div class="hn" style="font-size:11px;color:var(--sub)">시외에서 콜을 기다리는 동안 인천에서 영업했다면 벌었을 돈이에요. 아래 표에 요일·시간대별 인천 시간당 기대수입을 정해 두면, 지금 시각 기준으로 계산해요.</div>
+      <div class="hn" style="font-size:11px;color:var(--sub)">시외에서 콜을 기다리는 동안 인천에서 영업했다면 벌었을 돈이에요. 아래 표에 요일·시간대별 인천 시간당 기대수입을 정해 두면, <b>기준 시점</b>(기본 +30분 뒤, 지금·+1시간으로 바꿀 수 있어요)의 요일·시간대로 계산해요.</div>
       <div class="seg" id="cxModeBar"><button type="button" class="segbtn" id="cxModeBack" onclick="cxMode('back')">이미 시외 도착 (대기 vs 복귀)</button><button type="button" class="segbtn" id="cxModeGo" onclick="cxMode('go')">인천에서 빈차 원정 (갈까 말까)</button></div>
       <label class="prelbl" id="cxPreWrap" style="display:none"><input type="checkbox" id="cxPre" onchange="cxPre(this.checked)"> 00시 출근 전 미리 출발 (가는 이동시간 제외)</label>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:8px"><span style="font-size:11px;color:var(--sub);flex:0 0 auto">기준 시점</span><div class="seg" id="cxOffBar" style="margin:0;flex:1"><button type="button" class="segbtn" id="cxOff0" onclick="cxOff(0)">지금</button><button type="button" class="segbtn" id="cxOff30" onclick="cxOff(30)">+30분 뒤</button><button type="button" class="segbtn" id="cxOff60" onclick="cxOff(60)">+1시간 뒤</button></div></div>
       <div id="cxNow"></div>
       <label>시외 거점</label>
       <div class="mfrow"><div style="flex:2"><select id="cxHub" onchange="cxHubPick()"></select></div><div><button type="button" class="mfnear" style="margin:0;padding:10px" onclick="cxGps()">📍 내 위치</button></div></div>
@@ -1520,6 +1521,8 @@ let stage=null;
 const INC_D=['일','월','화','수','목','금','토'];
 // 시외 기대수입 표는 모바일에서 보기 쉽게 5개 시간대(17–20·20–24·00–02·02–06·06–09)로 묶어서 보여줌
 function incNow(){return {d:new Date().getDay(),s:bandOf(curSlot())}}
+// 지금이 아니라 '앞으로 실제로 영업할 시점'(+min분)의 요일·시간대 — 시외 기대값 카드가 기준 시점을 옮길 때 써요
+function incAt(min){const t=new Date(Date.now()+(min||0)*60000);return {d:t.getDay(),s:bandOf(slotOf(t.getHours())),t}}
 // 시간대별 인천 추정 기본값(만원/시간). 인천시 공식 시간대별 수익 통계는 공개되지 않아,
 // 인천교통정보센터 TOP50 시간대 실차 비율 + 심야할증(23~02시 40%·그 외 20%) + 기본요금 4,800원으로 만든 추정치예요.
 const EST_INC={eve1:2.3,eve2:2.8,night:3.3,dawn:2.0,morn:2.2};
@@ -1816,7 +1819,7 @@ function incInfo(){const m=st.incMeta,el=document.getElementById('incInfo');if(!
 function cxInit(){
   st.calc=st.calc||{};
   cxHubInit();incInfo();
-  cxModePaint();
+  cxModePaint();cxOffPaint();
   if(st.calc.cb!=null&&st.calc.cb!=='')document.getElementById('cxCb').value=st.calc.cb;
   document.getElementById('incGrid').innerHTML=cxGrid();
   cxCalc(true);
@@ -1831,6 +1834,17 @@ function cxMode(m){
   cxModePaint();cxCalc(true);
 }
 function cxPre(v){st.calc=st.calc||{};st.calc.preStart=!!v;save();cxCalc(true)}
+// 기대값 카드의 기준 시점(분) — 지금(0) / +30분(30, 기본) / +1시간(60)
+function cxOffMin(){const v=st.calc&&st.calc.offMin;return v===0||v>0?+v:30}
+function cxOffPaint(){
+  const off=cxOffMin();
+  [0,30,60].forEach(m=>{const b=document.getElementById('cxOff'+m);if(b)b.className='segbtn'+(off===m?' on':'')});
+}
+function cxOff(m){
+  const x=+m;
+  st.calc=st.calc||{};st.calc.offMin=(x===0||x>0)?x:30;save();
+  cxOffPaint();cxCalc(true);
+}
 // 두 버튼의 켜짐/꺼짐과 '미리 출발' 체크박스 노출만 맞춰요(cxCalc가 그리는 내용과 별개)
 function cxModePaint(){
   const go=cxCalcMode()==='go';
@@ -1846,13 +1860,15 @@ function cxCalc(noSave){
   if(!noSave){st.calc=st.calc||{};st.calc.cb=cbEl.value;save()}
   const go=cxCalcMode()==='go',pre=cxPreStart();
   // 이 카드는 보정 배율을 곱하지 않은 '실제 1배 단가'(D.v0)로 판정해요 — 배율은 콜 진행 화면(이동·대기·운행)에만 써요
-  const now=incNow(),D=incDet(now.d,now.s),B=Math.round(D.v0),pm=B/60,mw=v=>r1(v/10000)+'만';
+  const off=cxOffMin();   // 앞으로 영업할 시점 기준(기본 +30분)
+  const now=incAt(off),D=incDet(now.d,now.s),B=Math.round(D.v0),pm=B/60,mw=v=>r1(v/10000)+'만';
   let src;
   if(D.src==='my')src=`직접 넣은 값 ${mw(D.base)}/시간`;
   else if(D.w>0)src=`${D.src==='cal'?'달력 평균':'추정'} ${mw(D.base)} + 내 기록 ${Math.round(D.w*100)}%(${D.my.n}건) 반영 → ${mw(D.v0)}/시간`;
   else src=`${D.src==='cal'?'달력 평균':'추정'} ${mw(D.base)}/시간`+(D.src==='est'?'(추정치 · 기록이 쌓이면 최대 80%까지 자동 반영)':'');
-  document.getElementById('cxDef').textContent=` (지금 ${mw(B)})`;
-  document.getElementById('cxNow').innerHTML=`<div class="verdict" style="margin-top:8px">🏙 지금 인천 영업 기대 <b>${won(B)}/시간</b><small>${INC_D[now.d]}요일 ${SLN[now.s]} 기준 · ${src} · 분당 ${won(pm)} · 배율 없는 실측 1배 단가</small></div>`;
+  document.getElementById('cxDef').textContent=` (${off===0?'지금':off+'분 뒤'} ${mw(B)})`;
+  const nowLbl=off===0?'지금':`${off}분 뒤(${hhmm(now.t.getTime())})`;
+  document.getElementById('cxNow').innerHTML=`<div class="verdict" style="margin-top:8px">🏙 ${nowLbl} 인천 영업 기대 <b>${won(B)}/시간</b><small>${INC_D[now.d]}요일 ${SLN[now.s]} 기준 · ${src} · 분당 ${won(pm)} · 배율 없는 실측 1배 단가</small></div>`;
   const cb=(parseFloat(cbEl.value)||0)*10000;
   // 지금 기다릴지 vs 바로 복귀할지 — 거리·내 시외 대기 기록·지금 시각을 함께 봄
   const km=parseFloat(document.getElementById('cxKm').value)||0;
@@ -1871,7 +1887,7 @@ function cxCalc(noSave){
   const hit=nOut?okOut/nOut:null;
   const avgWait=outs?avg(outs.filter(l=>l.ok&&!l.enroute&&l.wait!=null&&!isNaN(l.wait)).map(l=>l.wait)):null;
   const scopeLbl=(outs&&outs===hubLogs)?`내 '${hubNm}' 기록`:'내 시외 기록';
-  const _nd=new Date(),_hr=_nd.getHours(),_mn=_nd.getMinutes();
+  const _nd=now.t,_hr=_nd.getHours(),_mn=_nd.getMinutes();   // 요일·시각 팁도 기준 시점(now.t)으로
   let tip='';
   if(_hr===22&&_mn>=30)tip='곧 23시 심야 40% 할증 시작 — 인천 수요·단가가 올라가는 구간이에요';
   else if(_hr===1&&_mn>=30)tip='02시 40% 할증 종료 임박 — 길게 대기하기보다 복귀 타이밍을 보세요';
