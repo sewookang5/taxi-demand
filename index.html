@@ -192,6 +192,13 @@
   .wch small{display:block;color:var(--sub);font-weight:400;font-size:10.5px;margin-top:1px}
   .wcbig{font-size:27px;font-weight:800;color:var(--r);margin:3px 0 0;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
   .wcmeta{font-size:11.5px;color:var(--sub);line-height:1.45}.wcmeta b{color:var(--tx)}
+  /* ⏱ 총 대기(대기+빈차) — 돈 옆에 시간 합계를 크게 */
+  .wctime{margin:5px 0 0;background:#101b25;border:1px solid var(--line);border-radius:9px;padding:5px 8px;line-height:1.35}
+  .wctime span{font-size:13px;color:var(--tx);font-weight:700}
+  .wctime span b{font-size:19px;color:var(--ac);font-weight:800;letter-spacing:-.3px;font-variant-numeric:tabular-nums;margin-left:2px}
+  .wctime span em{font-style:normal;font-size:11px;color:var(--sub);font-weight:600}
+  .wctime small{display:block;font-size:10.5px;color:var(--sub);margin-top:1px}
+  .wctime small b{color:var(--tx)}
   .wcv{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-top:7px;padding-top:7px;border-top:1px solid #1b2733}
   .wcv span{font-size:12px;color:var(--sub);white-space:nowrap}
   .wcv b{font-size:17px;color:var(--g);font-weight:800;font-variant-numeric:tabular-nums;margin-left:2px}
@@ -205,6 +212,8 @@
   .dt th,.dt td{padding:6px 3px}
   .dt td small.ds{color:var(--sub);font-size:10px}
   .dt td .ha{display:inline-block;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+  .dt tr.tot td{background:#101b25;border-top:1px solid var(--line);font-weight:700;color:var(--tx);white-space:nowrap}
+  .dt tr.tot td.wt{color:var(--ac);font-weight:800}
   .cfgbox{margin-top:10px}
   .cfgbox summary{font-size:13px}
   .cfgbox .info{margin-top:8px}
@@ -2665,8 +2674,9 @@ function lossBox(L,T,slName){
   const perMin=Math.round(cxFpGet().per*spdF()/60/10)*10;           // 기본요금을 뺀 한계 단가: km당 요금 × 1분 거리
   let h=`<div class="wcard"><div class="wch">💸 대기 손실 <small>${statRangeLbl()} · ${slName} · 평균속도 ${spd}km/h로 환산한 택시 요금 기준</small></div>`
     +`<div class="wcbig">${won(T.wloss)}</div>`
-    +`<div class="wcmeta">총 대기 <b>${dur(T.wsum)}</b> · 빈차 이동 <b>${dur(T.tsum)}</b> · 콜당 평균 <b>${T.wt!=null?r1(T.wt)+'분':'-'}</b> · <span style="white-space:nowrap">1분 ≈ ${kmPer}km · 약 ${won(perMin)}</span>`
-    +(top?`<br>가장 오래 <b>${placeLbl(top.k,top.sp)}</b> ${r1(top.w/top.wn)}분`:'')+`</div>`
+    +`<div class="wctime"><span>⏱ 총 대기<b>${dur(T.wlossMins)}</b> <em>(대기 ${dur(T.wsum)} + 빈차 ${dur(T.tsum)})</em></span><small>콜당 평균 대기 <b>${T.wt!=null?r1(T.wt)+'분':'-'}</b> · ${T.rn?`총 운행 <b>${dur(T.rsum)}</b>`:'운행 시간 기록 없음'}</small></div>`
+    +`<div class="wcmeta"><span style="white-space:nowrap">1분 ≈ ${kmPer}km · 약 ${won(perMin)}</span>`
+    +(top?` · 가장 오래 <b>${placeLbl(top.k,top.sp)}</b> ${r1(top.w/top.wn)}분`:'')+`</div>`
     +`<div class="wcv"><span>🚕 운행 수입 <b class="gv">${T.rn?won(T.rmoney):'-'}</b></span><small>${T.rn?`운행 ${dur(T.rsum)} → 거리 → 요금 기준<br>${T.rn}건 계산`:(T.ok?'운행 시간 기록 없음 · 📍 도착을 누르면 쌓여요':'아직 탑승 기록이 없어요')}</small></div>`
     +`<div class="wcf">같은 잣대로: 안 달린 시간(대기+빈차 이동) ${dur(T.wlossMins)} = <b style="color:var(--r)">${won(T.wloss)}</b> 손실 · 달린 시간 ${T.rn?dur(T.rsum)+' = <b style="color:var(--g)">'+won(T.rmoney)+'</b>':'-'} 수입 (평균속도 ${spd}km/h 기준)</div></div>`;
   return h;
@@ -2720,7 +2730,7 @@ function hotAreaCell(L){
   return `<td><span class="ha" title="${lab}">${lab}</span><br><small class="ds">${A.n}건</small></td>`;
 }
 // ③ 일별: 잘 나온 지역 · 안 달린 시간 · 손실(요금 환산) · 운행 · 운행 요금 (좁은 화면에 6칸)
-function dayTable(L){
+function dayTable(L,T){
   const days=groupBy(L,x=>recDate(x)),dk=Object.keys(days).sort().reverse();
   let h=`<details class="allsp cfgbox" id="dayBox"${dayOpen?' open':''} ontoggle="dayOpen=this.open">`
     +`<summary>📅 일별 — 얼마나 됐나 <span style="font-weight:400;color:var(--sub);font-size:12px">(${dk.length}일)</span></summary>`
@@ -2737,12 +2747,21 @@ function dayTable(L){
       h+=`<tr><td colspan="6" class="daylist">`+days[d].slice().sort((a,b)=>a.t0-b.t0).map(l=>`<div><span>${hhmm(l.t0)}${dropTail(l)}</span><span class="f">${N[l.from].n}${l.fromSpot?'('+l.fromSpot+')':''}→${N[l.to].n}${l.toSpot?'('+l.toSpot+')':''} · 이동 ${r1(l.travel)}분${l.enroute?'':' · 대기 '+r1(l.wait)+'분'}${l.ok?' · 운행 '+(l.ride!=null?r1(l.ride)+'분':'기록 없음'):''} · ${l.ok?'<b class="good">'+kindLbl(l)+'</b>':'<b class="bad">못 잡음</b>'}${l.enroute?' <small>(가는 길)</small>':''}${cntK(l)!==l.to?' <small>📌 잡힌 자리 '+cntLbl(l)+'</small>':''}${fareEstTail(l)}</span><button onclick="delLog(${l.id})">삭제</button></div>`).join('')+`</td></tr>`;
     }
   });
+  h+=totRow(T);
   return h+`</table><p class="note" style="margin:-4px 0 0">잘 나온 지역 = 그 날 콜을 가장 많이 잡은 자리예요. 아래 숫자는 그 자리에서 잡은 콜 수예요. 날짜는 ${statMode==='in'?'자정(00시) 기준 실제 날짜':statMode==='out'?'하차(도착)한 날':'시외는 하차(도착)한 날, 인천 영업은 출발한 날'}이에요.</p></details>`;
 }
 // ④ 요일별: 일별과 같은 6칸(요일·잘 나온 지역·안달림·손실·운행·수입)으로 '어느 요일이 잘 되나'를 바로 보이게
 //    요일은 자정 기준 실제 요일 — 시외 통계·잘 잡힌 때와 같은 규칙
 const DOWORD=[1,2,3,4,5,6,0];              // 월 → 일
-function dowTable(L){
+// 표 맨 아래 기간 합계 줄: ⏱ 총 대기(대기+빈차 이동) 시간을 크게, 손실·운행·수입은 그 합계로
+// '잘 나온 지역'·'안달림' 두 칸을 합쳐 총 대기 시간을 넣어 좁은 화면에서도 줄이 넘치지 않게 해요
+function totRow(T){
+  return `<tr class="tot"><td class="l">합계</td><td colspan="2" class="wt">⏱ 총 대기 ${dur(T.wlossMins)}<small class="ds" style="font-weight:400"> (${Math.round(T.wlossMins)}분)</small></td>`
+    +`<td style="color:var(--r)">${T.wlossMins?wonS(T.wloss):'-'}</td>`
+    +`<td>${T.rn?dur(T.rsum):'-'}</td>`
+    +`<td style="color:var(--g)">${T.rn?wonS(T.rmoney):'-'}</td></tr>`;
+}
+function dowTable(L,T){
   const g={};DOWORD.forEach(w=>{g[w]=[]});
   L.forEach(x=>{const w=recDow(x);if(w===w)(g[w]=g[w]||[]).push(x)});
   const today=dowOf(Date.now());
@@ -2764,6 +2783,7 @@ function dowTable(L){
       +`<td>${o.rn?Math.round(o.rsum)+'분':'-'}</td>`
       +`<td style="color:var(--g)">${o.rn?wonS(o.rmoney):'-'}</td></tr>`;
   });
+  h+=totRow(T);
   h+=`</table>`;
   const tips=[];
   if(bestR)tips.push(`잘 잡히는 요일 <b>${INC_D[bestR.w]}</b> (👍${bestR.ok}/${bestR.n} · ${pct(bestR.ok,bestR.n)})`);
@@ -2799,10 +2819,10 @@ function renderStats(){
   h+=lossBox(L,T,statSlot==='all'?'전체 시간대':slName);      // ① 대기 손실 ↔ 운행 수입 (같은 잣대)
   h+=hotBox(L,statSlot==='all'?'전체 시간대':slName);         // ② 어디가 핫하고 어디서 기다리면 손해인지
   h+=`<p class="note" style="margin:-4px 0 10px">📍 붐업·붐다운·대기 손실은 모두 <b>콜을 잡은 자리</b> 기준이에요 — 계산동에서 부평으로 가는 중 잡은 콜은 계산동(계양)으로 세요.</p>`;
-  h+=dowTable(L);                                             // ③ 요일별 — 어느 요일이 잘 되나
-  h+=dayTable(L);                                              // ④ 일별 — 얼마나 됐나
+  h+=dowTable(L,T);                                           // ③ 요일별 — 어느 요일이 잘 되나
+  h+=dayTable(L,T);                                            // ④ 일별 — 얼마나 됐나
   h+=`<button class="btn2" onclick="copyCsv()">📋 전체 기록 CSV 복사 (엑셀용)</button>`;
-  h+=`<p class="note">※ 통계 카드의 <b>대기 손실·운행 수입</b>은 안 달린 시간(대기+빈차 이동)과 달린 시간에 <b>지금 설정된 평균속도 ${r1(spdF())}km/h</b>를 곱해 거리를 역산하고, 요금표와 할증(시내는 시계외 제외, 할증은 기록의 출발 시각 기준)을 적용한 <b>택시 요금</b>으로 환산한 값이에요. 설정에서 평균속도를 바꾸면 두 숫자가 바로 바뀝니다. 빈차 이동 = 다음 스팟으로 달린 시간, 대기 = 도착 후 탑승(또는 다음 스팟)까지 기다린 시간, 운행 = 탑승을 누른 뒤 📍 도착(또는 다음 출발)을 누를 때까지의 시간. 운행 시간을 재기 전(기록 없음)의 기록은 운행 합계에서 빠지고 '-'로 보여요. 손님 태운 실제 요금·달력 매출·실제 시간당 실적은 기록값 그대로예요(배율 없음). 붐업·붐다운 카드의 <b>안 달린 시간으로 손해 본 곳</b>도 같은 요금 기준(대기+빈차 이동 → 거리 → 택시 요금)이에요. 콜 진행 화면(이동 중·대기 중·운행 중)의 수입만 시간당 단가(${mult()===1?won(hrRate()):won(hrBase())+' × 배율 '+mult()+' = '+won(hrRate())})·운행 목표(${mult()===1?won(hr()):won(hr())+' × 배율 '+mult()+' = '+won(hrRide())}) 기준이에요. ${hrUserSet()?'':'기준단가는 설정에서 직접 넣은 값이 먼저이고, 비우면 근무 달력 기록의 실측 평균을 써요. '}배율은 설정(⚙️ 계산 기준 설정)에서 바꿀 수 있어요.</p>`;
+  h+=`<p class="note">※ 통계 카드의 <b>대기 손실·운행 수입</b>은 안 달린 시간(대기+빈차 이동)과 달린 시간에 <b>지금 설정된 평균속도 ${r1(spdF())}km/h</b>를 곱해 거리를 역산하고, 요금표와 할증(시내는 시계외 제외, 할증은 기록의 출발 시각 기준)을 적용한 <b>택시 요금</b>으로 환산한 값이에요. 설정에서 평균속도를 바꾸면 두 숫자가 바로 바뀝니다. 빈차 이동 = 다음 스팟으로 달린 시간, 대기 = 도착 후 탑승(또는 다음 스팟)까지 기다린 시간 — 카드의 <b>⏱ 총 대기</b>와 요일별·일별 표 맨 아래 <b>합계</b> 줄은 이 둘을 더한 시간(안 달린 시간)이에요. 운행 = 탑승을 누른 뒤 📍 도착(또는 다음 출발)을 누를 때까지의 시간. 운행 시간을 재기 전(기록 없음)의 기록은 운행 합계에서 빠지고 '-'로 보여요. 손님 태운 실제 요금·달력 매출·실제 시간당 실적은 기록값 그대로예요(배율 없음). 붐업·붐다운 카드의 <b>안 달린 시간으로 손해 본 곳</b>도 같은 요금 기준(대기+빈차 이동 → 거리 → 택시 요금)이에요. 콜 진행 화면(이동 중·대기 중·운행 중)의 수입만 시간당 단가(${mult()===1?won(hrRate()):won(hrBase())+' × 배율 '+mult()+' = '+won(hrRate())})·운행 목표(${mult()===1?won(hr()):won(hr())+' × 배율 '+mult()+' = '+won(hrRide())}) 기준이에요. ${hrUserSet()?'':'기준단가는 설정에서 직접 넣은 값이 먼저이고, 비우면 근무 달력 기록의 실측 평균을 써요. '}배율은 설정(⚙️ 계산 기준 설정)에서 바꿀 수 있어요.</p>`;
   h+=cfgBox();
   h+=backupHtml();
   el.innerHTML=h;
