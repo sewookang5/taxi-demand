@@ -1627,6 +1627,18 @@ function fareEstTail(l){
   if(l.kmEst==null||l.fareEst==null)return '';
   return `<br><small style="color:var(--sub)">≈${r1(l.kmEst)}km · 예상 ${won(l.fareEst)}</small>`;
 }
+// 저장된 기록의 예상 거리·예상 요금을 한 번 다시 계산해요 (logV=1).
+//  · 예전 기록: kmEst/fareEst가 아예 없음 → 새로 채움
+//  · 시계외 30%가 시내 콜에도 붙던 시절 저장된 기록 → 지금 기준(estFare/callOut)으로 덮어씀
+// 실제 받은 요금(fare)·이동/대기 시간 같은 다른 필드는 건드리지 않고, 화면 알림 없이 조용히 실행해요.
+if(!(st.logV>=1)){
+  st.log.forEach(l=>{
+    if(!l||l.t0==null||typeof l.travel!=='number'||!(l.travel>0))return;
+    const e=estFare(l.travel,l.t0,callOut(l));
+    l.kmEst=e.km;l.fareEst=e.c.fare;
+  });
+  st.logV=1;save();
+}
 function cxSetRef(ref){
   st.calc=st.calc||{};st.calc.ref=ref;
   const l=cxNearList();st.calc.sel=l.length?l[0].k:null;
