@@ -2737,7 +2737,7 @@ function dayTable(L){
       h+=`<tr><td colspan="6" class="daylist">`+days[d].slice().sort((a,b)=>a.t0-b.t0).map(l=>`<div><span>${hhmm(l.t0)}${dropTail(l)}</span><span class="f">${N[l.from].n}${l.fromSpot?'('+l.fromSpot+')':''}→${N[l.to].n}${l.toSpot?'('+l.toSpot+')':''} · 이동 ${r1(l.travel)}분${l.enroute?'':' · 대기 '+r1(l.wait)+'분'}${l.ok?' · 운행 '+(l.ride!=null?r1(l.ride)+'분':'기록 없음'):''} · ${l.ok?'<b class="good">'+kindLbl(l)+'</b>':'<b class="bad">못 잡음</b>'}${l.enroute?' <small>(가는 길)</small>':''}${cntK(l)!==l.to?' <small>📌 잡힌 자리 '+cntLbl(l)+'</small>':''}${fareEstTail(l)}</span><button onclick="delLog(${l.id})">삭제</button></div>`).join('')+`</td></tr>`;
     }
   });
-  return h+`</table><p class="note" style="margin:-4px 0 0">잘 나온 지역 = 그 날 콜을 가장 많이 잡은 자리예요. 아래 숫자는 그 자리에서 잡은 콜 수예요. 날짜는 ${statMode==='in'?'자정(00시) 기준 실제 날짜':'시외는 하차(도착)한 날, 인천 영업은 출발한 날'}이에요.</p></details>`;
+  return h+`</table><p class="note" style="margin:-4px 0 0">잘 나온 지역 = 그 날 콜을 가장 많이 잡은 자리예요. 아래 숫자는 그 자리에서 잡은 콜 수예요. 날짜는 ${statMode==='in'?'자정(00시) 기준 실제 날짜':statMode==='out'?'하차(도착)한 날':'시외는 하차(도착)한 날, 인천 영업은 출발한 날'}이에요.</p></details>`;
 }
 // ④ 요일별: 일별과 같은 6칸(요일·잘 나온 지역·안달림·손실·운행·수입)으로 '어느 요일이 잘 되나'를 바로 보이게
 //    요일은 자정 기준 실제 요일 — 시외 통계·잘 잡힌 때와 같은 규칙
@@ -2769,7 +2769,7 @@ function dowTable(L){
   if(bestR)tips.push(`잘 잡히는 요일 <b>${INC_D[bestR.w]}</b> (👍${bestR.ok}/${bestR.n} · ${pct(bestR.ok,bestR.n)})`);
   if(bestM)tips.push(`하루 평균 수입 많은 요일 <b>${INC_D[bestM.w]}</b> (약 ${won(bestM.m)}/일)`);
   if(tips.length)h+=`<p class="note" style="margin:-4px 0 6px">👉 ${tips.join(' · ')}</p>`;
-  h+=`<p class="note" style="margin:-6px 0 10px">요일은 ${statMode==='in'?'자정(00시) 기준 실제 요일':'시외는 하차한 날, 인천 영업은 출발한 날 기준 실제 요일'}이에요. 요일 칸 아래 숫자는 그 요일 기록이 있는 날 수, 잘 나온 지역 아래 숫자는 그 요일에 그 자리에서 잡은 콜 수예요.</p>`;
+  h+=`<p class="note" style="margin:-6px 0 10px">요일은 ${statMode==='in'?'자정(00시) 기준 실제 요일':statMode==='out'?'하차(도착)한 날 기준 실제 요일':'시외는 하차한 날, 인천 영업은 출발한 날 기준 실제 요일'}이에요. 요일 칸 아래 숫자는 그 요일 기록이 있는 날 수, 잘 나온 지역 아래 숫자는 그 요일에 그 자리에서 잡은 콜 수예요.</p>`;
   return h;
 }
 let cfgOpen=false,dayOpen=false;
