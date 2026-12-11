@@ -335,6 +335,11 @@
   .btn2{margin-top:12px;width:100%;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:10px;font-size:13px}
   .verdict{background:#16301f;border:1px solid var(--g);border-radius:12px;padding:12px;margin-bottom:12px;font-size:14px;line-height:1.6}
   .verdict small{display:block;color:var(--sub);font-size:11px;margin-top:4px}
+  .mf .seg{display:flex;gap:6px;margin:8px 0 0}
+  .mf .segbtn{flex:1;padding:9px 6px;border:1px solid var(--line);background:#101a24;color:var(--sub);border-radius:9px;font-size:12px;font-weight:600;line-height:1.35}
+  .mf .segbtn.on{background:#16301f;border-color:var(--g);color:var(--g);font-weight:800}
+  .mf .prelbl{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--tx);margin:0;padding:8px 9px;background:#101a24;border:1px solid var(--line);border-radius:8px}
+  .mf .prelbl input{width:auto;padding:0;margin:0;flex:0 0 auto}
   .br{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
   .br.top{border-color:var(--g)}
   .br .bh{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}
@@ -389,6 +394,8 @@
       <div style="border-top:1px solid var(--line);margin:14px 0 8px"></div>
       <div style="font-size:14px;font-weight:700">🧮 기대값 계산 <small style="font-weight:400;color:var(--sub)">· 갈지 말지 정하고 위에서 출발</small></div>
       <div class="hn" style="font-size:11px;color:var(--sub)">시외에서 콜을 기다리는 동안 인천에서 영업했다면 벌었을 돈이에요. 아래 표에 요일·시간대별 인천 시간당 기대수입을 정해 두면, 지금 시각 기준으로 계산해요.</div>
+      <div class="seg" id="cxModeBar"><button type="button" class="segbtn" id="cxModeBack" onclick="cxMode('back')">이미 시외 도착 (대기 vs 복귀)</button><button type="button" class="segbtn" id="cxModeGo" onclick="cxMode('go')">인천에서 빈차 원정 (갈까 말까)</button></div>
+      <label class="prelbl" id="cxPreWrap" style="display:none"><input type="checkbox" id="cxPre" onchange="cxPre(this.checked)"> 00시 출근 전 미리 출발 (가는 이동시간 제외)</label>
       <div id="cxNow"></div>
       <label>시외 거점</label>
       <div class="mfrow"><div style="flex:2"><select id="cxHub" onchange="cxHubPick()"></select></div><div><button type="button" class="mfnear" style="margin:0;padding:10px" onclick="cxGps()">📍 내 위치</button></div></div>
@@ -402,7 +409,7 @@
       </details>
       <div id="cxRes"></div>
       <details style="margin-top:10px"><summary style="font-size:13px">📅 요일·시간대별 인천 시간당 기대수입 설정 (만원 · 17–20·20–24·00–02·02–06·06–09 묶음)</summary>
-        <div class="hn" style="font-size:11px;color:var(--sub);margin:6px 0">칸을 비워 두면 회색으로 보이는 추정값을 써요<span id="cxDef"></span>. 운행 기록이 쌓이면 이 시간대 내 실적이 최대 80%까지 자동으로 섞이고, 칸에 숫자를 넣으면 그 값이 우선이에요. 표 숫자는 기준단가(만원/시간)이고, 실제 기대수입·대기 손실에는 설정의 보정 배율을 곱해 써요. 노란 칸이 지금 시각이에요.</div>
+        <div class="hn" style="font-size:11px;color:var(--sub);margin:6px 0">칸을 비워 두면 회색으로 보이는 추정값을 써요<span id="cxDef"></span>. 운행 기록이 쌓이면 이 시간대 내 실적이 최대 80%까지 자동으로 섞이고, 칸에 숫자를 넣으면 그 값이 우선이에요. 표 숫자는 기준단가(만원/시간)이고, 위 시외 판정 카드는 배율 없이 이 값을 1배 그대로 써요(설정의 실측 보정 배율은 콜 진행 화면의 이동·대기·운행 금액에만 적용). 노란 칸이 지금 시각이에요.</div>
         <div style="display:flex;gap:6px;margin:6px 0"><button type="button" class="mfnear" style="margin:0" onclick="document.getElementById('calFile').click()">📂 근무 달력 백업 불러오기 (자동 기입)</button><button type="button" class="mfnear" style="margin:0;width:auto;padding:10px 12px" onclick="incClear()">비우기</button></div>
         <input type="file" id="calFile" accept=".json,application/json" style="display:none" onchange="calImport(this)">
         <div id="incInfo" style="font-size:11px;color:var(--sub);margin-bottom:6px"></div>
@@ -1809,29 +1816,49 @@ function incInfo(){const m=st.incMeta,el=document.getElementById('incInfo');if(!
 function cxInit(){
   st.calc=st.calc||{};
   cxHubInit();incInfo();
+  cxModePaint();
   if(st.calc.cb!=null&&st.calc.cb!=='')document.getElementById('cxCb').value=st.calc.cb;
   document.getElementById('incGrid').innerHTML=cxGrid();
   cxCalc(true);
   calAutoLoad();   // 근무 달력에 넣은 기록을 열 때마다 조용히 받아 반영해요
 }
 // 시외 기준점(거점/내 위치)에서 가까운 인천 지역 → 바로 복귀했을 때 영업 시작까지 걸리는 시간
+// 시외 카드 모드 — 'back' = 이미 시외에 도착해서 대기 vs 복귀 / 'go' = 인천에서 빈차로 원정 갈까 말까
+function cxCalcMode(){return (st.calc&&st.calc.mode==='go')?'go':'back'}
+function cxPreStart(){return !!(st.calc&&st.calc.preStart)}
+function cxMode(m){
+  st.calc=st.calc||{};st.calc.mode=(m==='go'?'go':'back');save();
+  cxModePaint();cxCalc(true);
+}
+function cxPre(v){st.calc=st.calc||{};st.calc.preStart=!!v;save();cxCalc(true)}
+// 두 버튼의 켜짐/꺼짐과 '미리 출발' 체크박스 노출만 맞춰요(cxCalc가 그리는 내용과 별개)
+function cxModePaint(){
+  const go=cxCalcMode()==='go';
+  const b=document.getElementById('cxModeBack'),g=document.getElementById('cxModeGo'),w=document.getElementById('cxPreWrap'),p=document.getElementById('cxPre');
+  if(!b||!g)return;
+  b.className='segbtn'+(go?'':' on');g.className='segbtn'+(go?' on':'');
+  if(w)w.style.display=go?'flex':'none';
+  if(p)p.checked=cxPreStart();
+}
 function cxCalc(noSave){
   const cbEl=document.getElementById('cxCb');
   if(!cbEl)return;   // 시외 계산 영역이 아직 화면에 없으면 cxCalc를 건너뜁니다(다른 화면에서 배율을 바꿔도 오류 없이)
   if(!noSave){st.calc=st.calc||{};st.calc.cb=cbEl.value;save()}
-  const now=incNow(),D=incDet(now.d,now.s),M=D.M,B=Math.round(D.v),pm=B/60,mw=v=>r1(v/10000)+'만';
-  const mTag=M===1?'':` × 배율 ${r1(M)} = ${mw(B)}/시간`;
+  const go=cxCalcMode()==='go',pre=cxPreStart();
+  // 이 카드는 보정 배율을 곱하지 않은 '실제 1배 단가'(D.v0)로 판정해요 — 배율은 콜 진행 화면(이동·대기·운행)에만 써요
+  const now=incNow(),D=incDet(now.d,now.s),B=Math.round(D.v0),pm=B/60,mw=v=>r1(v/10000)+'만';
   let src;
-  if(D.src==='my')src=`직접 넣은 값 ${mw(D.base)}/시간${mTag}`;
-  else if(D.w>0)src=`${D.src==='cal'?'달력 평균':'추정'} ${mw(D.base)} + 내 기록 ${Math.round(D.w*100)}%(${D.my.n}건) 반영 → ${mw(D.v0)}/시간${mTag}`;
-  else src=`${D.src==='cal'?'달력 평균':'추정'} ${mw(D.base)}/시간${mTag}`+(D.src==='est'?'(추정치 · 기록이 쌓이면 최대 80%까지 자동 반영)':'');
+  if(D.src==='my')src=`직접 넣은 값 ${mw(D.base)}/시간`;
+  else if(D.w>0)src=`${D.src==='cal'?'달력 평균':'추정'} ${mw(D.base)} + 내 기록 ${Math.round(D.w*100)}%(${D.my.n}건) 반영 → ${mw(D.v0)}/시간`;
+  else src=`${D.src==='cal'?'달력 평균':'추정'} ${mw(D.base)}/시간`+(D.src==='est'?'(추정치 · 기록이 쌓이면 최대 80%까지 자동 반영)':'');
   document.getElementById('cxDef').textContent=` (지금 ${mw(B)})`;
-  document.getElementById('cxNow').innerHTML=`<div class="verdict" style="margin-top:8px">🏙 지금 인천 영업 기대 <b>${won(B)}/시간</b><small>${INC_D[now.d]}요일 ${SLN[now.s]} 기준 · ${src} · 분당 ${won(pm)}</small></div>`;
+  document.getElementById('cxNow').innerHTML=`<div class="verdict" style="margin-top:8px">🏙 지금 인천 영업 기대 <b>${won(B)}/시간</b><small>${INC_D[now.d]}요일 ${SLN[now.s]} 기준 · ${src} · 분당 ${won(pm)} · 배율 없는 실측 1배 단가</small></div>`;
   const cb=(parseFloat(cbEl.value)||0)*10000;
   // 지금 기다릴지 vs 바로 복귀할지 — 거리·내 시외 대기 기록·지금 시각을 함께 봄
   const km=parseFloat(document.getElementById('cxKm').value)||0;
   const spd=spdF();
-  const tBack=km>0?km/spd*60:null;
+  const drive=km>0?km/spd*60:35;   // 거리가 비어 있으면 서울 기준 약 35분
+  const tGo=pre?0:drive,tBack=go?drive:(km>0?km/spd*60:null);
   const hubV=document.getElementById('cxHub').value;
   const hubSel=hubBy(hubV);
   const hubNm=hubSel?hubSel[0]:null;
@@ -1851,7 +1878,29 @@ function cxCalc(noSave){
   else if(_hr>=2&&_hr<6)tip='새벽 시간대는 시외 콜 빈도가 낮아 대기 한도를 짧게 잡는 게 안전해요';
   else if(_hr>=7&&_hr<9)tip='교대·마감 시간대라 귀가 방향 콜이 아니면 빠른 복귀가 유리해요';
   let h='';
-  if(cb>0){
+  if(cb>0&&go){
+    // 인천에서 빈차로 원정: 왕복 이동(tGo+tBack) + 대기(W) 한 사이클이 그 시간 인천에서 벌었을 돈(pm×(tGo+tBack+W))보다 이득인지
+    const mxGo=cb/pm-tGo-tBack,mxf=Math.floor(mxGo),cut=hhmm(Date.now()+Math.max(0,mxGo)*60000);
+    const byLog=(nOut>=2&&hit!=null&&hit>=0.5&&avgWait!=null&&avgWait<=mxGo*0.75);
+    let v,col,bg,why;
+    if(mxGo<10){
+      v='🔴 원정 비추천';col='#ff6b6b';bg='#3a1a1a';
+      why=`이동 ${Math.round(tGo)}분 + 복귀 ${Math.round(tBack)}분을 빼면 대기 여유가 ${mxGo>0?`${mxf}분뿐`:'아예 없어요'} — 그 시간에 인천에서 영업하는 게 나아요`;
+    }else if(mxGo>=40||byLog){
+      v='🟢 빈차 원정 추천';col='var(--g)';bg='#16301f';
+      why=byLog?`내 기록상 시외 콜이 평균 ${r1(avgWait)}분 만에 잡혔어요 — 최대 ${mxf}분(${cut})까지 기다려도 인천보다 이득이에요`
+        :`이동·복귀 ${Math.round(tGo+tBack)}분을 빼고도 ${mxf}분(${cut})까지 기다리면 인천보다 이득이에요`;
+    }else{
+      v='🟡 조건부 원정';col='var(--ac)';bg='#3a2f12';
+      why=`${mxf}분(${cut})까지만 대기하고, 안 잡히면 빈차로 복귀하세요`;
+    }
+    const dw=now.d,mins0=_hr*60+_mn;
+    let gtip='';
+    if((mins0>=23*60+20||mins0<=40)&&(dw===4||dw===5||dw===6))gtip='막차 직후 피크·회식 많은 요일이라 원정이 유리해요';
+    else if((mins0>=90&&mins0<=330)||dw===0||dw===1)gtip='피크가 지난 한산한 시간·요일이라 빈차 원정 리스크가 커요';
+    const cmp=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px"><div style="background:#0e1620;border-radius:8px;padding:7px 8px;font-size:11.5px;line-height:1.45"><span style="color:var(--sub)">인천에서 계속 영업</span><br><b>약 ${Math.round(tGo+tBack+20)}분</b> <span style="color:var(--sub)">기대수입 ${won(pm*(tGo+tBack+20))}</span></div><div style="background:#0e1620;border-radius:8px;padding:7px 8px;font-size:11.5px;line-height:1.45"><span style="color:var(--sub)">빈차 원정 성사 시</span><br><b style="color:${col}">+${won(cb)}</b> <span style="color:var(--sub)">이동 ${Math.round(tGo)}분 + 최대 대기 ${mxf>0?mxf:0}분</span></div></div>`;
+    h+=`<div class="verdict" style="background:${bg};border-color:${col};margin-bottom:10px"><div style="font-size:11px;color:var(--sub);font-weight:700">🚕 인천에서 빈차 원정, 갈까 말까</div><div style="font-size:19px;font-weight:800;margin:3px 0 2px;color:${col}">${v}</div><div style="font-size:12.5px">${why}</div>${cmp}<small>편도 ${Math.round(drive)}분 기준 · 가는 길 ${pre?'미리 출발해서 0분':'포함 '+Math.round(tGo)+'분'} · 복귀 빈차 ${Math.round(tBack)}분 · 왕복 ${Math.round(tGo+tBack)}분 기회비용 ${won(pm*(tGo+tBack))}</small>${nOut>=2?`<small>📊 ${scopeLbl} ${nOut}건 기준 · 성사율 ${pct(okOut,nOut)}${avgWait!=null?' · 평균 대기 '+r1(avgWait)+'분':''}</small>`:`<small>아직 내 시외 대기 기록이 2건 미만이라 일반 기준으로 판정했어요 — 기록이 쌓이면 내 성사율·평균 대기로 바뀌어요</small>`}${gtip?`<small style="color:#ffd166">💡 ${gtip}</small>`:''}<small>1분 더 기다릴 때마다 인천에서 벌 ${won(pm)}을 포기하는 셈이에요</small></div>`;
+  }else if(cb>0){
     const mx=cb/pm,dl=new Date(Date.now()+mx*60000),cut=hhmm(dl.getTime()),mxf=Math.floor(mx);
     let v,col,bg,why;
     if(nOut>=2&&hit!=null){ // 내 시외 대기 기록이 2건 이상 → 내 성사율·평균 대기로 판정
@@ -1883,30 +1932,37 @@ function cxCalc(noSave){
       ?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px"><div style="background:#0e1620;border-radius:8px;padding:7px 8px;font-size:11.5px;line-height:1.45"><span style="color:var(--sub)">바로 복귀</span><br><b>약 ${Math.round(tBack)}분</b> <span style="color:var(--sub)">(기회비용 ${won(tBack*pm)})</span></div><div style="background:#0e1620;border-radius:8px;padding:7px 8px;font-size:11.5px;line-height:1.45"><span style="color:var(--sub)">백콜 성사 시</span><br><b style="color:${col}">+${won(cb)}</b> <span style="color:var(--sub)">(대기 ${mxf}분 이내면 이득)</span></div></div>`
       :`<div style="background:#0e1620;border-radius:8px;padding:7px 8px;font-size:11.5px;margin-top:8px">가까운 인천 지역까지 <b>거리(km)</b>를 넣으면 복귀 시간·기회비용까지 같이 비교해 드려요.</div>`;
     h+=`<div class="verdict" style="background:${bg};border-color:${col};margin-bottom:10px"><div style="font-size:11px;color:var(--sub);font-weight:700">🤔 지금 기다릴까 vs 바로 복귀</div><div style="font-size:19px;font-weight:800;margin:3px 0 2px;color:${col}">${v}</div><div style="font-size:12.5px">${why}</div>${cmp}${nOut>=2?`<small>📊 ${scopeLbl} ${nOut}건 기준 · 성사율 ${pct(okOut,nOut)}${avgWait!=null?' · 평균 대기 '+r1(avgWait)+'분':''}</small>`:`<small>아직 내 시외 대기 기록이 2건 미만이라 일반 기준으로 판정했어요 — 기록이 쌓이면 내 성사율·평균 대기로 바뀌어요</small>`}${tip?`<small style="color:#ffd166">💡 ${tip}</small>`:''}<small>1분 기다릴 때마다 인천에서 벌 ${won(pm)}을 포기하는 셈이에요</small></div>`;
+  }else if(go){
+    h+=`<div class="verdict" style="background:#1b2735;border-color:var(--line);margin-bottom:10px"><div style="font-size:11px;color:var(--sub);font-weight:700">🚕 인천에서 빈차 원정, 갈까 말까</div><div style="margin-top:4px;font-size:13px">위에서 <b>시외 거점</b>을 고르거나 <b>예상 콜 요금</b>을 넣으면 <b>원정 갈지 말지</b> 판정을 바로 보여드려요.</div><small>왕복 이동시간을 빼고 대기 여유가 40분 이상이면 추천, 10분 미만이면 비추천이에요.</small></div>`;
   }else{
     h+=`<div class="verdict" style="background:#1b2735;border-color:var(--line);margin-bottom:10px"><div style="font-size:11px;color:var(--sub);font-weight:700">🤔 지금 기다릴까 vs 바로 복귀</div><div style="margin-top:4px;font-size:13px">위에서 <b>시외 거점</b>을 고르거나 <b>예상 콜 요금</b>을 넣으면 <b>대기 vs 복귀</b> 판정을 바로 보여드려요.</div><small>시외 기록이 2건 이상 쌓이면 내 성사율·평균 대기까지 반영해 판정해요.</small></div>`;
   }
-  // 대기시간별 본전선 그래프
-  const mx2=cb>0?cb/pm:0,tMax=Math.max(60,Math.min(240,Math.ceil(Math.max(mx2*1.35,60)/30)*30));
-  const yMax=Math.max(cb*1.15,pm*tMax*(cb>0?0.85:1),10000);
+  // 대기시간별 본전선 그래프 — 'go' 모드는 이동·복귀 시간만큼 기회비용이 이미 깔린 상태에서 시작해요
+  const opp=go?tGo+tBack:0;
+  const mxWait=cb>0?cb/pm-opp:0;
+  const tMax=Math.max(60,Math.min(240,Math.ceil(Math.max(Math.max(mxWait,0)*1.35,60)/30)*30));
+  const yMax=Math.max(cb*1.15,pm*(opp+tMax)*(cb>0?0.85:1),10000);
   const W=320,H=190,L=46,R=12,T=14,Bm=28,X=t=>L+t/tMax*(W-L-R),Y=v=>T+(1-Math.min(v,yMax)/yMax)*(H-T-Bm);
-  const needAt=t=>pm*t;
+  const needAt=t=>pm*(opp+t);
   let g=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;background:#101a24;border-radius:10px;margin-top:8px">`;
   if(cb>0){
-    const cx=Math.min(mx2,tMax),yc=Y(cb);
-    g+=`<rect x="${L}" y="${T}" width="${X(cx)-L}" height="${H-T-Bm}" fill="#16301f" opacity=".6"/>`;
-    if(mx2<tMax)g+=`<rect x="${X(cx)}" y="${T}" width="${W-R-X(cx)}" height="${H-T-Bm}" fill="#3a1a1a" opacity=".7"/>`;
+    const cx0=Math.max(0,Math.min(mxWait,tMax)),yc=Y(cb);
+    if(cx0>0)g+=`<rect x="${L}" y="${T}" width="${X(cx0)-L}" height="${H-T-Bm}" fill="#16301f" opacity=".6"/>`;
+    if(mxWait<tMax)g+=`<rect x="${X(cx0)}" y="${T}" width="${W-R-X(cx0)}" height="${H-T-Bm}" fill="#3a1a1a" opacity=".7"/>`;
     g+=`<line x1="${L}" y1="${yc}" x2="${W-R}" y2="${yc}" stroke="#ffd166" stroke-width="2.5"/><text x="${L+5}" y="${yc-5}" font-size="10" fill="#ffd166">콜 ${won(cb)}</text>`;
+    if(mxWait<=0&&go)g+=`<text x="${L+6}" y="${T+34}" font-size="10.5" fill="#ff8a8a">이득 구간 없음 — 왕복 ${Math.round(opp)}분만으로 콜 요금을 넘어요</text>`;
   }
-  const tEnd=Math.min(tMax,yMax/pm),lt=tEnd*0.62;
-  g+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(tEnd)}" y2="${Y(needAt(tEnd))}" stroke="#5ac8fa" stroke-width="2.5"/>`;
+  const tEnd=Math.min(tMax,Math.max(0,yMax/pm-opp)),lt=tEnd*0.62;
+  g+=`<line x1="${X(0)}" y1="${Y(needAt(0))}" x2="${X(tEnd)}" y2="${Y(needAt(tEnd))}" stroke="#5ac8fa" stroke-width="2.5"/>`;
   g+=`<text x="${X(lt)+4}" y="${Y(needAt(lt))+16}" font-size="10" fill="#5ac8fa">인천에서 벌 돈</text>`;
   for(let t=0;t<=tMax;t+=tMax>120?60:30)g+=`<line x1="${X(t)}" y1="${H-Bm}" x2="${X(t)}" y2="${H-Bm+4}" stroke="#9fb0c0"/><text x="${X(t)}" y="${H-10}" font-size="10" fill="#9fb0c0" text-anchor="middle">${t}분</text>`;
   g+=`<line x1="${L}" y1="${H-Bm}" x2="${W-R}" y2="${H-Bm}" stroke="#9fb0c0"/><text x="${L-4}" y="${H-Bm+3}" font-size="9" fill="#9fb0c0" text-anchor="end">0</text><text x="${L-4}" y="${T+8}" font-size="9" fill="#9fb0c0" text-anchor="end">${Math.round(yMax/1000)}천</text>`;
-  if(cb>0&&mx2<tMax)g+=`<circle cx="${X(mx2)}" cy="${Y(cb)}" r="6" fill="#fff" stroke="#000"/><text x="${X(mx2)}" y="${H-Bm-6}" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">${Math.floor(mx2)}분</text>`;
+  if(cb>0&&mxWait>0&&mxWait<tMax)g+=`<circle cx="${X(mxWait)}" cy="${Y(cb)}" r="6" fill="#fff" stroke="#000"/><text x="${X(mxWait)}" y="${H-Bm-6}" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">${Math.floor(mxWait)}분</text>`;
   g+=`</svg>`;
   h+=`<div style="margin-top:10px;font-size:13px;font-weight:700">⏱ 콜 대기 시간별 손익</div>`+g;
-  h+=`<div style="font-size:12px;color:var(--sub);margin-top:6px">파란 선(인천에서 그 시간 동안 벌 돈)이 노란 선(콜 요금)을 넘는 순간부터 기다릴수록 손해예요. ${cb>0?'<span style="color:#7bd88f">초록</span> = 대기 이득, <span style="color:#ff8a8a">빨강</span> = 손해 구간.':'콜 요금을 넣으면 손해가 되는 시점이 표시돼요.'}</div>`;
+  h+=go
+    ?`<div style="font-size:12px;color:var(--sub);margin-top:6px">가로축은 시외에 도착한 뒤 기다리는 시간이에요. 갔다 와야 하니 시작부터 왕복 ${Math.round(opp)}분치 인천 벌이(${won(pm*opp)})가 깔려 있고, 파란 선이 노란 콜 요금보다 아래인 동안만 이득이에요. <span style="color:#7bd88f">초록</span> = 기다려도 이득, <span style="color:#ff8a8a">빨강</span> = 손해 구간.</div>`
+    :`<div style="font-size:12px;color:var(--sub);margin-top:6px">파란 선(인천에서 그 시간 동안 벌 돈)이 노란 선(콜 요금)을 넘는 순간부터 기다릴수록 손해예요. ${cb>0?'<span style="color:#7bd88f">초록</span> = 대기 이득, <span style="color:#ff8a8a">빨강</span> = 손해 구간.':'콜 요금을 넣으면 손해가 되는 시점이 표시돼요.'}</div>`;
   document.getElementById('cxRes').innerHTML=h;
 }
 setInterval(()=>{const c=document.getElementById('calc');if(c&&c.open){const a=document.activeElement;if(!(a&&/INPUT/.test(a.tagName)))cxCalc(true)}},30000);
