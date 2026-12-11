@@ -2481,10 +2481,28 @@ function statRangeLbl(){const r=STATR.filter(x=>x[0]===statRange)[0];return r?r[
 function calDate(ts){return dateKey(ts==null?Date.now():ts)}
 // 그 시각이 속한 날의 시작(00:00)
 function dayStart(ts){const d=new Date(ts==null?Date.now():ts);d.setHours(0,0,0,0);return d.getTime()}
+// 시외 기록의 '하차(도착) 시각' — 출발(t0) + 이동(travel)분. 도착 기록이 없으면 출발 시각.
+//   시외는 손님을 내린 날 몫이에요. 23:30 출발이 자정을 넘겨 하차하면 하차한 날(다음 날)로 세요(2026-12-11 승열님 결정).
+function outDropTs(l){
+  if(!l||l.t0==null)return null;
+  const m=l.travel;
+  return (typeof m==='number'&&isFinite(m)&&m>=0)?l.t0+m*60000:l.t0;
+}
+// 기록의 날짜 귀속 시각 — 시외(from·to 중 하나가 out)는 하차 시각, 인천 영업은 출발 시각 그대로
+function recTs(l){
+  if(!l||l.t0==null)return null;
+  return (l.from==='out'||l.to==='out')?outDropTs(l):l.t0;
+}
 // 기록의 날짜 — t0가 없는 옛 기록만 저장된 날짜(x.date)로 폴백
-function recDate(l){return l&&l.t0!=null?calDate(l.t0):((l&&l.date)||'')}
+function recDate(l){return l&&l.t0!=null?calDate(recTs(l)):((l&&l.date)||'')}
 function dowOfDate(bd){if(!bd)return NaN;const p=String(bd).split('-');return new Date(+p[0],+p[1]-1,+p[2]).getDay()}
-function recDow(l){return l&&l.t0!=null?dowOf(l.t0):dowOfDate(recDate(l))}
+function recDow(l){return l&&l.t0!=null?dowOf(recTs(l)):dowOfDate(recDate(l))}
+// 하차 시각이 출발한 날과 다른 날이면 '→00:10'처럼 붙여요(자정을 넘겨 내린 시외 건)
+function dropTail(l){
+  if(!l||l.t0==null)return '';
+  const t=recTs(l);if(t==null||calDate(t)===calDate(l.t0))return '';
+  return '→'+hhmm(t);
+}
 function recDowLbl(l){const w=recDow(l);return w===w?(INC_D[w]||''):''}
 // 오늘 00:00 이후 기록만 고른다. null이면 전체
 function statRangeStart(){
@@ -2496,7 +2514,7 @@ function inStatRange(l){
   const s=statRangeStart();
   if(s==null)return true;
   if(!l)return false;
-  if(l.t0!=null)return l.t0>=s;
+  if(l.t0!=null)return recTs(l)>=s;              // 시외는 하차 시각 기준(자정 넘긴 건은 다음 날 몫)
   return !!l.date&&l.date>=calDate(s);          // t0 없는 옛 기록은 저장된 날짜로 비교
 }
 function setStatRange(k){if(!STATR.some(r=>r[0]===k))return;statRange=k;try{localStorage.setItem(STATR_KEY,statRange)}catch(e){}renderStats()}
@@ -2536,17 +2554,17 @@ function agg(l){
   return {n,ok,calls,hails,rides,per:ok?T/ok:null,rate:n?ok/n:0,wt:avg(l.filter(x=>!x.enroute).map(x=>x.wait)),fare:fs,nf:fl.length,avgFare:fl.length?fs/fl.length:null,hourly:(fs&&pt>=3)?fs/(pt/60):null,wloss,tl,km,
     wsum,tsum,wlossMins,rsum,rmoney,rn:rl.length};   // wloss·rmoney = 시간→거리→요금(평균속도·요금표) 환산값. 실제 요금 기록(fare)은 곱하지 않고 그대로
 }
-let statMode='in';
-function setStatMode(m){statMode=m;renderStats()}
-const isOut=l=>l.from==='out'||l.to==='out';
-function modeCtl(){return `<div class="ctl"><button class="${statMode==='in'?'on':''}" onclick="setStatMode('in')">🏙 인천 영업</button><button class="${statMode==='out'?'on':''}" onclick="setStatMode('out')">🛣 시외 기록 (${st.log.filter(isOut).filter(inStatRange).length})</button></div>`}
+let statMode='total';   // 기본은 📅 날짜별 총액(인천+시외 합친 순액) — 탭을 눌러 인천 영업·시외 기록을 따로 파고들어요
+function setStatMode(m){statMode=(m==='in'||m==='out')?m:'total';renderStats()}
+const isOut=l=>!!l&&(l.from==='out'||l.to==='out');
+function modeCtl(){return `<div class="ctl"><button class="${statMode==='total'?'on':''}" onclick="setStatMode('total')">📅 날짜별 총액</button><button class="${statMode==='in'?'on':''}" onclick="setStatMode('in')">🏙 인천 영업</button><button class="${statMode==='out'?'on':''}" onclick="setStatMode('out')">🛣 시외 (${st.log.filter(isOut).filter(inStatRange).length})</button></div>`}
 function dowOf(t0){return new Date(t0).getDay()}
 function outRecommend(CB,RT){
   const w=new Date().getDay();
   const sl=bandOf(curSlot()),lab=INC_D[w]+'요일 '+SLN[sl];
   const score=l=>{const ok=l.filter(x=>x.ok),p=(ok.length+.5)/(l.length+1),wt=avg(ok.filter(x=>!x.enroute).map(x=>x.wait))||30;return {n:l.length,ok:ok.length,w:wt,s:p-Math.min(wt,60)/150}};
   const rank=pool=>{const g=groupBy(pool,x=>cntSpotOf(x)||'(미기입)');return Object.entries(g).map(([k,l])=>({k,...score(l)})).sort((a,b)=>b.s-a.s||b.n-a.n)};
-  const exact=CB.filter(x=>dowOf(x.t0)===w&&bandOf(logSlot(x))===sl),bySlot=CB.filter(x=>bandOf(logSlot(x))===sl);
+  const exact=CB.filter(x=>dowOf(recTs(x))===w&&bandOf(logSlot(x))===sl),bySlot=CB.filter(x=>bandOf(logSlot(x))===sl);
   let pool=exact,basis=lab+' 기록';
   if(exact.length<3){pool=bySlot;basis=SLN[sl]+' 시간대 전체 기록 (같은 요일 기록이 3건 미만)'}
   if(pool.length<2){pool=CB;basis='전체 시외 기록 (이 시간대 기록이 부족)'}
@@ -2559,7 +2577,7 @@ function outRecommend(CB,RT){
   // 요일·시간대별 최고 지점
   const D=[1,2,3,4,5,6,0],S=BANDS.map(x=>x.id);
   const cells=[];
-  D.forEach(d=>S.forEach(s=>{const l=CB.filter(x=>dowOf(x.t0)===d&&bandOf(logSlot(x))===s);if(l.length>=2){const b=rank(l)[0];if(b&&b.ok>0)cells.push({d,s,b})}}));
+  D.forEach(d=>S.forEach(s=>{const l=CB.filter(x=>dowOf(recTs(x))===d&&bandOf(logSlot(x))===s);if(l.length>=2){const b=rank(l)[0];if(b&&b.ok>0)cells.push({d,s,b})}}));
   if(cells.length){
     h+=`<h2>🏆 요일·시간대별 추천 지점</h2><table><tr><th>때</th><th>추천</th><th>기록</th></tr>`+cells.map(c=>`<tr><td class="l">${INC_D[c.d]} ${SLN[c.s]}</td><td>${c.b.k}</td><td>${c.b.ok}/${c.b.n} · ${r1(c.b.w)}분</td></tr>`).join('')+`</table><p class="note" style="margin-top:0">같은 요일·시간대에 2건 이상 기록된 곳만 보여요.</p>`;
   }
@@ -2574,7 +2592,7 @@ function waitGridHtml(){
   h+=`<table><tr><th></th>`+S.map(s=>`<th>${SLN[s]}</th>`).join('')+`</tr>`;
   D.forEach(d=>{
     h+=`<tr><td class="l"><b>${INC_D[d]}</b></td>`+S.map(s=>{
-      const l=OUT.filter(x=>dowOf(x.t0)===d&&bandOf(logSlot(x))===s);
+      const l=OUT.filter(x=>dowOf(recTs(x))===d&&bandOf(logSlot(x))===s);
       return l.length?`<td style="font-size:12px"><b>${r1(avg(l.map(x=>x.wait||0)))}</b><small>분(${l.length})</small></td>`:'<td style="color:var(--sub)">-</td>';
     }).join('')+'</tr>';
   });
@@ -2591,7 +2609,7 @@ function renderOutStats(){
   const gs=groupBy(CB,x=>cntSpotOf(x)||'(미기입)');
   const rows=Object.entries(gs).map(([k,l])=>{
     const ok=l.filter(x=>x.ok),w=avg(ok.filter(x=>!x.enroute).map(x=>x.wait));
-    const best={};ok.forEach(x=>{const key=INC_D[dowOf(x.t0)]+' '+SLN[logSlot(x)];best[key]=(best[key]||0)+1});
+    const best={};ok.forEach(x=>{const key=INC_D[dowOf(recTs(x))]+' '+SLN[logSlot(x)];best[key]=(best[key]||0)+1});
     const bt=Object.entries(best).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]).join(', ');
     return {k,n:l.length,ok:ok.length,w,bt,p:ok.length/l.length};
   }).sort((a,b)=>b.p-a.p||b.n-a.n);
@@ -2608,7 +2626,7 @@ function renderOutStats(){
       return `<tr><td class="l">${k}</td><td>${l.length}</td><td>${r1(tv)}분</td><td>👍${ok} 👎${l.length-ok}</td></tr>`}).join('')+`</table>`;
   }
   // 최근 기록
-  h+=`<h2>🕘 최근 시외 기록 (${statRangeLbl()})</h2><div class="daylist" style="display:block">`+O.slice().sort((a,b)=>b.t0-a.t0).slice(0,15).map(l=>`<div><span>${recDate(l).slice(5)} ${INC_D[recDow(l)]} ${hhmm(l.t0)}</span><span class="f">${l.from==='out'?(l.fromSpot||'시외'):N[l.from].n}→${l.to==='out'?(l.toSpot||'시외'):N[l.to].n+(l.toSpot?'('+l.toSpot+')':'')} · 이동 ${r1(l.travel)}분 · 대기 ${r1(l.wait)}분 · ${l.ok?'✅':'❌'}${cntK(l)!==l.to?' · 📌 잡힌 자리 '+cntLbl(l):''}${fareEstTail(l)}</span><button class="del" onclick="delLog(${l.id})">삭제</button></div>`).join('')+`</div>`;
+  h+=`<h2>🕘 최근 시외 기록 (${statRangeLbl()})</h2><div class="daylist" style="display:block">`+O.slice().sort((a,b)=>b.t0-a.t0).slice(0,15).map(l=>`<div><span>${recDate(l).slice(5)} ${INC_D[recDow(l)]} ${hhmm(l.t0)}${dropTail(l)}</span><span class="f">${l.from==='out'?(l.fromSpot||'시외'):N[l.from].n}→${l.to==='out'?(l.toSpot||'시외'):N[l.to].n+(l.toSpot?'('+l.toSpot+')':'')} · 이동 ${r1(l.travel)}분 · 대기 ${r1(l.wait)}분 · ${l.ok?'✅':'❌'}${cntK(l)!==l.to?' · 📌 잡힌 자리 '+cntLbl(l):''}${fareEstTail(l)}</span><button class="del" onclick="delLog(${l.id})">삭제</button></div>`).join('')+`</div>`;
   return h;
 }
 // 👍 붐업 / 👎 붐다운 + 기다리느라 손해 본 곳 — '어디가 핫하고 어디서 기다리면 손해인지'만 보이게
@@ -2714,10 +2732,10 @@ function dayTable(L){
       +`<td>${o.rn?Math.round(o.rsum)+'분':'-'}</td>`
       +`<td style="color:var(--g)">${o.rn?wonS(o.rmoney):'-'}</td></tr>`;
     if(openDay===d){
-      h+=`<tr><td colspan="6" class="daylist">`+days[d].slice().sort((a,b)=>a.t0-b.t0).map(l=>`<div><span>${hhmm(l.t0)}</span><span class="f">${N[l.from].n}${l.fromSpot?'('+l.fromSpot+')':''}→${N[l.to].n}${l.toSpot?'('+l.toSpot+')':''} · 이동 ${r1(l.travel)}분${l.enroute?'':' · 대기 '+r1(l.wait)+'분'}${l.ok?' · 운행 '+(l.ride!=null?r1(l.ride)+'분':'기록 없음'):''} · ${l.ok?'<b class="good">'+kindLbl(l)+'</b>':'<b class="bad">못 잡음</b>'}${l.enroute?' <small>(가는 길)</small>':''}${cntK(l)!==l.to?' <small>📌 잡힌 자리 '+cntLbl(l)+'</small>':''}${fareEstTail(l)}</span><button onclick="delLog(${l.id})">삭제</button></div>`).join('')+`</td></tr>`;
+      h+=`<tr><td colspan="6" class="daylist">`+days[d].slice().sort((a,b)=>a.t0-b.t0).map(l=>`<div><span>${hhmm(l.t0)}${dropTail(l)}</span><span class="f">${N[l.from].n}${l.fromSpot?'('+l.fromSpot+')':''}→${N[l.to].n}${l.toSpot?'('+l.toSpot+')':''} · 이동 ${r1(l.travel)}분${l.enroute?'':' · 대기 '+r1(l.wait)+'분'}${l.ok?' · 운행 '+(l.ride!=null?r1(l.ride)+'분':'기록 없음'):''} · ${l.ok?'<b class="good">'+kindLbl(l)+'</b>':'<b class="bad">못 잡음</b>'}${l.enroute?' <small>(가는 길)</small>':''}${cntK(l)!==l.to?' <small>📌 잡힌 자리 '+cntLbl(l)+'</small>':''}${fareEstTail(l)}</span><button onclick="delLog(${l.id})">삭제</button></div>`).join('')+`</td></tr>`;
     }
   });
-  return h+`</table><p class="note" style="margin:-4px 0 0">잘 나온 지역 = 그 날 콜을 가장 많이 잡은 자리예요. 아래 숫자는 그 자리에서 잡은 콜 수예요. 날짜는 자정(00시) 기준 실제 날짜예요.</p></details>`;
+  return h+`</table><p class="note" style="margin:-4px 0 0">잘 나온 지역 = 그 날 콜을 가장 많이 잡은 자리예요. 아래 숫자는 그 자리에서 잡은 콜 수예요. 날짜는 ${statMode==='out'?'하차(도착)한 날':'자정(00시) 기준 실제 날짜'}이에요.</p></details>`;
 }
 // ④ 요일별: 일별과 같은 6칸(요일·잘 나온 지역·안달림·손실·운행·수입)으로 '어느 요일이 잘 되나'를 바로 보이게
 //    요일은 자정 기준 실제 요일 — 시외 통계·잘 잡힌 때와 같은 규칙
@@ -2756,8 +2774,112 @@ let cfgOpen=false,dayOpen=false;
 function cfgBox(){
   return `<details class="allsp cfgbox" id="cfgBox"${cfgOpen?' open':''} ontoggle="cfgOpen=this.open"><summary>⚙️ 계산 기준 설정 (시간당 목표·보정 배율·평균속도·내비 자동 실행)</summary>${cfgHtml()}</details>`;
 }
+// ---- 📅 날짜별 총액: 그날 인천 영업(달력 매출) + 시외 콜 수익 − 시외 대기 손실 = 순액 ----
+// 근무 달력은 회차당 매출 한 칸이라, 달력의 하루 매출에는 시외 콜 요금도 이미 들어 있어요(그날 미터 총액).
+// 그래서 기본값은 '달력에 시외 포함'으로 보고 시외 금액을 또 더하지 않아요(이중계산 방지). '달력과 따로'로 바꾸면 더해요.
+const TOTINC_KEY='taxiTotalInc_v1';
+let totInc='in',openTot=null;
+try{const v=localStorage.getItem(TOTINC_KEY);if(v==='in'||v==='out')totInc=v}catch(e){}
+function setTotInc(v){totInc=v==='out'?'out':'in';try{localStorage.setItem(TOTINC_KEY,totInc)}catch(e){}renderStats()}
+function toggleTot(d){openTot=openTot===d?null:d;renderStats()}
+// 달력에 적힌 그날 매출(회차 tm의 합). 없으면 null
+function calDayAmt(d){const tm=st.calRaw&&st.calRaw[d];if(!tm||!tm.length)return null;let s=0;tm.forEach(t=>{if(t&&t.s>0)s+=t.s});return s>0?s:null}
+// 시외 기록 한 건이 번 돈: 기록에 넣은 실제 요금 > 이동 시간으로 환산한 예상 요금(fareEst)
+function outEarn(l){
+  if(!l)return {m:0,src:null};
+  if(l.fare>0)return {m:l.fare,src:'real'};
+  if(l.fareEst>0)return {m:l.fareEst,src:'est'};
+  return {m:0,src:null};
+}
+// 시외에서 기다린 시간을 '그 시각 인천 영업 기대수입'(시외 카드와 같은 배율 없는 1배 단가)으로 환산한 기회비용
+function outWaitCost(l){
+  const w=l&&l.wait>0?l.wait:0;if(!w)return 0;
+  const ts=outDropTs(l);if(ts==null)return 0;
+  const d=new Date(ts),pm=incDet(d.getDay(),bandOf(slotOf(d.getHours()))).v0/60;
+  return w*pm;
+}
+const minLbl=m=>{m=Math.round(m);if(m===1440)return '24:00';m=((m%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
+function totalRows(){
+  const s=statRangeStart(),sKey=s==null?null:calDate(s),rows={};
+  const row=d=>rows[d]||(rows[d]={d,inc:null,earn:0,real:0,est:0,loss:0,outN:0,out:[],inN:0,inOk:0});
+  Object.keys(st.calRaw||{}).forEach(d=>{          // ① 근무 달력의 하루 매출
+    if(sKey&&d<sKey)return;
+    const amt=calDayAmt(d);if(amt==null)return;
+    row(d).inc=amt;
+  });
+  st.log.forEach(l=>{                              // ② 앱 운행 기록 — 시외는 하차한 날, 인천 영업은 출발한 날
+    if(!l)return;
+    const ts=recTs(l),d=ts!=null?calDate(ts):(l.date||'');
+    if(!d||(sKey&&d<sKey))return;
+    const r=row(d);
+    if(isOut(l)){
+      const e=outEarn(l);r.outN++;r.out.push(l);r.earn+=e.m;
+      if(e.src==='real')r.real++;else if(e.src==='est')r.est++;
+      r.loss+=outWaitCost(l);
+    }else{r.inN++;if(l.ok)r.inOk++}
+  });
+  return Object.keys(rows).map(k=>rows[k]).sort((a,b)=>a.d<b.d?1:-1);
+}
+function outRowLbl(l){
+  const a=l.from==='out'?(l.fromSpot||'시외'):((N[l.from]&&N[l.from].n)||l.from||'?');
+  const b=l.to==='out'?(l.toSpot||'시외'):((N[l.to]&&N[l.to].n)||l.to||'?');
+  return a+'→'+b;
+}
+function renderTotalStats(el){
+  const R=totalRows();
+  // 달력 매출이 아직 없는 날은 달력이 시외 수익을 담고 있지 않으니 시외 몫을 따로 더해요(그 외에는 '그중'으로만 보여 줌)
+  const addEarn=r=>totInc==='out'||r.inc==null;
+  const incSum=R.reduce((a,r)=>a+(r.inc||0),0),earnSum=R.reduce((a,r)=>a+r.earn,0),lossSum=R.reduce((a,r)=>a+r.loss,0);
+  const incN=R.filter(r=>r.inc!=null).length,outN=R.reduce((a,r)=>a+r.outN,0);
+  const noCal=R.filter(r=>r.inc==null&&r.earn>0);
+  const noCalEarn=noCal.reduce((a,r)=>a+r.earn,0);
+  const net=R.reduce((a,r)=>a+(r.inc||0)+(addEarn(r)?r.earn:0)-r.loss,0);
+  let h=backupBanner()+modeCtl()+rangeCtl();
+  h+=`<div class="rhead">📅 <b>${statRangeLbl()}</b> · ${R.length}일 · 시외 기록 ${outN}건`+(statRange==='all'?'':` <span>· 달력 매출 입력 ${incN}일</span>`)+`</div>`;
+  if(!R.length){
+    el.innerHTML=h+`<div class="empty">아직 볼 기록이 없어요.<br>[경로] 탭에서 운행을 기록하거나 근무 달력에 매출을 넣으면<br>날짜별로 한눈에 보여드려요.</div>`+cfgBox()+backupHtml();
+    return;
+  }
+  h+=`<div class="wcard"><div class="wch">📅 기간 순액 <small>${statRangeLbl()} · ${R.length}일 · 인천 영업 + 시외 콜 − 시외 대기</small></div>`
+    +`<div class="wcbig" style="color:var(--g)">${won(net)}</div>`
+    +`<div class="wcmeta">달력 매출 <b>${won(incSum)}</b>${totInc==='out'?` + 시외 콜 <b>${won(earnSum)}</b>`:` <span style="color:var(--sub)">(그중 시외 콜 ${won(earnSum)})</span>`} − 시외 대기 <b style="color:var(--r)">${won(lossSum)}</b></div>`
+    +`<div class="wcf">${totInc==='in'
+      ?'⚠ 달력 하루 매출은 그날 미터 총액이라 시외 콜 요금도 이미 들어 있어요. 그래서 시외 수익은 "그중"으로 보여 주고 순액에 또 더하지 않아요(순액 = 달력 매출 − 시외 대기 손실).'
+      :'⚠ "달력과 따로" 기준이에요 — 달력 매출에 시외 콜 요금이 빠져 있을 때만 맞아요(순액 = 달력 매출 + 시외 콜 − 시외 대기 손실).'}
+      ${noCal.length?`<br>ℹ 달력 매출이 아직 없는 날(${noCal.length}일)의 시외 몫 <b>${won(noCalEarn)}</b>은 따로 더했어요.`:''}</div></div>`;
+  h+=`<div class="ctl"><button class="${totInc==='in'?'on':''}" onclick="setTotInc('in')">시외 수익은 달력에 포함</button><button class="${totInc==='out'?'on':''}" onclick="setTotInc('out')">달력과 따로</button></div>`;
+  h+=`<h2>📅 날짜별 — 눌러서 그날 기록 보기</h2><table class="dt"><tr><th>날짜</th><th>달력</th><th>시외</th><th>시외대기</th><th>합계</th></tr>`;
+  R.forEach(r=>{
+    const known=r.inc!=null,noCalRow=!known&&r.earn>0;
+    const sum=(known?r.inc:0)+(addEarn(r)?r.earn:0)-r.loss;
+    h+=`<tr class="click" onclick="toggleTot('${r.d}')"><td class="l">${r.d.slice(5)}<br><small class="ds">${INC_D[dowOfDate(r.d)]}</small></td>`
+      +`<td>${known?wonS(r.inc):'<span style="color:var(--sub)">—</span>'}</td>`
+      +`<td>${r.outN?wonS(r.earn):'-'}</td>`
+      +`<td style="color:var(--r)">${r.loss>0?wonS(-r.loss):'-'}</td>`
+      +`<td><b style="color:${known?'var(--g)':'#ffd166'}">${known||r.outN?wonS(sum)+(noCalRow?'*':''):'—'}</b></td></tr>`;
+    if(openTot===r.d){
+      const segs=(st.calRaw&&st.calRaw[r.d])||[];
+      let dl='';
+      segs.forEach(t=>{dl+=`<div><span>🏙 ${minLbl(t.st)}~${minLbl(t.en)}</span><span class="f">달력 매출 ${won(t.s)}</span></div>`});
+      dl+=`<div><span>🏙 앱 기록</span><span class="f">인천 영업 ${r.inN}건${r.inOk?` · 콜 잡음 ${r.inOk}건`:''}${r.inN?'':' (이 날 기록 없음)'}</span></div>`;
+      r.out.slice().sort((a,b)=>a.t0-b.t0).forEach(l=>{
+        const e=outEarn(l),drop=outDropTs(l),cross=drop!=null&&calDate(drop)!==calDate(l.t0);
+        dl+=`<div><span>🛣 ${hhmm(l.t0)}${cross?'→'+hhmm(drop):''}</span><span class="f">${outRowLbl(l)} · 이동 ${r1(l.travel)}분${l.wait>0?' · 대기 '+r1(l.wait)+'분':''} · ${e.m>0?won(e.m)+(e.src==='est'?'(예상)':''):'요금 미기록'}</span></div>`;
+      });
+      if(r.outN>1)dl+=`<div><span>🛣 합계</span><span class="f">${r.outN}건 · 수익 ${won(r.earn)} · 대기 손실 ${won(r.loss)}</span></div>`;
+      h+=`<tr><td colspan="5" class="daylist">${dl}</td></tr>`;
+    }
+  });
+  h+=`</table>`;
+  h+=`<p class="note" style="margin:-4px 0 0">시외 기록은 <b>하차한 날</b> 몫이에요 — 23:30에 출발해 자정을 넘겨 내리면 하차한 날에 들어가요. 인천 영업은 출발한 날 그대로예요. 달력의 회차는 그 회차를 시작한 날짜에 적혀요(자정 넘긴 새벽 회차는 전날 밤에 시작한 회차일 수 있어요).</p>`;
+  h+=`<p class="note">시외 콜 수익은 기록에 넣은 실제 요금이 먼저이고, 없으면 이동 시간으로 환산한 예상 요금이에요(빈차로 나간 건도 수익으로 잡힐 수 있어요). 시외 대기 손실은 기다린 시간 × 그 요일·시간대 인천 영업 기대수입(배율 없는 1배 단가)이라 근사값이에요.</p>`;
+  h+=`<p class="note" style="margin-top:-4px">* 달력 매출이 아직 입력되지 않은 날은 앱 기록(시외)만 더한 값이에요. ― 는 달력에 그날 매출이 없다는 뜻이고, 위 탭에서 인천 영업·시외 기록을 따로 볼 수 있어요.</p>`;
+  h+=cfgBox()+backupHtml();
+  el.innerHTML=h;
+}
 function renderStats(){
   const el=document.getElementById('viewStats');
+  if(statMode==='total'){renderTotalStats(el);return}   // 📅 날짜별 총액(합친 순액) 기본 화면
   const OUTM=statMode==='out';   // 시외 기록도 인천 영업과 같은 구성(대기손실·핫한 곳·일별)으로 보기
   const ALLM=st.log.filter(x=>OUTM?isOut(x):!isOut(x));
   if(!ALLM.length){el.innerHTML=modeCtl()+(OUTM?'<div class="empty">시외 기록이 아직 없어요.<br>[경로] 탭의 "🧭 시외 출발"에서 기록하면<br>인천 영업과 같은 통계가 여기에 쌓여요.</div>':'<div class="empty">아직 기록이 없어요.<br>[경로] 탭에서 "출발"을 눌러 운행을 기록하면<br>어디로 가는 게 유리한지 여기에 보여드려요.</div>')+cfgBox()+backupHtml();return}
@@ -2770,7 +2892,7 @@ function renderStats(){
     el.innerHTML=h+`<div class="empty">${msg}<br>위에서 <b>전체</b>를 고르면 지난 기록까지 볼 수 있어요. (전체 ${ALLM.length}건)</div>`+cfgBox()+backupHtml();return;
   }
   h+=`<div class="ctl">`+SL.map(([k,n])=>`<button class="${statSlot===k?'on':''}" onclick="setStatSlot('${k}')">${n}</button>`).join('')+`</div>`;
-  h+=`<p class="note" style="margin:-2px 0 8px">🕛 날짜·요일은 자정(00시) 기준 실제 날짜·요일이에요 — 00시를 넘기면 그날 몫이라 오늘·일별·요일별이 같은 날로 맞아요.</p>`;
+  h+=`<p class="note" style="margin:-2px 0 8px">🕛 ${OUTM?'시외 기록은 <b>하차(도착)한 날</b> 기준이에요 — 23:30에 출발해 자정을 넘겨 내리면 하차한 날 몫이고, 오늘·일별·요일별이 모두 이 기준이에요.':'날짜·요일은 자정(00시) 기준 실제 날짜·요일이에요 — 00시를 넘기면 그날 몫이라 오늘·일별·요일별이 같은 날로 맞아요.'}</p>`;
   const L=statSlot==='all'?ALL:ALL.filter(x=>bandOf(logSlot(x))===statSlot);
   if(!L.length){el.innerHTML=h+'<div class="empty">이 시간대 기록이 아직 없어요.</div>'+cfgBox()+backupHtml();return}
   const slName=(SL.find(s=>s[0]===statSlot)||[0,'전체'])[1];
