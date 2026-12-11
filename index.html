@@ -197,10 +197,6 @@
   .wcv b{font-size:17px;color:var(--g);font-weight:800;font-variant-numeric:tabular-nums;margin-left:2px}
   .wcv small{font-size:10px;color:var(--sub);text-align:right;line-height:1.35}
   .wcf{margin-top:6px;font-size:10.5px;color:var(--sub);line-height:1.45}
-  /* 손님이 낸 요금 추정 — 운행 수입 아래, 지금 평균속도로 매번 다시 계산 */
-  .wvf{margin-top:7px;padding-top:7px;border-top:1px solid #1b2733;font-size:12px;color:var(--sub);line-height:1.4}
-  .wvf b{font-size:17px;color:var(--ac);font-weight:800;font-variant-numeric:tabular-nums;margin-left:2px}
-  .wvf small{display:block;font-size:10px;color:var(--sub);line-height:1.35}
   .blh{margin-top:8px;padding-top:7px;border-top:1px solid #1b2733;font-size:11.5px;font-weight:700}
   .blh small{display:block;font-size:9.5px;color:var(--sub);font-weight:400;margin-top:1px}
   .brw2{font-size:9.5px;color:var(--sub);padding:0 0 3px;margin-top:-1px;line-height:1.3}
@@ -2454,13 +2450,19 @@ function agg(l){
   const fl=l.filter(x=>x.fare!=null),fs=fl.reduce((a,x)=>a+x.fare,0);
   const pt=l.filter(x=>!x.ok||x.fare!=null).reduce((a,x)=>a+x.travel+(x.wait||0),0);
   const wsum=l.reduce((a,x)=>a+(x.wait||0),0);                          // 기다린 시간 합(분)
-  const wl=wsum*hrRate()/60;                                                // 대기 손실 = 대기 분 × 시간당 단가(기준단가 × 보정 배율)
-  const tl=l.reduce((a,x)=>a+x.travel,0)*hrRate()/60;
+  const tsum=l.reduce((a,x)=>a+(x.travel||0),0);                        // 빈차로 이동한 시간 합(분)
+  const wlossMins=tsum+wsum;                                            // 안 달린 시간 = 빈차 이동 + 대기
+  const tl=tsum*hrRate()/60;
+  // 대기 손실 = (빈차 이동 + 대기) 분 → 지금 평균속도로 거리 → 요금표·할증(시내는 시계외 제외) 택시 요금
+  //   못 잡은 콜(ok=false)의 이동·대기도 그대로 들어가요(빈차로 헤맨 시간도 손실). 0분짜리 기록은 0원
+  const wloss=l.reduce((a,x)=>{const m=(x.travel||0)+(x.wait||0);return a+(m>0?estFare(m,x.t0,callOut(x)).c.fare:0)},0);
   const rl=l.filter(x=>x.ride!=null&&x.ride>=0),rsum=rl.reduce((a,x)=>a+x.ride,0);  // 운행 시간(탑승~📍 도착) 합
+  // 운행 수입 = 운행 분 → 거리 → 택시 요금 (할증은 그 기록의 출발 시각 t0 기준)
+  const rmoney=rl.reduce((a,x)=>a+(x.ride>0?estFare(x.ride,x.t0,callOut(x)).c.fare:0),0);
   const km=l.reduce((a,x)=>a+kmOf(x),0);
   const calls=l.filter(x=>kindOf(x)==='call').length,hails=l.filter(x=>kindOf(x)==='hail').length,rides=l.filter(x=>kindOf(x)==='ride').length;
-  return {n,ok,calls,hails,rides,per:ok?T/ok:null,rate:n?ok/n:0,wt:avg(l.filter(x=>!x.enroute).map(x=>x.wait)),fare:fs,nf:fl.length,avgFare:fl.length?fs/fl.length:null,hourly:(fs&&pt>=3)?fs/(pt/60):null,wloss:wl,tl,km,
-    wsum,rsum,rmoney:rsum*hrRide()/60,rn:rl.length};   // 운행(기대) 수입 = 운행 분 × (목표 단가 × 배율). 실제 요금 기록(fare)은 곱하지 않고 그대로
+  return {n,ok,calls,hails,rides,per:ok?T/ok:null,rate:n?ok/n:0,wt:avg(l.filter(x=>!x.enroute).map(x=>x.wait)),fare:fs,nf:fl.length,avgFare:fl.length?fs/fl.length:null,hourly:(fs&&pt>=3)?fs/(pt/60):null,wloss,tl,km,
+    wsum,tsum,wlossMins,rsum,rmoney,rn:rl.length};   // wloss·rmoney = 시간→거리→요금(평균속도·요금표) 환산값. 실제 요금 기록(fare)은 곱하지 않고 그대로
 }
 let statMode='in';
 function setStatMode(m){statMode=m;renderStats()}
@@ -2558,25 +2560,19 @@ function waitTop(L){
   const a=placeAgg(L).filter(x=>x.wn>=2).sort((x,y)=>y.w/y.wn-x.w/x.wn||y.n-x.n);
   return a[0]||null;
 }
-// ① 대기 손실 ↔ 운행 수입: 둘 다 같은 배율을 곱해 비교해요(대기·이동은 실측 기준단가×배율, 운행은 목표 단가×배율)
+// ① 대기 손실 ↔ 운행 수입: 둘 다 지금 설정된 평균속도로 시간→거리를 역산해 요금표·할증으로 환산한 택시 요금
+//    (시간당 단가·보정 배율은 이 카드에서 안 써요 — 콜 진행 화면·경로·시외 카드에서만 씀)
 function lossBox(L,T,slName){
-  const top=waitTop(L),same=Math.round(hrRate())===Math.round(hrRide());
-  // 💰 손님이 낸 요금 추정: 탑승 기록의 이동 시간(travel)에 지금 설정된 평균속도를 곱해 거리를 역산하고, 요금표·할증으로 다시 계산해요
-  //    저장된 fareEst는 쓰지 않아요 — 설정에서 평균속도를 바꾸면 이 숫자가 바로 따라 움직여야 하니까요
-  const fRides=L.filter(x=>x.ok);                                   // 운행 수입과 같은 모집단(같은 기간·시간대·탑승 판정)
-  const fCalc=fRides.filter(x=>typeof x.travel==='number'&&x.travel>0);
-  const fSum=fCalc.reduce((a,x)=>a+estFare(x.travel,x.t0,callOut(x)).c.fare,0);
-  const fSkip=fRides.length-fCalc.length;                           // 이동 시간 기록이 없어 빠진 건
-  const fAct=L.filter(x=>x.fare!=null&&x.fare>0);                   // 실제 받은 요금이 기록된 건(비교용)
-  const fActSum=fAct.reduce((a,x)=>a+x.fare,0);
-  const fSpd=r1(spdF());
-  let h=`<div class="wcard"><div class="wch">💸 대기 손실 <small>${statRangeLbl()} · ${slName} · ${mult()===1?`${hrLossSrc()} ${won(hrRate())}/시간`:`${hrLossSrc()} ${won(hrBase())}/시간 × 배율 ${mult()} = ${won(hrRate())}/시간`} 기준</small></div>`
+  const top=waitTop(L);
+  const spd=r1(spdF());
+  const kmPer=r1(spdF()/60);                                        // 1분에 달리는 거리(km)
+  const perMin=Math.round(cxFpGet().per*spdF()/60/10)*10;           // 기본요금을 뺀 한계 단가: km당 요금 × 1분 거리
+  let h=`<div class="wcard"><div class="wch">💸 대기 손실 <small>${statRangeLbl()} · ${slName} · 평균속도 ${spd}km/h로 환산한 택시 요금 기준</small></div>`
     +`<div class="wcbig">${won(T.wloss)}</div>`
-    +`<div class="wcmeta">총 대기 <b>${dur(T.wsum)}</b> · 콜당 평균 <b>${T.wt!=null?r1(T.wt)+'분':'-'}</b> · 1분 <b>${won(hrRate()/60)}</b>`
-    +(top?` · 가장 오래 <b>${placeLbl(top.k,top.sp)}</b> ${r1(top.w/top.wn)}분`:'')+`</div>`
-    +`<div class="wcv"><span>🚕 운행 수입 <b class="gv">${T.rn?won(T.rmoney):'-'}</b></span><small>${T.rn?`운행 ${dur(T.rsum)} · 탑승 ${T.ok}건 중 ${T.rn}건 기록`:(T.ok?'운행 시간 기록 없음 · 📍 도착을 누르면 쌓여요':'아직 탑승 기록이 없어요')}</small></div>`
-    +`<div class="wvf"><span>💰 손님이 낸 요금 추정 <b class="gv">${fCalc.length?won(fSum):'-'}</b></span><small>${fCalc.length?`지금 평균속도 ${fSpd}km/h 기준 · ${fCalc.length}건${fSkip?` · 제외 ${fSkip}건(시간 기록 없음)`:''}`:(fRides.length?'이동 시간 기록이 없어 계산할 수 없어요':'탑승 기록이 없어요')}${fAct.length?`<br>실제 기록 ${fAct.length}건 합계 ${won(fActSum)}`:''}</small></div>`
-    +`<div class="wcf">${same?'같은 잣대로':'대기·이동은 '+hrLossSrc()+' '+(mult()===1?won(hrRate()):won(hrBase())+' × 배율 '+mult()+' = '+won(hrRate()))+'/시간, 운행은 '+(mult()===1?'목표 '+won(hr())+'/시간':'목표 '+won(hr())+' × 배율 '+mult()+' = '+won(hrRide())+'/시간')+' 기준'}: 대기 ${dur(T.wsum)} = <b style="color:var(--r)">${won(T.wloss)}</b> 손실 · 운행 ${T.rn?dur(T.rsum)+' = <b style="color:var(--g)">'+won(T.rmoney)+'</b>':'-'} 수입</div></div>`;
+    +`<div class="wcmeta">총 대기 <b>${dur(T.wsum)}</b> · 빈차 이동 <b>${dur(T.tsum)}</b> · 콜당 평균 <b>${T.wt!=null?r1(T.wt)+'분':'-'}</b> · <span style="white-space:nowrap">1분 ≈ ${kmPer}km · 약 ${won(perMin)}</span>`
+    +(top?`<br>가장 오래 <b>${placeLbl(top.k,top.sp)}</b> ${r1(top.w/top.wn)}분`:'')+`</div>`
+    +`<div class="wcv"><span>🚕 운행 수입 <b class="gv">${T.rn?won(T.rmoney):'-'}</b></span><small>${T.rn?`운행 ${dur(T.rsum)} → 거리 → 요금 기준<br>${T.rn}건 계산`:(T.ok?'운행 시간 기록 없음 · 📍 도착을 누르면 쌓여요':'아직 탑승 기록이 없어요')}</small></div>`
+    +`<div class="wcf">같은 잣대로: 안 달린 시간(대기+빈차 이동) ${dur(T.wlossMins)} = <b style="color:var(--r)">${won(T.wloss)}</b> 손실 · 달린 시간 ${T.rn?dur(T.rsum)+' = <b style="color:var(--g)">'+won(T.rmoney)+'</b>':'-'} 수입 (평균속도 ${spd}km/h 기준)</div></div>`;
   return h;
 }
 function hotBox(L,slotLbl){
@@ -2627,18 +2623,18 @@ function hotAreaCell(L){
   const lab=hotAreaLab(A);
   return `<td><span class="ha" title="${lab}">${lab}</span><br><small class="ds">${A.n}건</small></td>`;
 }
-// ③ 일별: 잘 나온 지역 · 대기 · 대기 손실 · 운행 · 추정 수입 (좁은 화면에 6칸)
+// ③ 일별: 잘 나온 지역 · 안 달린 시간 · 손실(요금 환산) · 운행 · 운행 요금 (좁은 화면에 6칸)
 function dayTable(L){
   const days=groupBy(L,x=>recDate(x)),dk=Object.keys(days).sort().reverse();
   let h=`<details class="allsp cfgbox" id="dayBox"${dayOpen?' open':''} ontoggle="dayOpen=this.open">`
     +`<summary>📅 일별 — 얼마나 됐나 <span style="font-weight:400;color:var(--sub);font-size:12px">(${dk.length}일)</span></summary>`
-    +`<table class="dt" style="margin-top:8px"><tr><th>날짜</th><th>잘 나온 지역</th><th>대기</th><th>손실</th><th>운행</th><th>수입</th></tr>`;
+    +`<table class="dt" style="margin-top:8px"><tr><th>날짜</th><th>잘 나온 지역</th><th>안달림</th><th>손실</th><th>운행</th><th>수입</th></tr>`;
   dk.forEach(d=>{
     const o=agg(days[d]);
     h+=`<tr class="click" onclick="toggleDay('${d}')"><td class="l">${d.slice(5)}</td>`
       +hotAreaCell(days[d])
-      +`<td>${Math.round(o.wsum)}분</td>`
-      +`<td style="color:var(--r)">${o.wsum?wonS(o.wloss):'-'}</td>`
+      +`<td>${Math.round(o.wlossMins)}분</td>`
+      +`<td style="color:var(--r)">${o.wlossMins?wonS(o.wloss):'-'}</td>`
       +`<td>${o.rn?Math.round(o.rsum)+'분':'-'}</td>`
       +`<td style="color:var(--g)">${o.rn?wonS(o.rmoney):'-'}</td></tr>`;
     if(openDay===d){
@@ -2647,7 +2643,7 @@ function dayTable(L){
   });
   return h+`</table><p class="note" style="margin:-4px 0 0">잘 나온 지역 = 그 날 콜을 가장 많이 잡은 자리예요. 아래 숫자는 그 자리에서 잡은 콜 수예요. 날짜는 자정(00시) 기준 실제 날짜예요.</p></details>`;
 }
-// ④ 요일별: 일별과 같은 6칸(요일·잘 나온 지역·대기·손실·운행·수입)으로 '어느 요일이 잘 되나'를 바로 보이게
+// ④ 요일별: 일별과 같은 6칸(요일·잘 나온 지역·안달림·손실·운행·수입)으로 '어느 요일이 잘 되나'를 바로 보이게
 //    요일은 자정 기준 실제 요일 — 시외 통계·잘 잡힌 때와 같은 규칙
 const DOWORD=[1,2,3,4,5,6,0];              // 월 → 일
 function dowTable(L){
@@ -2656,7 +2652,7 @@ function dowTable(L){
   const today=dowOf(Date.now());
   let bestR=null,bestM=null;
   let h=`<h2>🗓 요일별 — 어느 요일이 잘 되나</h2>`
-    +`<table class="dt"><tr><th>요일</th><th>잘 나온 지역</th><th>대기</th><th>손실</th><th>운행</th><th>수입</th></tr>`;
+    +`<table class="dt"><tr><th>요일</th><th>잘 나온 지역</th><th>안달림</th><th>손실</th><th>운행</th><th>수입</th></tr>`;
   DOWORD.forEach(w=>{
     const l=g[w],o=agg(l),nd=Object.keys(groupBy(l,x=>recDate(x))).length;
     if(!l.length){                                      // 그 요일 기록이 없어도 줄은 남겨 7줄 모양을 유지
@@ -2667,8 +2663,8 @@ function dowTable(L){
     if(o.rn&&nd&&(!bestM||o.rmoney/nd>bestM.m))bestM={w,m:o.rmoney/nd};
     h+=`<tr${w===today?' style="font-weight:700"':''}><td class="l">${INC_D[w]}<br><small class="ds">${nd}일${w===today?' · 오늘':''}</small></td>`
       +hotAreaCell(l)
-      +`<td>${Math.round(o.wsum)}분</td>`
-      +`<td style="color:var(--r)">${o.wsum?wonS(o.wloss):'-'}</td>`
+      +`<td>${Math.round(o.wlossMins)}분</td>`
+      +`<td style="color:var(--r)">${o.wlossMins?wonS(o.wloss):'-'}</td>`
       +`<td>${o.rn?Math.round(o.rsum)+'분':'-'}</td>`
       +`<td style="color:var(--g)">${o.rn?wonS(o.rmoney):'-'}</td></tr>`;
   });
@@ -2710,7 +2706,7 @@ function renderStats(){
   h+=dowTable(L);                                             // ③ 요일별 — 어느 요일이 잘 되나
   h+=dayTable(L);                                              // ④ 일별 — 얼마나 됐나
   h+=`<button class="btn2" onclick="copyCsv()">📋 전체 기록 CSV 복사 (엑셀용)</button>`;
-  h+=`<p class="note">※ 대기·이동 손실은 <b>${mult()===1?`${hrLossSrc()} ${won(hrRate())}/시간`:`${hrLossSrc()} ${won(hrBase())}/시간 × 배율 ${mult()} = ${won(hrRate())}/시간`}</b>, 운행 수입은 ${mult()===1?'목표 '+won(hr())+'/시간':'목표 '+won(hr())+' × 배율 '+mult()+' = '+won(hrRide())+'/시간'}으로 환산한 금액이에요(운행 수입에도 같은 배율을 곱해요). 손님 태운 실제 요금·달력 매출·실제 시간당 실적은 기록값 그대로예요(배율 없음). ${hrUserSet()?'':'기준단가는 설정에서 직접 넣은 값이 먼저이고, 비우면 근무 달력 기록의 실측 평균을 써요. '}배율은 설정(⚙️ 계산 기준 설정)에서 바꿀 수 있고 1로 두면 기준단가 그대로예요. 대기 = 도착 후 탑승(또는 다음 스팟)까지 기다린 시간, 운행 = 탑승을 누른 뒤 📍 도착(또는 다음 출발)을 누를 때까지의 시간. 운행 시간을 재기 전(기록 없음)의 기록은 운행 합계에서 빠지고 '-'로 보여요. 손님을 태우고 달린 시간은 손실이 아니라 수입으로 잡혀요. 손님이 낸 요금 추정은 기록의 이동 시간에 지금 설정된 평균속도를 곱해 거리를 역산하고, 요금표·할증(시내는 시계외 제외)을 적용해 계산해요. 평균속도를 바꾸면 이 값이 바로 바뀝니다.</p>`;
+  h+=`<p class="note">※ 통계 카드의 <b>대기 손실·운행 수입</b>은 안 달린 시간(대기+빈차 이동)과 달린 시간에 <b>지금 설정된 평균속도 ${r1(spdF())}km/h</b>를 곱해 거리를 역산하고, 요금표와 할증(시내는 시계외 제외, 할증은 기록의 출발 시각 기준)을 적용한 <b>택시 요금</b>으로 환산한 값이에요. 설정에서 평균속도를 바꾸면 두 숫자가 바로 바뀝니다. 빈차 이동 = 다음 스팟으로 달린 시간, 대기 = 도착 후 탑승(또는 다음 스팟)까지 기다린 시간, 운행 = 탑승을 누른 뒤 📍 도착(또는 다음 출발)을 누를 때까지의 시간. 운행 시간을 재기 전(기록 없음)의 기록은 운행 합계에서 빠지고 '-'로 보여요. 손님 태운 실제 요금·달력 매출·실제 시간당 실적은 기록값 그대로예요(배율 없음). 붐업·붐다운 카드의 "기다리느라 손해 본 곳"과 콜 진행 화면의 수입은 시간당 단가(${mult()===1?won(hrRate()):won(hrBase())+' × 배율 '+mult()+' = '+won(hrRate())})·운행 목표(${mult()===1?won(hr()):won(hr())+' × 배율 '+mult()+' = '+won(hrRide())}) 기준이에요. ${hrUserSet()?'':'기준단가는 설정에서 직접 넣은 값이 먼저이고, 비우면 근무 달력 기록의 실측 평균을 써요. '}배율은 설정(⚙️ 계산 기준 설정)에서 바꿀 수 있어요.</p>`;
   h+=cfgBox();
   h+=backupHtml();
   el.innerHTML=h;
