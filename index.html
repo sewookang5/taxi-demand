@@ -2767,7 +2767,7 @@ function dowTable(L){
   if(bestR)tips.push(`잘 잡히는 요일 <b>${INC_D[bestR.w]}</b> (👍${bestR.ok}/${bestR.n} · ${pct(bestR.ok,bestR.n)})`);
   if(bestM)tips.push(`하루 평균 수입 많은 요일 <b>${INC_D[bestM.w]}</b> (약 ${won(bestM.m)}/일)`);
   if(tips.length)h+=`<p class="note" style="margin:-4px 0 6px">👉 ${tips.join(' · ')}</p>`;
-  h+=`<p class="note" style="margin:-6px 0 10px">요일은 자정(00시) 기준 실제 요일이에요. 요일 칸 아래 숫자는 그 요일 기록이 있는 날 수, 잘 나온 지역 아래 숫자는 그 요일에 그 자리에서 잡은 콜 수예요.</p>`;
+  h+=`<p class="note" style="margin:-6px 0 10px">요일은 ${statMode==='out'?'시외 기록을 하차(도착)한 날 기준으로 센 실제 요일이에요':'자정(00시) 기준 실제 요일이에요'}. 요일 칸 아래 숫자는 그 요일 기록이 있는 날 수, 잘 나온 지역 아래 숫자는 그 요일에 그 자리에서 잡은 콜 수예요.</p>`;
   return h;
 }
 let cfgOpen=false,dayOpen=false;
@@ -2856,7 +2856,7 @@ function renderTotalStats(el){
       +`<td>${known?wonS(r.inc):'<span style="color:var(--sub)">—</span>'}</td>`
       +`<td>${r.outN?wonS(r.earn):'-'}</td>`
       +`<td style="color:var(--r)">${r.loss>0?wonS(-r.loss):'-'}</td>`
-      +`<td><b style="color:${known?'var(--g)':'#ffd166'}">${known||r.outN?wonS(sum)+(noCalRow?'*':''):'—'}</b></td></tr>`;
+      +`<td><b style="color:${known?'var(--g)':'#ffd166'}">${known?wonS(sum)+(noCalRow?'*':''):(noCalRow?wonS(sum)+'*':'-')}</b></td></tr>`;
     if(openTot===r.d){
       const segs=(st.calRaw&&st.calRaw[r.d])||[];
       let dl='';
