@@ -858,13 +858,14 @@ function holdLimit(k,sp){
 function updateHold(){
   const a=st.active,el=document.getElementById('holdMsg');
   const tc=document.getElementById('tcost');
-  if(a&&!a.t1&&tc){const m=(Date.now()-a.t0)/60000,km=m/60*spdF();tc.innerHTML=`💸 이동 시간 환산 <b>약 ${won(m*hrRate()/60)}</b> <small>(시간당 ${won(hrRate())} · ${hrLossSrc()}${multTag()} 기준 · 약 ${r1(km)}km 추정)</small>`}
+  if(a&&!a.t1&&tc){const m=(Date.now()-a.t0)/60000,e=estFare(m,a.t0);tc.innerHTML=`💸 이동 시간 환산 <b>약 ${won(m*hrRate()/60)}</b> <small>(시간당 ${won(hrRate())} · ${hrLossSrc()}${multTag()} 기준 · 약 ${r1(e.km)}km 추정 · 예상 ${won(e.c.fare)}${e.sg?` (${e.sg})`:''})</small>`}
   if(!a||!a.t1||!el)return;
   const wc=document.getElementById('wcost');
   if(wc){
     const tv=(a.t1-a.t0)/60000,w=(Date.now()-a.t1)/60000;
     const tcost=tv*hrRate()/60,wcost=w*hrRate()/60;
-    wc.innerHTML=`💸 이 콜에 쓴 돈 <b>약 ${won(tcost+wcost)}</b> <small>(이동 ${won(tcost)} + 대기 ${won(wcost)} · 시간당 ${won(hrRate())} · ${hrLossSrc()}${multTag()} 기준)</small>`;
+    const e=estFare(tv,a.t0);
+    wc.innerHTML=`<div>🚕 이동 ${r1(tv)}분 ≈ ${r1(e.km)}km · 예상요금 <b>${won(e.c.fare)}</b>${e.sg?` <small>(${e.sg})</small>`:''}</div>💸 이 콜에 쓴 돈 <b>약 ${won(tcost+wcost)}</b> <small>(이동 ${won(tcost)} + 대기 ${won(wcost)} · 시간당 ${won(hrRate())} · ${hrLossSrc()}${multTag()} 기준)</small>`;
   }
   const h=holdLimit(a.to,a.toSpot),remain=h.m*60000-(Date.now()-a.t1);
   const nt=topSpots(a.to)[0];
@@ -1606,6 +1607,18 @@ function cxFareFor(km,h){
   const f=cxFpGet(),nr=cxNight(h),or=f.out?0.30:0,sur=1+nr+or;
   return {fare:Math.round((f.base+Math.max(0,km-f.baseKm)*f.per)*sur/100)*100,sur,nr,or,f,night:nr>0};
 }
+// 이동 시간(분) → 추정 거리(km, 소수 1자리, 저장된 평균속도) → 그 거리 기준 예상 요금. 할증은 출발 시각(t0) 기준
+function estFare(minutes,t0){
+  const km=Math.round(minutes/60*spdF()*10)/10;
+  const c=cxFareFor(km,t0==null?null:new Date(t0).getHours());
+  const sg=[c.nr>0?'심야 '+Math.round(c.nr*100)+'%':'',c.or>0?'시계외 '+Math.round(c.or*100)+'%':''].filter(Boolean).join(' · ');
+  return {km,c,sg};
+}
+// 기록 목록에 붙는 추정 거리·예상요금 한 줄 (kmEst/fareEst가 있는 기록만, 옛 기록은 아무것도 안 붙어요)
+function fareEstTail(l){
+  if(l.kmEst==null||l.fareEst==null)return '';
+  return `<br><small style="color:var(--sub)">≈${r1(l.kmEst)}km · 예상 ${won(l.fareEst)}</small>`;
+}
 function cxSetRef(ref){
   st.calc=st.calc||{};st.calc.ref=ref;
   const l=cxNearList();st.calc.sel=l.length?l[0].k:null;
@@ -2133,6 +2146,8 @@ function finish(ok,enroute,fare,at,kind){
   const entry={id:now,date:dateKey(a.t0),t0:a.t0,from:a.from,to:a.to,fromSpot:a.fromSpot||null,toSpot:a.toSpot||null,slot:slotOf(new Date(a.t0).getHours()),ok,enroute:!!enroute,
     cnt:(base&&base.k)||null,cntSpot:(base&&base.sp)||null,cntSrc:known?'gps':((base&&base.src)||null),
     travel:(( enroute?now:a.t1)-a.t0)/60000,wait:enroute?0:(now-a.t1)/60000,est:a.est||null,fare:(ok&&fare>0)?Math.round(fare):null,kind:ok?(kind||'call'):null,ride:null};
+  // 이동 시간으로 저장하는 추정 거리·예상 요금 (출발 시각 기준 할증). 도착 시각이 없으면 비워 둠 — 기존 필드는 그대로 두고 추가만 해요
+  if(isFinite(entry.travel)&&entry.travel>=0){const e=estFare(entry.travel,a.t0);entry.kmEst=e.km;entry.fareEst=e.c.fare}
   st.log.push(entry);st.active=null;
   st.board=ok?{id:entry.id,at:now}:null;                       // 탑승 시각 — 📍 도착(또는 다음 출발)을 누를 때까지가 운행 시간
   if(ok&&!known)geoOnce(p=>{                                    // 콜이 잡힌 순간의 위치로 귀속 지역을 확정
@@ -2484,7 +2499,7 @@ function renderOutStats(){
       return `<tr><td class="l">${k}</td><td>${l.length}</td><td>${r1(tv)}분</td><td>👍${ok} 👎${l.length-ok}</td></tr>`}).join('')+`</table>`;
   }
   // 최근 기록
-  h+=`<h2>🕘 최근 시외 기록 (${statRangeLbl()})</h2><div class="daylist" style="display:block">`+O.slice().sort((a,b)=>b.t0-a.t0).slice(0,15).map(l=>`<div><span>${recDate(l).slice(5)} ${INC_D[recDow(l)]} ${hhmm(l.t0)}</span><span class="f">${l.from==='out'?(l.fromSpot||'시외'):N[l.from].n}→${l.to==='out'?(l.toSpot||'시외'):N[l.to].n+(l.toSpot?'('+l.toSpot+')':'')} · 이동 ${r1(l.travel)}분 · 대기 ${r1(l.wait)}분 · ${l.ok?'✅':'❌'}${cntK(l)!==l.to?' · 📌 잡힌 자리 '+cntLbl(l):''}</span><button class="del" onclick="delLog(${l.id})">삭제</button></div>`).join('')+`</div>`;
+  h+=`<h2>🕘 최근 시외 기록 (${statRangeLbl()})</h2><div class="daylist" style="display:block">`+O.slice().sort((a,b)=>b.t0-a.t0).slice(0,15).map(l=>`<div><span>${recDate(l).slice(5)} ${INC_D[recDow(l)]} ${hhmm(l.t0)}</span><span class="f">${l.from==='out'?(l.fromSpot||'시외'):N[l.from].n}→${l.to==='out'?(l.toSpot||'시외'):N[l.to].n+(l.toSpot?'('+l.toSpot+')':'')} · 이동 ${r1(l.travel)}분 · 대기 ${r1(l.wait)}분 · ${l.ok?'✅':'❌'}${cntK(l)!==l.to?' · 📌 잡힌 자리 '+cntLbl(l):''}${fareEstTail(l)}</span><button class="del" onclick="delLog(${l.id})">삭제</button></div>`).join('')+`</div>`;
   return h;
 }
 // 👍 붐업 / 👎 붐다운 + 기다리느라 손해 본 곳 — '어디가 핫하고 어디서 기다리면 손해인지'만 보이게
@@ -2582,7 +2597,7 @@ function dayTable(L){
       +`<td>${o.rn?Math.round(o.rsum)+'분':'-'}</td>`
       +`<td style="color:var(--g)">${o.rn?wonS(o.rmoney):'-'}</td></tr>`;
     if(openDay===d){
-      h+=`<tr><td colspan="6" class="daylist">`+days[d].slice().sort((a,b)=>a.t0-b.t0).map(l=>`<div><span>${hhmm(l.t0)}</span><span class="f">${N[l.from].n}${l.fromSpot?'('+l.fromSpot+')':''}→${N[l.to].n}${l.toSpot?'('+l.toSpot+')':''} · 이동 ${r1(l.travel)}분${l.enroute?'':' · 대기 '+r1(l.wait)+'분'}${l.ok?' · 운행 '+(l.ride!=null?r1(l.ride)+'분':'기록 없음'):''} · ${l.ok?'<b class="good">'+kindLbl(l)+'</b>':'<b class="bad">못 잡음</b>'}${l.enroute?' <small>(가는 길)</small>':''}${cntK(l)!==l.to?' <small>📌 잡힌 자리 '+cntLbl(l)+'</small>':''}</span><button onclick="delLog(${l.id})">삭제</button></div>`).join('')+`</td></tr>`;
+      h+=`<tr><td colspan="6" class="daylist">`+days[d].slice().sort((a,b)=>a.t0-b.t0).map(l=>`<div><span>${hhmm(l.t0)}</span><span class="f">${N[l.from].n}${l.fromSpot?'('+l.fromSpot+')':''}→${N[l.to].n}${l.toSpot?'('+l.toSpot+')':''} · 이동 ${r1(l.travel)}분${l.enroute?'':' · 대기 '+r1(l.wait)+'분'}${l.ok?' · 운행 '+(l.ride!=null?r1(l.ride)+'분':'기록 없음'):''} · ${l.ok?'<b class="good">'+kindLbl(l)+'</b>':'<b class="bad">못 잡음</b>'}${l.enroute?' <small>(가는 길)</small>':''}${cntK(l)!==l.to?' <small>📌 잡힌 자리 '+cntLbl(l)+'</small>':''}${fareEstTail(l)}</span><button onclick="delLog(${l.id})">삭제</button></div>`).join('')+`</td></tr>`;
     }
   });
   return h+`</table><p class="note" style="margin:-4px 0 0">잘 나온 지역 = 그 날 콜을 가장 많이 잡은 자리예요. 아래 숫자는 그 자리에서 잡은 콜 수예요. 날짜는 자정(00시) 기준 실제 날짜예요.</p></details>`;
