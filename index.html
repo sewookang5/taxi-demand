@@ -2549,8 +2549,12 @@ function placeAgg(L){
     const k=cntK(x),sp=cntSpotOf(x);
     if(!k&&!sp)return;
     const key=(k||'out')+'|'+(sp||'');
-    const o=g[key]||(g[key]={k:k||'out',sp:sp||'',n:0,ok:0,w:0,wn:0});
+    const o=g[key]||(g[key]={k:k||'out',sp:sp||'',n:0,ok:0,w:0,wn:0,t:0,wf:0});
     o.n++;if(x.ok)o.ok++;
+    o.t+=(x.travel||0);                            // 빈차로 달린 시간(가는 길에 잡은 콜 포함) — 그 자리에서 손해 본 시간
+    // 요금 환산 손실 = (빈차 이동+대기) 분 → 거리 → 택시 요금. 기록별로 따로 계산해 그 기록의 출발 시각 기준 할증·시계외가 살아 있게
+    const lm=(x.travel||0)+(x.wait||0);
+    o.wf+=lm>0?estFare(lm,x.t0,callOut(x)).c.fare:0;
     if(!x.enroute){o.w+=(x.wait||0);o.wn++}   // 가는 길에 잡은 콜(대기 0)은 평균을 흔들지 않게 뺌
   });
   return Object.keys(g).map(k=>g[k]);
@@ -2588,14 +2592,14 @@ function hotBox(L,slotLbl){
   const dn=p.filter(x=>x.n-x.ok>0).sort((a,b)=>dnS(b)-dnS(a)||(b.n-b.ok)-(a.n-a.ok)).slice(0,3);
   const row=(x,cls)=>`<div class="brw"><b>${labShort(x)}</b><span class="${cls}">👍${x.ok} 👎${x.n-x.ok}</span></div>`
     +(sub2(x)?`<div class="brw2">${sub2(x)}</div>`:'');
-  const loss=p.filter(x=>x.w>0).sort((a,b)=>b.w-a.w||b.wn-a.wn).slice(0,3);
+  const loss=p.filter(x=>x.wf>0).sort((a,b)=>b.wf-a.wf||b.w-a.w).slice(0,3);
   return `<div class="boom"><div class="bh">👍 붐업 · 👎 붐다운 <small>${statRangeLbl()} · ${slotLbl} · 콜을 잡은 자리 기준 · 둘째 줄은 그 자리 평균 대기</small></div>`
     +`<div class="bcols">`
     +`<div class="bc up"><div class="bct">👍 붐업 <small>잘 잡히는 지역·스팟</small></div>${up.map(x=>row(x,'u')).join('')||'<div class="bem">기록 없음</div>'}</div>`
     +`<div class="bc dn"><div class="bct">👎 붐다운 <small>헛걸음 많은 지역·스팟</small></div>${dn.map(x=>row(x,'d')).join('')||'<div class="bem">기록 없음</div>'}</div>`
     +`</div>`
-    +(loss.length?`<div class="blh">💸 기다리느라 손해 본 곳 <small>대기 시간 × ${hrLossSrc()} ${won(hrRate())}/시간${mult()===1?'':' (배율 '+mult()+' 적용)'}</small></div>`
-      +loss.map(x=>`<div class="brw"><b>${labFull(x)}</b><span>${r1(x.w)}분 · ${won(x.w*hrRate()/60)}</span></div>`).join(''):'')
+    +(loss.length?`<div class="blh">💸 안 달린 시간으로 손해 본 곳 <small>대기+빈차 이동 → 평균속도 ${r1(spdF())}km/h → 택시 요금</small></div>`
+      +loss.map(x=>`<div class="brw"><b>${labFull(x)}</b><span>${r1(x.w)}분${x.t>0?' + 빈차 '+r1(x.t)+'분':''} · ${won(x.wf)}</span></div>`).join(''):'')
     +`</div>`;
 }
 // 잘 나온 지역: 그 날/요일에 탑승 성공(ok)한 콜을 '콜을 잡은 자리'(cntK)로 묶어 가장 많이 잡힌 곳 하나.
@@ -2706,7 +2710,7 @@ function renderStats(){
   h+=dowTable(L);                                             // ③ 요일별 — 어느 요일이 잘 되나
   h+=dayTable(L);                                              // ④ 일별 — 얼마나 됐나
   h+=`<button class="btn2" onclick="copyCsv()">📋 전체 기록 CSV 복사 (엑셀용)</button>`;
-  h+=`<p class="note">※ 통계 카드의 <b>대기 손실·운행 수입</b>은 안 달린 시간(대기+빈차 이동)과 달린 시간에 <b>지금 설정된 평균속도 ${r1(spdF())}km/h</b>를 곱해 거리를 역산하고, 요금표와 할증(시내는 시계외 제외, 할증은 기록의 출발 시각 기준)을 적용한 <b>택시 요금</b>으로 환산한 값이에요. 설정에서 평균속도를 바꾸면 두 숫자가 바로 바뀝니다. 빈차 이동 = 다음 스팟으로 달린 시간, 대기 = 도착 후 탑승(또는 다음 스팟)까지 기다린 시간, 운행 = 탑승을 누른 뒤 📍 도착(또는 다음 출발)을 누를 때까지의 시간. 운행 시간을 재기 전(기록 없음)의 기록은 운행 합계에서 빠지고 '-'로 보여요. 손님 태운 실제 요금·달력 매출·실제 시간당 실적은 기록값 그대로예요(배율 없음). 붐업·붐다운 카드의 "기다리느라 손해 본 곳"과 콜 진행 화면의 수입은 시간당 단가(${mult()===1?won(hrRate()):won(hrBase())+' × 배율 '+mult()+' = '+won(hrRate())})·운행 목표(${mult()===1?won(hr()):won(hr())+' × 배율 '+mult()+' = '+won(hrRide())}) 기준이에요. ${hrUserSet()?'':'기준단가는 설정에서 직접 넣은 값이 먼저이고, 비우면 근무 달력 기록의 실측 평균을 써요. '}배율은 설정(⚙️ 계산 기준 설정)에서 바꿀 수 있어요.</p>`;
+  h+=`<p class="note">※ 통계 카드의 <b>대기 손실·운행 수입</b>은 안 달린 시간(대기+빈차 이동)과 달린 시간에 <b>지금 설정된 평균속도 ${r1(spdF())}km/h</b>를 곱해 거리를 역산하고, 요금표와 할증(시내는 시계외 제외, 할증은 기록의 출발 시각 기준)을 적용한 <b>택시 요금</b>으로 환산한 값이에요. 설정에서 평균속도를 바꾸면 두 숫자가 바로 바뀝니다. 빈차 이동 = 다음 스팟으로 달린 시간, 대기 = 도착 후 탑승(또는 다음 스팟)까지 기다린 시간, 운행 = 탑승을 누른 뒤 📍 도착(또는 다음 출발)을 누를 때까지의 시간. 운행 시간을 재기 전(기록 없음)의 기록은 운행 합계에서 빠지고 '-'로 보여요. 손님 태운 실제 요금·달력 매출·실제 시간당 실적은 기록값 그대로예요(배율 없음). 붐업·붐다운 카드의 <b>안 달린 시간으로 손해 본 곳</b>도 같은 요금 기준(대기+빈차 이동 → 거리 → 택시 요금)이에요. 콜 진행 화면(이동 중·대기 중·운행 중)의 수입만 시간당 단가(${mult()===1?won(hrRate()):won(hrBase())+' × 배율 '+mult()+' = '+won(hrRate())})·운행 목표(${mult()===1?won(hr()):won(hr())+' × 배율 '+mult()+' = '+won(hrRide())}) 기준이에요. ${hrUserSet()?'':'기준단가는 설정에서 직접 넣은 값이 먼저이고, 비우면 근무 달력 기록의 실측 평균을 써요. '}배율은 설정(⚙️ 계산 기준 설정)에서 바꿀 수 있어요.</p>`;
   h+=cfgBox();
   h+=backupHtml();
   el.innerHTML=h;
