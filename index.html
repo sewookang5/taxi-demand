@@ -653,8 +653,14 @@ const hhmm=ts=>{if(ts==null)return '';const d=new Date(ts);return pad(d.getHours
 // 야간 근무(17~09시) 1시간 칸. 낮(09~17시)에 열면 근무 시작인 17시로 맞춰짐
 function slotOf(h){return h>=17?'h'+h:h>=9?'h17':'h0'+h}
 function curSlot(){return slotOf(new Date().getHours())}
-// 옛 4구간으로 저장된 기록은 저장된 값은 그대로 두고, 그 시각(t0)으로 새 7구간을 다시 계산해 씀
-function logSlot(l){return SLOTS.some(s=>s.id===l.slot)?l.slot:slotOf(new Date(l.t0).getHours())}
+// 시간대도 다른 카운팅과 같은 기준 — '손님을 내린(하차) 시각'의 시간이에요.
+//  23시에 태워 00시를 넘겨 내리면 00시대 몫이라 날짜·요일과 앞뒤가 맞아요.
+//  못 잡음·하차 시각이 없는 옛 기록만 태운(못 잡음 누른) 시각으로 계산해요.
+function logSlot(l){
+  if(!l)return '';
+  if(l.t0!=null){const t=recTs(l);if(t!=null&&isFinite(t))return slotOf(new Date(t).getHours())}
+  return SLOTS.some(s=>s.id===l.slot)?l.slot:slotOf(new Date(l.t0).getHours())
+}
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 const r1=v=>v==null?'-':(Math.round(v*10)/10).toString().replace(/\.0$/,'');
 const hr=()=>st.cfg.hourly||CFG_DEF.hourly;
@@ -2624,8 +2630,24 @@ const GEO_TTL=30000;      // 받아 둔 좌표를 이 시간(ms)까지는 그대
 const GEO_AREA_KM=8;      // 권역 중심에서 이보다 멀면 '시외'로 봄
 const GEO_SPOT_KM=0.6;    // 스팟으로 인정하는 최대 거리
 let _gp=null;             // 마지막으로 받은 좌표 {lat,lng,at}
-function cntK(l){if(!l)return null;return l.cnt||(l.enroute?l.from:l.to)}
-function cntSpotOf(l){if(!l)return null;if(l.cnt)return l.cntSpot||null;return l.enroute?(l.fromSpot||null):(l.toSpot||null)}
+// ---- 집계 지역은 '손님을 태운 곳' 하나예요 (내린 곳은 상관없어요 — 2026-12-12 승열님 결정) ----
+// 계양(계산동)에서 태워 시흥으로 내려줬으면 지역 통계·인천 영업/시외 구분 모두 계양이에요.
+function cntK(l){
+  if(!l)return null;
+  if(l.cnt)return l.cnt;
+  // cnt 가 없는 옛 기록 폴백: to 는 '가려던(태운) 자리', from 은 그 전에 있던 자리예요.
+  //  다만 시외로 나가는 기록(to='out')의 to 는 내린 곳이라 태운 자리로 쓰지 않고 from 을 써요.
+  if(l.from&&l.from!=='out'&&(!l.to||l.to==='out'))return l.from;
+  return (l.to&&l.to!=='out')?l.to:(l.from||l.to||null);
+}
+function cntSpotOf(l){
+  if(!l)return null;
+  if(l.cnt)return l.cntSpot||null;
+  if(l.from&&l.from!=='out'&&(!l.to||l.to==='out'))return l.fromSpot||null;
+  return (l.to&&l.to!=='out')?(l.toSpot||null):(l.fromSpot||null);
+}
+// 인천 영업 ↔ 시외 기록도 '태운 자리' 기준 — 시외에서 태웠거나(from='out') 시외에서 기다린(cnt='out') 기록만 시외 기록
+const isOut=l=>!!l&&(cntK(l)==='out'||l.from==='out');
 function cntLbl(l){const k=cntK(l);if(!k)return '-';const sp=cntSpotOf(l);return (N[k]?N[k].n:k)+(sp?'('+sp+')':'')}
 function areaOfPos(lat,lng){
   let bk=null,bd=1e9;
@@ -2647,11 +2669,13 @@ function geoOnce(cb){
     setTimeout(()=>fin(null),8500);   // 콜백이 아예 안 오는 경우에도 기록을 막지 않음
   }catch(e){cb(null)}
 }
-// 위치를 못 받았을 때 기준으로 삼는 '마지막으로 찍은 자리'
+// 위치를 못 받았을 때 기준으로 삼는 '마지막으로 찍은 자리' — 집계는 '태운 곳' 기준이에요
 function anchorOf(a){
   if(!a)return {k:null,sp:null,src:null};
-  if(a.to&&N[a.to])return {k:a.to,sp:a.toSpot||null,src:'to'};   // 목표 스팟(가려던 곳) — 위치를 못 받았을 때의 기준
-  if(a.from)return {k:a.from,sp:a.fromSpot||null,src:'from'}; // 이동 중 = 마지막으로 찍은 출발 자리
+  if(a.to&&a.to!=='out'&&N[a.to])return {k:a.to,sp:a.toSpot||null,src:'to'};  // 가려던 인천 스팟 = 태운 자리
+  // 목표가 시외(to='out')면 to 는 '내려줄 곳'이라 태운 자리로 쓰지 않고, 출발한 인천 자리를 써요
+  if(a.from&&a.from!=='out')return {k:a.from,sp:a.fromSpot||null,src:'from'};
+  if(a.from==='out'||a.to==='out')return {k:'out',sp:(a.to==='out'?a.toSpot:a.fromSpot)||a.fromSpot||null,src:'out'};
   return a.to?{k:a.to,sp:a.toSpot||null,src:'to'}:{k:null,sp:null,src:null};
 }
 function finish(ok,enroute,fare,at,kind){
@@ -2918,7 +2942,8 @@ function ledSave(){
   if(!isNew&&!l){toast('기록을 찾지 못했어요');return}
   if(isNew){let id=Date.now();while(st.log.some(x=>x.id===id))id++;l={id:id}}
   const bTs=c.bAt!=null?c.bAt:c.t0;                       // 태운(못 잡음) 시각
-  l.date=dateKey(bTs);l.slot=slotOf(new Date(bTs).getHours());
+  const dTs=(ledOK&&c.ride!=null)?bTs+c.ride*60000:bTs;   // 내린 시각 — 시간대도 이 시각 기준이에요
+  l.date=dateKey(dTs);l.slot=slotOf(new Date(dTs).getHours());
   l.t0=(l.t0!=null&&l.t0<bTs)?l.t0:bTs;                   // 대기 시작은 앞 기록 하차에서 자동 — 저장값은 참고용
   l.ok=!!ledOK;l.travel=0;l.wait=c.wait;l.ride=ledOK?c.ride:null;l.bAt=ledOK?c.bAt:null;l.evAt=bTs;
   l.rideEst=c.rideEst?1:0;                              // 요금으로 역산한 손님 탐 시간이면 표시해 둬요
@@ -3134,31 +3159,42 @@ let statRange='30d';   // 기본은 최근 30일
 // 저장된 선택값 복원 (알 수 없는 값이면 기본 30일)
 try{const v=localStorage.getItem(STATR_KEY);if(STATR.some(r=>r[0]===v))statRange=v}catch(e){}
 function statRangeLbl(){const r=STATR.filter(x=>x[0]===statRange)[0];return r?r[1]:'최근 30일'}
-// ---- 날짜·요일은 자정(00:00) 기준 실제 달력 ----
-// 자정을 넘기면 그날(예: 수요일) 몫이에요. 날짜(일별)·오늘·요일·기간 필터가 모두 이 한 가지 기준을 따라요.
+// ---- 날짜·요일·시간대는 자정(00:00) 기준 실제 달력 + '손님을 내린 시각' ----
+// 자정을 넘기면 그날(예: 수요일) 몫이에요 — 23시에 태워 00시를 넘겨 내리면 내린 날 몫.
+// 날짜(일별)·오늘·요일·기간 필터·시간대가 모두 이 한 가지 기준을 따라요.
 // 기록 시각 → 달력 날짜 'YYYY-MM-DD' (로컬 자정 기준)
 function calDate(ts){return dateKey(ts==null?Date.now():ts)}
 // 그 시각이 속한 날의 시작(00:00)
 function dayStart(ts){const d=new Date(ts==null?Date.now():ts);d.setHours(0,0,0,0);return d.getTime()}
-// 시외 기록의 '하차(도착) 시각' = 출발(t0) + 이동(travel)분. 이동 기록이 없으면 출발 시각 그대로.
-//   시외는 손님을 내린 날 몫이에요 — 23:30에 출발해 자정을 넘겨 내리면 하차한 날로 세요(2026-12-11 승열님 결정).
+// 시외 기록의 '하차(도착) 시각' — 태운 시각(bAt)이 없는 옛 시외 기록의 폴백이에요.
+//   옛 시외 기록은 출발(t0)~도착(travel)이 곧 손님 탐이라 t0+travel 이 내린 시각이 돼요. 이동 기록도 없으면 출발 시각 그대로.
 function outDropTs(l){
   if(!l||l.t0==null)return null;
   if(l.bAt!=null)return dropTs(l)!=null?dropTs(l):l.bAt;   // 새 기록: 태운 시각 + 손님 탐
   const m=l.travel;
   return (typeof m==='number'&&isFinite(m)&&m>=0)?l.t0+m*60000:l.t0;
 }
-// 기록의 날짜 귀속 시각 — 시외(from·to 중 하나가 out)는 하차 시각, 인천 영업은 출발 시각 그대로
+// ---- 기록의 날짜·요일·시간대 귀속 시각 = '손님을 내린(하차) 시각' ----
+// 인천 영업·시외 구분 없이 모든 기록이 같아요 (2026-12-12 승열님 결정).
+//  23:40에 태워 다음 날 00:15에 내려줬으면 내린 날(그 요일·시간대) 몫이에요.
+//  못 잡음 기록(하차 없음)이나 하차 시각이 없는 옛 기록만 태운 시각으로 되돌아가요.
 function recTs(l){
   if(!l||l.t0==null)return null;
-  return (l.from==='out'||l.to==='out')?outDropTs(l):l.t0;
+  if(l.bAt!=null){                                          // 새 기록: 태운 시각이 따로 있어요
+    const d=(l.ok&&rideOf(l)!=null)?dropTs(l):null;         //   태운 시각 + 손님 탐 = 내린 시각
+    return d!=null?d:l.bAt;
+  }
+  // 옛 기록: bAt 이 없어 travel 의 뜻이 달라요 — 시외는 출발~도착(travel)이 곧 손님 탐이에요
+  if(l.from==='out'||l.to==='out'){const o=outDropTs(l);if(o!=null)return o}
+  const d=(l.ok&&rideOf(l)!=null)?dropTs(l):null;           //   인천은 태운 시각=출발+이동+대기, 여기에 손님 탐
+  return d!=null?d:(boardTs(l)||l.t0);
 }
-// 기록의 날짜 — t0가 없는 옛 기록만 저장된 날짜(x.date)로 폴백. 시외는 하차한 날 기준이에요
+// 기록의 날짜 — t0가 없는 옛 기록만 저장된 날짜(x.date)로 폴백. 손님을 내린 날 기준이에요
 function recDate(l){return l&&l.t0!=null?calDate(recTs(l)):((l&&l.date)||'')}
 function dowOfDate(bd){if(!bd)return NaN;const p=String(bd).split('-');return new Date(+p[0],+p[1]-1,+p[2]).getDay()}
 function recDow(l){return l&&l.t0!=null?dowOf(recTs(l)):dowOfDate(recDate(l))}
 function recDowLbl(l){const w=recDow(l);return w===w?(INC_D[w]||''):''}
-// 자정을 넘겨 하차한 시외 기록 줄에 '→00:10'처럼 하차 시각을 붙여요(같은 날이면 아무것도 안 붙어요)
+// 자정을 넘겨 하차한 기록 줄에 '→00:10'처럼 내린 시각을 붙여요(같은 날이면 아무것도 안 붙어요)
 function dropTail(l){
   if(!l||l.t0==null)return '';
   const t=recTs(l);
@@ -3175,7 +3211,7 @@ function inStatRange(l){
   const s=statRangeStart();
   if(s==null)return true;
   if(!l)return false;
-  if(l.t0!=null)return recTs(l)>=s;              // 시외는 하차 시각 기준(자정 넘긴 건은 다음 날 몫)
+  if(l.t0!=null)return recTs(l)>=s;              // 내린(하차) 시각 기준 — 자정 넘긴 건은 다음 날 몫
   return !!l.date&&l.date>=calDate(s);          // t0 없는 옛 기록은 저장된 날짜로 비교
 }
 function setStatRange(k){if(!STATR.some(r=>r[0]===k))return;statRange=k;try{localStorage.setItem(STATR_KEY,statRange)}catch(e){}renderStats()}
@@ -3212,7 +3248,7 @@ function agg(l){
 }
 let statMode='in';
 function setStatMode(m){statMode=m;renderStats()}
-const isOut=l=>!!l&&(l.from==='out'||l.to==='out');
+// isOut(인천 영업 ↔ 시외 기록)은 위 cntK() 옆에서 '태운 자리' 기준으로 정의했어요.
 // [📊 전체 합계] = 앱에 찍힌 인천 영업 + 시외 기록을 그대로 합친 통계(근무 달력 매출은 안 섞어요)
 function modeCtl(){return `<div class="ctl"><button class="${statMode==='all'?'on':''}" onclick="setStatMode('all')">📊 전체 합계</button><button class="${statMode==='in'?'on':''}" onclick="setStatMode('in')">🏙 인천 영업</button><button class="${statMode==='out'?'on':''}" onclick="setStatMode('out')">🛣 시외 기록 (${st.log.filter(isOut).filter(inStatRange).length})</button></div>`}
 function dowOf(t0){return new Date(t0).getDay()}
@@ -3253,7 +3289,7 @@ function waitGridHtml(){
       return l.length?`<td style="font-size:12px"><b>${r1(avg(l.map(x=>x.wait||0)))}</b><small>분(${l.length})</small></td>`:'<td style="color:var(--sub)">-</td>';
     }).join('')+'</tr>';
   });
-  return h+`</table><p class="note" style="margin-top:0">시외에서 콜을 기다린 평균 시간(분), 괄호 = 건수. 요일은 자정(00시) 기준 실제 요일이에요.</p>`;
+  return h+`</table><p class="note" style="margin-top:0">시외에서 콜을 기다린 평균 시간(분), 괄호 = 건수. 요일은 손님을 내린(하차) 시각 기준 실제 요일이에요.</p>`;
 }
 function renderOutStats(){
   const OALL=st.log.filter(isOut);
@@ -3283,7 +3319,7 @@ function renderOutStats(){
       return `<tr><td class="l">${k}</td><td>${l.length}</td><td>${r1(tv)}분</td><td>👍${ok} 👎${l.length-ok}</td></tr>`}).join('')+`</table>`;
   }
   // 최근 기록
-  h+=`<h2>🕘 최근 시외 기록 (${statRangeLbl()})</h2><div class="daylist" style="display:block">`+O.slice().sort((a,b)=>b.t0-a.t0).slice(0,15).map(l=>`<div><span onclick="openLogEdit(${l.id})">${recDate(l).slice(5)} ${INC_D[recDow(l)]} ${hhmm(boardTs(l)||l.t0)}${dropTail(l)}</span><span class="f" onclick="openLogEdit(${l.id})">${recBrief(l)} · ${l.ok?'✅':'❌'}${fareEstTail(l)}</span><button class="ed" onclick="openLogEdit(${l.id})">✏️ 수정</button><button class="del" onclick="delLog(${l.id})">삭제</button></div>`).join('')+`</div>`;
+  h+=`<h2>🕘 최근 시외 기록 (${statRangeLbl()} · 내린 시각 순)</h2><div class="daylist" style="display:block">`+O.slice().sort((a,b)=>(recTs(b)||b.t0)-(recTs(a)||a.t0)).slice(0,15).map(l=>`<div><span onclick="openLogEdit(${l.id})">${recDate(l).slice(5)} ${INC_D[recDow(l)]} ${hhmm(boardTs(l)||l.t0)}${dropTail(l)}</span><span class="f" onclick="openLogEdit(${l.id})">${recBrief(l)} · ${l.ok?'✅':'❌'}${fareEstTail(l)}</span><button class="ed" onclick="openLogEdit(${l.id})">✏️ 수정</button><button class="del" onclick="delLog(${l.id})">삭제</button></div>`).join('')+`</div>`;
   return h;
 }
 // 👍 붐업 / 👎 붐다운 + 기다리느라 손해 본 곳 — '어디가 핫하고 어디서 기다리면 손해인지'만 보이게
@@ -3292,7 +3328,7 @@ const placeLbl=(k,sp)=>!k?'(자리 미상)':k==='out'?'시외'+(sp?' '+sp:''):(N
 // 태운 자리 표기: 동네 이름(역지오코딩) + 가장 가까운 등록 스팟·권역. 둘 다 없으면 스팟명 → '(태운 자리 미상)'
 function placeTxt(l){
   const k=cntK(l),sp=cntSpotOf(l);
-  const base=k==='out'?(sp||l.toSpot||'시외'):(k?(N[k]?N[k].n:k)+(sp?'('+sp+')':''):'');
+  const base=k==='out'?(sp||l.fromSpot||l.toSpot||'시외'):(k?(N[k]?N[k].n:k)+(sp?'('+sp+')':''):'');
   if(l.bPlace&&base)return l.bPlace+' · '+base;
   return l.bPlace||base||'(태운 자리 미상)';
 }
@@ -3374,7 +3410,7 @@ function hotAreaOf(L){
     const o=g[key]||(g[key]={k:k,sp:sp||'',n:0,w:0,wn:0,last:0});
     o.n++;
     o.w+=waitOf(x);o.wn++
-    if((x.t0||0)>o.last)o.last=x.t0||0;
+    if((recTs(x)||x.t0||0)>o.last)o.last=recTs(x)||x.t0||0;
   });
   const a=Object.keys(g).map(k=>g[k]);
   if(!a.length)return null;
@@ -3403,14 +3439,14 @@ function dayTable(L,T){
       +`<td>${o.rn?Math.round(o.rsum)+'분':'-'}</td>`
       +`<td style="color:var(--g)">${o.rn?wonS(o.rmoney):'-'}</td></tr>`;
     if(openDay===d){
-      h+=`<tr><td colspan="6" class="daylist">`+days[d].slice().sort((a,b)=>a.t0-b.t0).map(l=>`<div><span onclick="openLogEdit(${l.id})">${hhmm(boardTs(l)||l.t0)}${dropTail(l)}</span><span class="f" onclick="openLogEdit(${l.id})">${recBrief(l)} · ${l.ok?'<b class="good">손님 태움</b>':'<b class="bad">못 잡음</b>'}${fareEstTail(l)}</span><button class="ed" onclick="openLogEdit(${l.id})">✏️ 수정</button><button onclick="delLog(${l.id})">삭제</button></div>`).join('')+`</td></tr>`;
+      h+=`<tr><td colspan="6" class="daylist">`+days[d].slice().sort((a,b)=>(recTs(a)||a.t0)-(recTs(b)||b.t0)).map(l=>`<div><span onclick="openLogEdit(${l.id})">${hhmm(boardTs(l)||l.t0)}${dropTail(l)}</span><span class="f" onclick="openLogEdit(${l.id})">${recBrief(l)} · ${l.ok?'<b class="good">손님 태움</b>':'<b class="bad">못 잡음</b>'}${fareEstTail(l)}</span><button class="ed" onclick="openLogEdit(${l.id})">✏️ 수정</button><button onclick="delLog(${l.id})">삭제</button></div>`).join('')+`</td></tr>`;
     }
   });
   h+=totRow(T);
-  return h+`</table><p class="note" style="margin:-4px 0 0">잘 나온 지역 = 그 날 콜을 가장 많이 잡은 자리예요. 아래 숫자는 그 자리에서 잡은 콜 수예요. 날짜는 ${statMode==='in'?'자정(00시) 기준 실제 날짜':statMode==='out'?'하차(도착)한 날':'시외는 하차(도착)한 날, 인천 영업은 출발한 날'}이에요.</p></details>`;
+  return h+`</table><p class="note" style="margin:-4px 0 0">잘 나온 지역 = 그 날 콜을 가장 많이 잡은 자리예요. 아래 숫자는 그 자리에서 잡은 콜 수예요. 날짜는 <b>손님을 내린(하차) 시각</b> 기준 실제 날짜예요 — 23시에 태워 00시를 넘겨 내리면 내린 날 몫이에요.</p></details>`;
 }
 // ④ 요일별: 일별과 같은 6칸(요일·잘 나온 지역·안달림·손실·운행·수입)으로 '어느 요일이 잘 되나'를 바로 보이게
-//    요일은 자정 기준 실제 요일 — 시외 통계·잘 잡힌 때와 같은 규칙
+//    요일은 자정 기준 실제 요일 + 손님을 내린 시각 — 시외 통계·잘 잡힌 때와 같은 규칙
 const DOWORD=[1,2,3,4,5,6,0];              // 월 → 일
 // 표 맨 아래 기간 합계 줄: ⏱ 총 대기(대기+빈차 이동) 시간을 크게, 손실·운행·수입은 그 합계로
 // '잘 나온 지역'·'안달림' 두 칸을 합쳐 총 대기 시간을 넣어 좁은 화면에서도 줄이 넘치지 않게 해요
@@ -3448,7 +3484,7 @@ function dowTable(L,T){
   if(bestR)tips.push(`잘 잡히는 요일 <b>${INC_D[bestR.w]}</b> (👍${bestR.ok}/${bestR.n} · ${pct(bestR.ok,bestR.n)})`);
   if(bestM)tips.push(`하루 평균 수입 많은 요일 <b>${INC_D[bestM.w]}</b> (약 ${won(bestM.m)}/일)`);
   if(tips.length)h+=`<p class="note" style="margin:-4px 0 6px">👉 ${tips.join(' · ')}</p>`;
-  h+=`<p class="note" style="margin:-6px 0 10px">요일은 ${statMode==='in'?'자정(00시) 기준 실제 요일':statMode==='out'?'하차(도착)한 날 기준 실제 요일':'시외는 하차한 날, 인천 영업은 출발한 날 기준 실제 요일'}이에요. 요일 칸 아래 숫자는 그 요일 기록이 있는 날 수, 잘 나온 지역 아래 숫자는 그 요일에 그 자리에서 잡은 콜 수예요.</p>`;
+  h+=`<p class="note" style="margin:-6px 0 10px">요일은 <b>손님을 내린(하차) 시각</b> 기준 실제 요일이에요 — 밤에 태워 자정을 넘겨 내리면 내린 날(그 요일) 몫이에요. 요일 칸 아래 숫자는 그 요일 기록이 있는 날 수, 잘 나온 지역 아래 숫자는 그 요일에 그 자리에서 잡은 콜 수예요.</p>`;
   return h;
 }
 let cfgOpen=false,dayOpen=false;
@@ -3470,7 +3506,7 @@ function renderStats(){
     el.innerHTML=h+`<div class="empty">${msg}<br>위에서 <b>전체</b>를 고르면 지난 기록까지 볼 수 있어요. (전체 ${ALLM.length}건)</div>`+cfgBox()+backupHtml();return;
   }
   h+=`<div class="ctl">`+SL.map(([k,n])=>`<button class="${statSlot===k?'on':''}" onclick="setStatSlot('${k}')">${n}</button>`).join('')+`</div>`;
-  h+=`<p class="note" style="margin:-2px 0 8px">${statMode==='all'?'🕛 인천 영업은 <b>출발한 날</b>, 시외는 <b>하차(도착)한 날</b> 기준이에요 — 23:30에 출발해 자정을 넘겨 내리면 하차한 날 몫으로 들어가요.':OUTM?'🕛 시외 기록은 <b>하차(도착)한 날</b> 기준이에요 — 23:30에 출발해 자정을 넘겨 내리면 하차한 날 몫이고, 오늘·일별·요일별이 모두 이 기준이에요.':'🕛 날짜·요일은 자정(00시) 기준 실제 날짜·요일이에요 — 00시를 넘기면 그날 몫이라 오늘·일별·요일별이 같은 날로 맞아요.'}</p>`;
+  h+=`<p class="note" style="margin:-2px 0 8px">🕛 날짜·요일·시간대는 모두 <b>손님을 내린(하차) 시각</b> 기준이에요 — 23:40에 태워 00:15에 내리면 내린 다음 날 몫이라 오늘·일별·요일별·기간 필터가 같은 날로 맞아요. (못 잡은 기록만 누를 때 기준)</p>`;
   const L=statSlot==='all'?ALL:ALL.filter(x=>bandOf(logSlot(x))===statSlot);
   if(!L.length){el.innerHTML=h+'<div class="empty">이 시간대 기록이 아직 없어요.</div>'+cfgBox()+backupHtml();return}
   const slName=(SL.find(s=>s[0]===statSlot)||[0,'전체'])[1];
@@ -3478,7 +3514,7 @@ function renderStats(){
 
   h+=lossBox(L,T,statSlot==='all'?'전체 시간대':slName);      // ① 대기 손실 ↔ 운행 수입 (같은 잣대)
   h+=hotBox(L,statSlot==='all'?'전체 시간대':slName);         // ② 어디가 핫하고 어디서 기다리면 손해인지
-  h+=`<p class="note" style="margin:-4px 0 10px">📍 붐업·붐다운·손님 대기 손실은 모두 <b>손님을 태운 자리</b> 기준이에요 — 계양으로 가다가 부평에서 태웠으면 부평으로 세요.</p>`;
+  h+=`<p class="note" style="margin:-4px 0 10px">📍 붐업·붐다운·손님 대기 손실은 모두 <b>손님을 태운 자리</b> 기준이에요(내린 곳은 보지 않아요) — 계양으로 가다가 부평에서 태웠으면 부평, 계양(계산동)에서 태워 시흥으로 내려줬으면 계양이에요.</p>`;
   h+=dowTable(L,T);                                           // ③ 요일별 — 어느 요일이 잘 되나
   h+=dayTable(L,T);                                            // ④ 일별 — 얼마나 됐나
   h+=`<button class="btn2" onclick="copyCsv()">📋 전체 기록 CSV 복사 (엑셀용)</button>`;
@@ -3490,7 +3526,7 @@ function renderStats(){
 function toggleDay(d){openDay=openDay===d?null:d;renderStats()}
 function copyCsv(){
   const rows=[['날짜','태운시각','요일','권역','태운스팟','동네이름','시간대','손님대기분','손님탐분','손님탐추정','결과','이동중콜','요금','목표스팟','자리기준']].concat(
-    st.log.slice().sort((a,b)=>(a.t0||0)-(b.t0||0)).map(l=>[recDate(l),hhmm(boardTs(l)||l.t0),recDowLbl(l),nmOf(cntK(l)),cntSpotOf(l)||l.bSpot||'',l.bPlace||'',SLN[logSlot(l)],r1(waitOf(l)),rideOf(l)!=null?r1(rideOf(l)):'',l.rideEst?'Y':'',l.ok?'손님태움':'못잡음',l.movingCall?'Y':'',l.fare||'',l.goalSpot||l.toSpot||'',(l.cntSrc==='gps'?'위치':l.cntSrc==='manual'?'수기':'기준지역')]));
+    st.log.slice().sort((a,b)=>(recTs(a)||a.t0||0)-(recTs(b)||b.t0||0)).map(l=>[recDate(l),hhmm(boardTs(l)||l.t0),recDowLbl(l),nmOf(cntK(l)),cntSpotOf(l)||l.bSpot||'',l.bPlace||'',SLN[logSlot(l)],r1(waitOf(l)),rideOf(l)!=null?r1(rideOf(l)):'',l.rideEst?'Y':'',l.ok?'손님태움':'못잡음',l.movingCall?'Y':'',l.fare||'',l.goalSpot||l.toSpot||'',(l.cntSrc==='gps'?'위치':l.cntSrc==='manual'?'수기':'기준지역')]));
   const txt=rows.map(r=>r.join(',')).join('\n');
   const done=()=>toast('복사됐어요. 엑셀/메모에 붙여넣으세요.');
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,()=>showText('아래를 복사하세요',txt));
