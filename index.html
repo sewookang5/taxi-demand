@@ -842,7 +842,7 @@ function nextSpotRecs(fr,frSpot,n,noCap){
   const sN={},sOk={},aN={},aOk={},sW={},sWn={},sLast={};  // 내 실적 집계 (스팟·권역별 · 대기 평균 · 마지막 방문)
   st.log.forEach(l=>{const sp=cntSpotOf(l),k=cntK(l),ok=l.ok?1:0;
     if(sp){sN[sp]=(sN[sp]||0)+1;sOk[sp]=(sOk[sp]||0)+ok;
-      if(l.ok&&!l.enroute&&l.wait!=null){sW[sp]=(sW[sp]||0)+(l.wait||0);sWn[sp]=(sWn[sp]||0)+1}
+      if(l.ok&&!l.enroute){sW[sp]=(sW[sp]||0)+waitOf(l);sWn[sp]=(sWn[sp]||0)+1}
       if(l.t0&&l.t0>(sLast[sp]||0))sLast[sp]=l.t0}
     if(k){aN[k]=(aN[k]||0)+1;aOk[k]=(aOk[k]||0)+ok}});
   const list=[];
@@ -900,7 +900,7 @@ function nrMyHtml(x){
   }
   if(x.sn>=1){
     let h='내 기록 <b class="u">👍'+x.sok+'</b><b class="d">👎'+(x.sn-x.sok)+'</b>';
-    if(x.sw!=null)h+=' · 평균 대기 '+Math.round(x.sw)+'분';
+    if(x.sw!=null)h+=' · 평균 손님 대기 '+Math.round(x.sw)+'분';
     return h;
   }
   if(x.an>=3)return '권역 <b class="u">👍'+x.aok+'</b><b class="d">👎'+(x.an-x.aok)+'</b>';
