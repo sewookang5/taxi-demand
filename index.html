@@ -508,7 +508,7 @@
       </details>
       <div id="cxRes"></div>
       <details style="margin-top:10px"><summary style="font-size:13px">📅 요일·시간대별 인천 시간당 기대수입 설정 (만원 · 17–20·20–24·00–02·02–06·06–09 묶음)</summary>
-        <div class="hn" style="font-size:11px;color:var(--sub);margin:6px 0">칸을 비워 두면 회색으로 보이는 추정값을 써요<span id="cxDef"></span>. 운행 기록이 쌓이면 이 시간대 내 실적이 최대 80%까지 자동으로 섞이고, 칸에 숫자를 넣으면 그 값이 우선이에요. 표 숫자는 기준단가(만원/시간)이고, 위 시외 판정 카드는 배율 없이 이 값을 1배 그대로 써요(설정의 실측 보정 배율은 콜 진행 화면의 이동·대기·운행 금액에만 적용). 노란 칸이 지금 시각이에요.</div>
+        <div class="hn" style="font-size:11px;color:var(--sub);margin:6px 0">칸을 비워 두면 회색으로 보이는 추정값을 써요<span id="cxDef"></span>. 운행 기록이 쌓이면 이 시간대 내 실적이 최대 80%까지 자동으로 섞이고, 칸에 숫자를 넣으면 그 값이 우선이에요. 표 숫자는 기준단가(만원/시간)이고, 위 시외 판정 카드는 배율 없이 이 값을 1배 그대로 써요(설정의 실측 보정 배율은 콜 진행 화면의 손님 대기·손님 탐 금액에만 적용). 노란 칸이 지금 시각이에요.</div>
         <div style="display:flex;gap:6px;margin:6px 0"><button type="button" class="mfnear" style="margin:0" onclick="document.getElementById('calFile').click()">📂 근무 달력 백업 불러오기 (자동 기입)</button><button type="button" class="mfnear" style="margin:0;width:auto;padding:10px 12px" onclick="incClear()">비우기</button></div>
         <input type="file" id="calFile" accept=".json,application/json" style="display:none" onchange="calImport(this)">
         <div id="incInfo" style="font-size:11px;color:var(--sub);margin-bottom:6px"></div>
@@ -518,7 +518,7 @@
   </details>
   <details class="allsp" id="allsp" ontoggle="allOpen=this.open"><summary>📍 전체 지역·스팟에서 선택해 출발</summary><div id="allspBody"></div></details>
   <details class="allsp" id="nfc" ontoggle="if(this.open)nfcRender()"><summary>🏷 NFC 스티커 주소 (탭 한 번으로 기록)</summary><div class="mf" id="nfcBody"></div></details>
-  <p class="note">※ 처음 들어있는 루트·소요시간은 실제 콜 통계가 아니라 일반적인 추정치입니다(새벽 도로 기준 대략치). 지역별 수요(지도 스팟 점 색)의 초기값은 인천교통정보센터 「택시 승차 집중지역 TOP 50」(2026.08.05 평일 기준, 1시간 단위 실차 건수)을 반영했습니다. "출발"을 눌러 기록하면 내 실제 평균 시간이 쌓여 지도와 카드에 자동으로 반영되고, 같은 지역·시간대 기록이 3건 이상이면 수요 추정도 내 실적 쪽으로 보정됩니다. 스팟 버튼 색은 지금 시간대·요일·비·내 기록을 반영한 그 스팟의 기대 수요예요(🔴 강추 · 🟠 추천 · 🔵 보통 · ⚫ 한산). 요일은 자동으로 반영해요(일~수 한산 · 목 보통 · 금·토 불금·토). 지도는 인터넷이 연결돼 있으면 실제 도로 지도(Esri 다크)로 보여 주고, 맨 위 <b>📍 내 위치에서 가까운 스팟 찾기</b>를 누르면 가까운 지역 목록과 함께 지도가 내 위치로 옮겨 가 파란 점·정확도 링으로 지금 계신 곳을 보여 줘요. 손님을 내리면 <b>다음 추천 권역 3곳</b>이 권역 카드로 뜨고(각 카드에 권역 이름·지금 수요 등급·이동 시간), 그 아래에 그 권역의 세부 스팟이 점수 순으로 <b>전부</b>(두 줄 그리드로 한눈에) 붙어요. 권역 카드와 스팟 버튼 색이 지금 수요 등급(🔴 강추 · 🟠 추천 · 🔵 보통 · ⚫ 한산)이라 어디가 뜨거운지 바로 보이고, <b>스팟을 누르면</b> 네이버지도 안내와 타이머가 함께 시작돼요. 인천 밖(시외)에 손님을 내리면 아래에 <b>시외 다음 목적지</b> 상자가 자동으로 열려, 지금 자리에서 서울·경기 주요 스팟(부천역·김포공항·서울 강남 등)까지 거리·이동 시간과 그동안 빈차로 못 버는 돈 추정을 보여 줘요(인천 안에서는 필요할 때 펼쳐 보세요). 15개 권역은 이름표(구월·부평·송도…)로 늘 보이고, 87개 세부 스팟은 지도 위에 <b>점</b>으로 찍혀요. 점 색이 지금 수요(🔴 강추 · 🟠 추천 · 🔵 보통 · ⚫ 한산)이고, 뜨거운 곳일수록 점이 크고 진하게 나와요. 점을 누르면 그 스팟의 수요·대기 한도와 <b>▶ 여기로 출발</b> 버튼 하나가 뜨고(누르면 타이머와 함께 네이버지도 안내가 열려요), 지역 이름표를 누르면 그 지역이 출발 지역으로 잡혀 그 지역 스팟 점에 노란 테두리가 생기며 이동 루트도 같이 떠요. 지도를 확대(13 이상)하면 스팟 점 옆에 이름표도 함께 보여서 하나하나 고르기 쉬워요. 손님을 태우면 초록색 <b>🚕 손님 태움 · 운행 중</b> 바가 뜨고, 도착 전에 그대로 <b>📍 내 위치에서 가까운 스팟 찾기</b>를 누르면 운행 시간은 계속 재면서 지도와 추천 권역이 <b>지금 내 위치</b> 기준으로 다시 잡혀 내릴 곳 주변에서 어디로 갈지 미리 정할 수 있어요. 손님을 내리면 <b>📍 도착</b>을 눌러요 — 그때까지의 운행 시간이 저장되고 운행 바만 사라져요(골라 둔 스팟·지도는 그대로라 바로 출발할 수 있어요). 인터넷이 없어 지도를 못 불러오면 예전 배치도로 자동으로 바뀝니다(이때도 스팟·지역은 눌러서 쓸 수 있어요).</p>
+  <p class="note">※ 처음 들어있는 루트·소요시간은 실제 콜 통계가 아니라 일반적인 추정치입니다(새벽 도로 기준 대략치). 지역별 수요(지도 스팟 점 색)의 초기값은 인천교통정보센터 「택시 승차 집중지역 TOP 50」(2026.08.05 평일 기준, 1시간 단위 실차 건수)을 반영했습니다. "출발"을 눌러 기록하면 내 실제 평균 시간이 쌓여 지도와 카드에 자동으로 반영되고, 같은 지역·시간대 기록이 3건 이상이면 수요 추정도 내 실적 쪽으로 보정됩니다. 스팟 버튼 색은 지금 시간대·요일·비·내 기록을 반영한 그 스팟의 기대 수요예요(🔴 강추 · 🟠 추천 · 🔵 보통 · ⚫ 한산). 요일은 자동으로 반영해요(일~수 한산 · 목 보통 · 금·토 불금·토). 지도는 인터넷이 연결돼 있으면 실제 도로 지도(Esri 다크)로 보여 주고, 맨 위 <b>📍 내 위치에서 가까운 스팟 찾기</b>를 누르면 가까운 지역 목록과 함께 지도가 내 위치로 옮겨 가 파란 점·정확도 링으로 지금 계신 곳을 보여 줘요. 손님을 내리면 <b>다음 추천 권역 3곳</b>이 권역 카드로 뜨고(각 카드에 권역 이름·지금 수요 등급·이동 시간), 그 아래에 그 권역의 세부 스팟이 점수 순으로 <b>전부</b>(두 줄 그리드로 한눈에) 붙어요. 권역 카드와 스팟 버튼 색이 지금 수요 등급(🔴 강추 · 🟠 추천 · 🔵 보통 · ⚫ 한산)이라 어디가 뜨거운지 바로 보이고, <b>스팟을 누르면</b> 네이버지도 안내와 타이머가 함께 시작돼요. 인천 밖(시외)에 손님을 내리면 아래에 <b>시외 다음 목적지</b> 상자가 자동으로 열려, 지금 자리에서 서울·경기 주요 스팟(부천역·김포공항·서울 강남 등)까지 거리·이동 시간과 그동안 빈차로 못 버는 돈 추정을 보여 줘요(인천 안에서는 필요할 때 펼쳐 보세요). 15개 권역은 이름표(구월·부평·송도…)로 늘 보이고, 87개 세부 스팟은 지도 위에 <b>점</b>으로 찍혀요. 점 색이 지금 수요(🔴 강추 · 🟠 추천 · 🔵 보통 · ⚫ 한산)이고, 뜨거운 곳일수록 점이 크고 진하게 나와요. 점을 누르면 그 스팟의 수요·대기 한도와 <b>▶ 여기로 출발</b> 버튼 하나가 뜨고(누르면 타이머와 함께 네이버지도 안내가 열려요), 지역 이름표를 누르면 그 지역이 출발 지역으로 잡혀 그 지역 스팟 점에 노란 테두리가 생기며 이동 루트도 같이 떠요. 지도를 확대(13 이상)하면 스팟 점 옆에 이름표도 함께 보여서 하나하나 고르기 쉬워요. 버튼은 두 개예요 — <b>🙋 출발(손님 태움)</b>과 <b>📍 도착(하차)</b>. 손님이 타면 <b>🙋 출발</b>을 눌러요. 그 순간의 위치로 <b>태운 자리</b>(가장 가까운 스팟·동네 이름)가 자동으로 기록되고, 초록색 <b>🙋 손님 탐 중</b> 바가 뜹니다. 손님을 내리면 <b>📍 도착</b>을 눌러요 — 그때까지가 <b>손님 탐</b>이고, 그 순간부터 다음 손님을 태울 때까지가 <b>손님 대기</b>로 자동으로 이어져요(스팟으로 달려간 시간도 대기예요). 도착을 놓쳐도 앞 기록 하차에서 이어 붙여 대기가 메워지고, 통계는 근무 시간에서 손님 탐을 뺀 나머지를 손님 대기로 보여 줘요. 인터넷이 없어 지도를 못 불러오면 예전 배치도로 자동으로 바뀝니다(이때도 스팟·지역은 눌러서 쓸 수 있어요).</p>
 </div>
 
 <div id="viewStats" style="display:none"></div>
@@ -634,6 +634,49 @@ const kmOf=x=>{
   if(x.from!=='out'&&x.to!=='out'&&LL[x.from]&&LL[x.to])return x.from===x.to?2:hav(LL[x.from],LL[x.to])*1.3;
   return (x.travel||0)/60*spdF();
 };
+// ---- 시간은 두 가지만: '손님 대기'와 '손님 탐' ----
+//  손님 탐   = 태운 때부터 내려줄 때까지 (ride)
+//  손님 대기 = 앞 기록의 하차(첫 기록이면 스팟 출발·근무 시작)부터 이번에 태울 때까지 — 전부 자동으로 계산해요.
+//              즉 '근무 시간 − 손님 탐'이 대기예요. 사람이 도착(대기 시작)을 안 눌렀어도 앞 기록 하차에서 이어 붙입니다.
+//              6시간 넘게 띄진 기록은 다른 근무로 보고 그 기록의 시각부터 다시 세요.
+// 옛 기록의 travel(빈차 이동)+wait(도착 후 대기)는 더해서 대기로 흡수돼요.
+const rideOf=l=>(l&&l.ride!=null&&l.ride>=0)?l.ride:null;
+// 탑승(손님을 태운) 시각 — 새 기록은 bAt, 옛 기록은 출발+이동+대기로 역산
+const boardTs=l=>{
+  if(!l)return null;
+  if(l.bAt!=null)return l.bAt;                    // 태운 시각
+  if(l.evAt!=null)return l.evAt;                  // 못 잡음 누른 시각(새 기록)
+  if(l.t0==null)return null;
+  return l.t0+((l.travel||0)+(l.wait||0))*60000;  // 옛 기록: 출발 + 이동 + 대기
+};
+// 하차 시각 — 탑승 + 손님 탐
+const dropTs=l=>{const b=boardTs(l);if(b==null)return null;return rideOf(l)!=null?b+rideOf(l)*60000:b};
+const SHIFT_GAP=360;                       // 분 — 이보다 벌어지면 다른 근무로 봐요
+let _waitMap=null,_waitKey='';
+function chainWaits(){                     // 기록마다 '손님 대기'(분)를 앞 기록 하차에서 이어 자동 계산
+  const key=st.log.map(l=>l.id+':'+(l.bAt||0)+':'+(l.ride==null?'':Math.round(l.ride))+':'+(l.t0||0)).join('|');
+  if(_waitMap&&_waitKey===key)return _waitMap;
+  const m={},arr=st.log.filter(l=>l&&l.t0!=null).slice().sort((a,b)=>(a.t0||0)-(b.t0||0));
+  let prevEnd=null;
+  arr.forEach(l=>{
+    const b=boardTs(l),bAt=b!=null?b:l.t0;
+    let s=prevEnd!=null?prevEnd:(l.waitFrom!=null?l.waitFrom:l.t0);   // 첫 기록은 앱이 잡아 둔 대기 시작(스팟 출발·근무 시작)
+    if((bAt-s)/60000>SHIFT_GAP)s=l.t0;      // 새 근무: 그 기록의 시각부터 다시
+    m[l.id]=Math.max(0,(bAt-s)/60000);
+    prevEnd=dropTs(l)!=null?dropTs(l):bAt;
+  });
+  _waitMap=m;_waitKey=key;
+  return m;
+}
+const waitOf=l=>{
+  if(!l)return 0;
+  const m=chainWaits();
+  if(m[l.id]!=null)return m[l.id];
+  const w=(l.travel||0)+(l.wait||0);                      // 체인에 없는 기록(옛 기록 등)은 저장값으로
+  return w>0?w:0;
+};
+const nmOf=k=>!k?'(자리 미상)':k==='out'?'시외':(N[k]?N[k].n:k);
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const won=n=>n==null||isNaN(n)?'-':Math.round(n).toLocaleString('ko-KR')+'원';
 const wonS=n=>n==null||isNaN(n)?'-':(Math.abs(n)>=10000?r1(n/10000)+'만':Math.round(n).toLocaleString('ko-KR'));
 const pct=(a,b)=>b?Math.round(a/b*100)+'%':'-';
@@ -643,7 +686,7 @@ function setFromSpot(i){const s=N[from].spots[i];fromSpot=fromSpot===s?null:s;re
 
 // 경로별 내 실제 이동시간 평균
 function myTravel(f,t){
-  const a=st.log.filter(l=>l.from===f&&l.to===t&&!l.enroute&&l.travel!=null).map(l=>l.travel);
+  const a=st.log.filter(l=>l.from===f&&l.to===t&&!l.enroute&&(l.travel||0)>0).map(l=>l.travel);
   return a.length?{avg:avg(a),n:a.length}:null;
 }
 function estMin(f,t){const e=(BASE[f]||[]).find(x=>x[0]===t);return e?e[2]:null}
@@ -833,15 +876,18 @@ function nextSpotRecs(fr,frSpot,n,noCap){
 function startSpotTrip(k,sp,min){
   if(!k||!N[k]||k==='out'){toast('이동할 지역을 찾지 못했어요');return}
   const a=st.active;
-  if(a&&a.t1){                                      // 대기 중에 다른 스팟을 고르면 = 그 자리에서 못 잡음으로 기록하고 출발
-    const wasSpot=a.toSpot||null;
-    finish(false,false);                            // from = a.to (기다린 권역)
-    fromSpot=wasSpot;                               // 기다리던 스팟에서 나온 것으로 기록
+  if(a&&!st.board){                                  // 손님 대기 중: 목표 스팟만 바꿔요 (대기 시각은 그대로)
+    a.to=k;a.toSpot=sp||null;a.est=(min||spotMins(recOrigin(a.from,a.fromSpot),sp)||estMin(a.from,k)||null);
+    if(!a.from)a.from=k;
+    save();render();
+    toast('🎯 목표 '+N[k].n+(sp?'('+sp+')':'')+' · 손님 대기 계속');
+    navForTrip(a);
+    return;
   }
   if(!from)from=k;                                  // 출발 지역이 없으면 지금 서 있는 지역으로
   selTo[k]=sp||null;
   const est=min||spotMins(recOrigin(from,fromSpot),sp)||estMin(from,k)||Math.round(tmin(from,k));
-  startTrip(k,est);                                 // st.active 생성 · 상단 타이머로 이동 · autoNav()면 네이버지도
+  startTrip(k,est);                                 // 새 손님 대기 기록 · 상단 타이머로 이동 · autoNav()면 네이버지도
 }
 // 권역(대분류) 3곳을 먼저 보여 주고, 그 아래에 그 권역의 세부 스팟을 점수 순으로 **전부** 붙여요.
 // (2~3개로 자르면 그 3곳만 눈에 들어오니까, 대분류 안의 스팟은 하나도 빼지 않고 다 펼쳐 둡니다)
@@ -993,7 +1039,7 @@ function outHopHtml(){
 // ---- 홀딩(대기) 전략: 스팟에서 얼마나 기다릴지 ----
 function holdLimit(k,sp){
   // 대기시간은 실제로 기다린 기록(!enroute)만 — 이동 중 잡은 콜(대기 0)은 중앙값을 흔들지 않게 뺌
-  const pick=f=>st.log.filter(l=>cntK(l)===k&&l.ok&&!l.enroute&&f(l)).map(l=>l.wait).sort((a,b)=>a-b);
+  const pick=f=>st.log.filter(l=>cntK(l)===k&&l.ok&&f(l)).map(l=>waitOf(l)).sort((a,b)=>a-b);
   const lim=w=>Math.max(5,Math.min(30,Math.ceil(w[Math.min(w.length-1,Math.ceil(w.length*0.75)-1)])));
   if(sp){const w=pick(l=>cntSpotOf(l)===sp);if(w.length>=3)return {m:lim(w),src:'내 기록(스팟)'}}
   const w=pick(()=>true);if(w.length>=3)return {m:lim(w),src:'내 기록(지역)'};
@@ -1002,21 +1048,16 @@ function holdLimit(k,sp){
   return {m:d>=5?20:d>=4?15:d>=3?12:d>=2?10:8,src:'추정'};
 }
 function updateHold(){
-  const a=st.active,el=document.getElementById('holdMsg');
-  const tc=document.getElementById('tcost');
-  if(a&&!a.t1&&tc){const m=(Date.now()-a.t0)/60000,e=estFare(m,a.t0,callOut(a));tc.innerHTML=`💸 이동 시간 환산 <b>약 ${won(m*hrRate()/60)}</b> <small>(시간당 ${won(hrRate())} · ${hrLossSrc()}${multTag()} 기준 · 약 ${r1(e.km)}km 추정 · 예상 ${won(e.c.fare)}${e.sg?` (${e.sg})`:''})</small>`}
-  if(!a||!a.t1||!el)return;
-  const wc=document.getElementById('wcost');
-  if(wc){
-    const tv=(a.t1-a.t0)/60000,w=(Date.now()-a.t1)/60000;
-    const tcost=tv*hrRate()/60,wcost=w*hrRate()/60;
-    const e=estFare(tv,a.t0,callOut(a));
-    wc.innerHTML=`<div>🚕 이동 ${r1(tv)}분 ≈ ${r1(e.km)}km · 예상요금 <b>${won(e.c.fare)}</b>${e.sg?` <small>(${e.sg})</small>`:''}</div>💸 이 콜에 쓴 돈 <b>약 ${won(tcost+wcost)}</b> <small>(이동 ${won(tcost)} + 대기 ${won(wcost)} · 시간당 ${won(hrRate())} · ${hrLossSrc()}${multTag()} 기준)</small>`;
-  }
-  const h=holdLimit(a.to,a.toSpot),remain=h.m*60000-(Date.now()-a.t1);
+  const a=st.active,tc=document.getElementById('tcost'),el=document.getElementById('holdMsg');
+  if(!a)return;
+  const m=(Date.now()-(a.t0||Date.now()))/60000;
+  if(tc)tc.innerHTML=`💸 손님 대기 ${dur(m)} 환산 <b>약 ${won(m*hrRate()/60)}</b> <small>(시간당 ${won(hrRate())} · ${hrLossSrc()}${multTag()} 기준)</small>`;
+  if(!el)return;
+  if(!a.to){el.className='hold';el.innerHTML='🎯 아래 카드에서 스팟을 누르면 목표로 잠혀요 (목표를 정하면 대기 한도를 알려 드려요)';return}
+  const h=holdLimit(a.to,a.toSpot),remain=h.m*60000-(Date.now()-(a.t0||Date.now()));
   const ar=nextAreaRecs(a.to,a.toSpot,2)[0];          // 다음 추천 권역 → 그 안 1순위 스팟
   const ntTxt=ar?`<b>${N[ar.k].n}</b> → ${ar.top.sp} (약 ${ar.top.mins}분)`:'',ntSp=ar?ar.top.sp:null,ntK=ar?ar.k:null;
-  if(remain>0){el.className='hold';el.innerHTML=`대기 한도 <b>${h.m}분</b> · 남은 시간 <b>${mmss(remain)}</b> <small>(${h.src})</small>`}
+  if(remain>0){el.className='hold';el.innerHTML=`손님 대기 한도 <b>${h.m}분</b> · 남은 시간 <b>${mmss(remain)}</b> <small>(${h.src})</small>`}
   else{
     el.className='hold over';
     el.innerHTML=`⚠️ 한도 <b>${h.m}분</b> 초과 (+${mmss(-remain)})${ntSp?`<br>다음 추천 권역: ${ntTxt}`:''}`;
@@ -1028,10 +1069,12 @@ function updateHold(){
   }
 }
 function skipNext(){
-  // 이 스팟에서 못 잡음으로 기록하고, 이동루트(추천 루트 카드)에서 다음 장소를 고르도록 이동
-  const a=st.active,sp=a.toSpot||null;
+  // 이 자리에서 못 잡음으로 기록하고, 추천 카드에서 다음 장소를 고르도록 이동
+  const a=st.active,sp=a?a.toSpot||null:null;
   finish(false,false);
-  fromSpot=sp;pend=null;render();
+  fromSpot=sp;pend=null;
+  startEmptyWait();                                   // 못 잡아도 계속 빈차 — 손님 대기 시간은 계속 흘러가요
+  render();
   const c=document.getElementById('cards');
   if(c)c.scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -1997,7 +2040,7 @@ function cxCalc(noSave){
   if(!cbEl)return;   // 시외 계산 영역이 아직 화면에 없으면 cxCalc를 건너뜁니다(다른 화면에서 배율을 바꿔도 오류 없이)
   if(!noSave){st.calc=st.calc||{};st.calc.cb=cbEl.value;save()}
   const go=cxCalcMode()==='go',pre=cxPreStart();
-  // 이 카드는 보정 배율을 곱하지 않은 '실제 1배 단가'(D.v0)로 판정해요 — 배율은 콜 진행 화면(이동·대기·운행)에만 써요
+  // 이 카드는 보정 배율을 곱하지 않은 '실제 1배 단가'(D.v0)로 판정해요 — 배율은 콜 진행 화면(손님 대기·손님 탐)에만 써요
   const off=cxOffMin();   // 앞으로 영업할 시점 기준(기본 +30분)
   const now=incAt(off),D=incDet(now.d,now.s),B=Math.round(D.v0),pm=B/60,mw=v=>r1(v/10000)+'만';
   let src;
@@ -2292,37 +2335,48 @@ function delRoute(id){st.mine=st.mine.filter(r=>r.id!==id);save();render()}
 
 // ---- 운행 기록(타이머) ----
 function startTrip(to,min,rid){allOpen=false;
-  if(st.active){ask('진행 중인 기록이 있어요. 취소하고 새로 시작할까요?',()=>{st.active=null;save();startTrip(to,min,rid)});return}
-  closeRide();                                        // 태운 손님이 있었으면 이 출발 순간까지가 운행 시간
+  const at=st.active;
+  if(at&&!st.board){                                  // 이미 손님 대기 중이면 새 기록을 만들지 않고 목표만 바꿔요
+    at.to=to;at.toSpot=selTo[to]||at.toSpot||null;at.est=min||estMin(at.from,to)||at.est||null;
+    save();render();scrollTop();navForTrip(at);return;
+  }
+  if(at){ask('진행 중인 기록이 있어요. 취소하고 새로 시작할까요?',()=>{st.active=null;save();startTrip(to,min,rid)});return}
+  closeRide();                                        // 태운 손님이 있었으면 이 출발 순간까지가 손님 탐
   recGPS=null;                                        // 이제 목적지로 가므로 '지금 자리' 기준은 비워 둠
   st.active={from,to,fromSpot:fromSpot||null,toSpot:selTo[to]||null,t0:Date.now(),t1:null,est:min||estMin(from,to)};
-  save();render();
+  save();render();scrollTop();navForTrip(st.active);
+}
+function scrollTop(){
   // 출발 버튼을 누른 자리(지도·추천 카드)에서 맨 위 타이머로 즉시 올려요.
   // smooth 는 350ms 뒤 네이버지도로 넘어갈 때 중간에 멈춰서, 폰 사파리에서 맨 위까지 안 올라갔어요.
   try{window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}catch(e){}
-  if(autoNav()){ // 출발하면 네이버지도 내비게이션이 목적지 스팟으로 자동으로 켜져요
-    const a=st.active;
-    if(to==='out'){ // 인천 밖: 직접 입력한 곳이 있으면 검색으로 안내
-      if(a.toSpot&&a.toSpot.trim()){a.navSpot=a.toSpot;save();setTimeout(()=>{location.href=navUrl(a.toSpot,true)},350)}
-    }else{
-      const t=(topSpots(to,99)||[]).filter(x=>x.k===to)[0];
-      const sp=a.toSpot||(t&&N[t.k]&&N[t.k].spots[t.j])||N[to].spots[0]||null;
-      const ll=sp?SPOT_LL[sp]:null;
-      const url=ll?navUrl(sp):(LL[to]?navUrlAt(N[to].n,LL[to]):null);
-      a.navSpot=sp||null;save();
-      if(url)setTimeout(()=>{location.href=url},350);
-    }
+}
+// 출발하면 네이버지도 내비게이션이 목표 스팟으로 자동으로 켜져요(설정에서 끌 수 있음)
+function navForTrip(a){
+  if(!autoNav()||!a||!a.to)return;
+  const to=a.to;
+  if(to==='out'){                                     // 인천 밖: 직접 입력한 곳이 있으면 검색으로 안내
+    if(a.toSpot&&a.toSpot.trim()){a.navSpot=a.toSpot;save();setTimeout(()=>{location.href=navUrl(a.toSpot,true)},350)}
+  }else{
+    const t=(topSpots(to,99)||[]).filter(x=>x.k===to)[0];
+    const sp=a.toSpot||(t&&N[t.k]&&N[t.k].spots[t.j])||N[to].spots[0]||null;
+    const ll=sp?SPOT_LL[sp]:null;
+    const url=ll?navUrl(sp):(LL[to]?navUrlAt(N[to].n,LL[to]):null);
+    a.navSpot=sp||null;save();
+    if(url)setTimeout(()=>{location.href=url},350);
   }
 }
+// 📍 도착: 손님을 내린 자리예요. 운행 중이면 손님 탐 시간을 저장하고, 그 순간부터 빈차 '손님 대기'가 시작돼요.
+// (스팟에 도착해서 따로 누를 필요가 없어요 — 달려간 시간도 손님 대기예요)
 function arrive(){
-  if(st.board)return rideEnd();                 // 손님 태우고 운행 중이면 도착 = 운행 시간 저장·종료
-  if(!st.active)return;
-  st.active.t1=Date.now();save();render();
+  if(st.board)return rideEnd();                 // 손님 태우고 운행 중이면 도착 = 손님 탐 저장·종료
+  if(!st.active){startEmptyWait();render();toast('📍 손님 대기 시작');return}
+  toast('이미 손님 대기 중이에요 — 손님을 태우면 🙋 출발(태움)을 누르세요');
 }
 function cancelTrip(){ask('이 기록을 취소할까요?',()=>{st.active=null;save();render()})}
-// ---- 운행 시간(ride): 🙋 탑승을 누른 순간 ~ 📍 도착(또는 다음 출발·시외 출발)을 누른 순간 ----
-// 그 사이는 손님을 태우고 달린 시간이라 대기 손실이 아니라 운행 수입으로 잡아요.
-// st.board = {id: 탑승을 남긴 기록 id, at: 탑승 시각}. 끝나면 그 기록에 ride(분)을 적고 비워요.
+// ---- 손님 탐(ride): 🙋 출발(손님 태움)을 누른 순간 ~ 📍 도착(하차)을 누른 순간 ----
+// 그 사이는 손님을 태우고 달린 시간이라 대기 손실이 아니라 손님 탐 수입으로 잠아요.
+// st.board = {id: 태운 기록 id, at: 태운 시각}. 끝나면 그 기록에 ride(분)을 적고 비워요.
 const RIDE_MAX=180;   // 3시간을 넘으면 한 번의 운행으로 보지 않고 '운행 시간 미상'으로 비워 둠(자다가 다음 날 출발한 경우)
 function closeRide(at){
   const b=st.board;if(!b)return null;
@@ -2334,10 +2388,27 @@ function closeRide(at){
   save();
   return e;
 }
-// 📍 도착: 손님을 내린 순간 운행 시간(ride)을 그 기록에 적어 저장하고 운행 바를 비워요.
+// 📍 도착: 손님을 내린 순간 손님 탐(ride)을 그 기록에 적어 저장하고, 그 자리에서 빈차 손님 대기를 시작해요.
 // 지도·추천 스팟·주변 지역 목록은 그대로 두어, 내리자마자 어디로 갈지 이어서 고를 수 있게 해요.
-function rideEnd(){const e=closeRide();render();if(e)toast('📍 도착 · 운행 '+(e.ride!=null?r1(e.ride)+'분':'기록 없음')+'으로 저장했어요');return e}
-const kindLbl=l=>'탑승';
+function rideEnd(){
+  const e=closeRide();
+  startEmptyWait(e);                                   // 하차 시각부터 손님 대기 (직전 하차 → 탑승까지가 전부 대기)
+  render();
+  if(e)toast('📍 도착 · 손님 탐 '+(e.ride!=null?r1(e.ride)+'분':'기록 없음')+' 저장 · 손님 대기 시작');
+  return e;
+}
+// 빈차 손님 대기 시작: 지금 자리(30초 안에 받은 GPS → 없으면 방금 내린 자리)부터 시간이 흘러요.
+// 목표 스팟은 나중에 카드에서 누르면 그때 붙고, 대기 시작 시각은 그대로예요.
+function startEmptyWait(e){
+  if(st.active)return st.active;
+  const now=Date.now(),g=freshPos(),at=g?areaOfPos(g.lat,g.lng):null;
+  const k=(at&&at.k&&at.k!=='out')?at.k:(e?(cntK(e)||e.to||null):(from||null));
+  const sp=(at&&at.sp)||null;
+  st.active={from:k,fromSpot:sp,to:null,toSpot:null,t0:now,t1:null,est:null,src:'wait'};
+  save();
+  return st.active;
+}
+const kindLbl=l=>'손님 태움';
 const kindOf=l=>!l.ok?null:(l.kind||(l.enroute?'hail':'call')); // 옛 기록: 가는 길에 잡은 것은 길손님으로 취급
 // ---- 콜 잡힌 자리(카운팅 지역) ----
 // 콜이 잡히는 순간의 '현재 위치'로 귀속 지역을 정해요.
@@ -2376,30 +2447,73 @@ function geoOnce(cb){
 // 위치를 못 받았을 때 기준으로 삼는 '마지막으로 찍은 자리'
 function anchorOf(a){
   if(!a)return {k:null,sp:null,src:null};
-  if(a.t1&&a.to)return {k:a.to,sp:a.toSpot||null,src:'to'};   // 도착해서 대기 중 = 그 자리
+  if(a.to&&N[a.to])return {k:a.to,sp:a.toSpot||null,src:'to'};   // 목표 스팟(가려던 곳) — 위치를 못 받았을 때의 기준
   if(a.from)return {k:a.from,sp:a.fromSpot||null,src:'from'}; // 이동 중 = 마지막으로 찍은 출발 자리
   return a.to?{k:a.to,sp:a.toSpot||null,src:'to'}:{k:null,sp:null,src:null};
 }
 function finish(ok,enroute,fare,at,kind){
-  const a=st.active,now=at||Date.now();
-  const known=ok?freshPos():null;                                // 30초 안에 받아 둔 좌표가 있으면 바로 사용
+  const a=st.active||{},now=at||Date.now();
+  const goalArea=a.to||null,goalSpot=a.toSpot||null;                        // 가려던 목표 스팟
+  const known=ok?freshPos():null;                                           // 30초 안에 받은 좌표가 있으면 바로 사용
   const base=known?areaOfPos(known.lat,known.lng):anchorOf(a);
-  const entry={id:now,date:dateKey(a.t0),t0:a.t0,from:a.from,to:a.to,fromSpot:a.fromSpot||null,toSpot:a.toSpot||null,slot:slotOf(new Date(a.t0).getHours()),ok,enroute:!!enroute,
+  let bKm=null;
+  if(known&&goalSpot&&SPOT_LL[goalSpot])bKm=Math.round(hav([known.lat,known.lng],SPOT_LL[goalSpot])*10)/10;
+  let mvs=false;                                                            // 목표 스팟이 아닌 데서 태움 = '이동 중 콜'
+  if(goalSpot||goalArea){
+    if(bKm!=null)mvs=bKm>0.5;
+    else if(goalSpot)mvs=((base&&base.sp)||'')!==goalSpot;
+    else mvs=!!(base&&base.k&&base.k!==goalArea);
+  }
+  // travel 은 더 이상 따로 쓰지 않아요 — 손님 대기(wait) 하나로 합칩니다(옛 기록은 travel+wait 로 읽음)
+  const entry={id:now,date:dateKey(now),t0:now,waitFrom:(a.t0!=null?a.t0:now),from:a.from||null,to:goalArea,fromSpot:a.fromSpot||null,toSpot:goalSpot,slot:slotOf(new Date(now).getHours()),ok,enroute:!!(enroute||mvs),
     cnt:(base&&base.k)||null,cntSpot:(base&&base.sp)||null,cntSrc:known?'gps':((base&&base.src)||null),
-    travel:(( enroute?now:a.t1)-a.t0)/60000,wait:enroute?0:(now-a.t1)/60000,est:a.est||null,fare:(ok&&fare>0)?Math.round(fare):null,kind:ok?(kind||'call'):null,ride:null};
-  // 이동 시간으로 저장하는 추정 거리·예상 요금 (출발 시각 기준 할증). 도착 시각이 없으면 비워 둠 — 기존 필드는 그대로 두고 추가만 해요
-  if(isFinite(entry.travel)&&entry.travel>=0){const e=estFare(entry.travel,a.t0,callOut(a));entry.kmEst=e.km;entry.fareEst=e.c.fare}
+    bAt:ok?now:null,evAt:now,bLat:(known?known.lat:null),bLng:(known?known.lng:null),bArea:(base&&base.k)||null,bSpot:(base&&base.sp)||null,bPlace:null,bSrc:known?'gps':'anchor',
+    goalArea:goalArea,goalSpot:goalSpot,movingCall:mvs,bGoalKm:bKm,
+    travel:0,wait:Math.max(0,(now-(a.t0!=null?a.t0:now))/60000),est:a.est||null,fare:(ok&&fare>0)?Math.round(fare):null,kind:ok?(kind||'call'):null,ride:null};
   st.log.push(entry);st.active=null;
-  st.board=ok?{id:entry.id,at:now}:null;                       // 탑승 시각 — 📍 도착(또는 다음 출발)을 누를 때까지가 운행 시간
-  if(ok&&!known)geoOnce(p=>{                                    // 콜이 잡힌 순간의 위치로 귀속 지역을 확정
-    if(!p||st.log.indexOf(entry)<0)return;                      // 권한 거부·실패는 기준 위치 그대로, 지운 기록은 건드리지 않음
-    const g=areaOfPos(p.lat,p.lng);if(!g||!g.k)return;
-    entry.cnt=g.k;entry.cntSpot=g.sp||null;entry.cntSrc='gps';save();render();
+  st.board=ok?{id:entry.id,at:now}:null;                       // 태운 시각 — 📍 도착(하차)을 누를 때까지가 손님 탐
+  from=entry.to||from;fromSpot=null;selTo={};stage=null;recGPS=null;save();
+  // 태운 자리 확정: 누르는 순간 위치를 한 번만 물어보고, 받으면 가장 가까운 권역·스팟 + 동네 이름을 붙여요
+  geoOnce(p=>{
+    if(!p||st.log.indexOf(entry)<0){                        // 권한 거부·실패: 목표/도착 지역 기준 그대로, 지운 기록은 건드리지 않음
+      if(!p&&!known)toast('📍 위치를 못 받아 목표/도착 지역으로 기록했어요 — 목록의 ✏️로 태운 자리를 고칠 수 있어요');
+      return;
+    }
+    entry.bLat=p.lat;entry.bLng=p.lng;entry.bSrc='gps';
+    const g=areaOfPos(p.lat,p.lng);
+    if(g&&g.k){entry.bArea=g.k;entry.bSpot=g.sp||null;entry.cnt=g.k;entry.cntSpot=g.sp||null;entry.cntSrc='gps'}
+    if(ok){
+      if(goalSpot&&SPOT_LL[goalSpot])entry.bGoalKm=Math.round(hav([p.lat,p.lng],SPOT_LL[goalSpot])*10)/10;
+      if(goalSpot||goalArea){
+        entry.movingCall=entry.bGoalKm!=null?entry.bGoalKm>0.5:((entry.bSpot||'')!==(goalSpot||'')&&entry.bArea!==goalArea);
+        if(entry.movingCall)entry.enroute=true;
+      }
+      revGeoPlace(p.lat,p.lng,pl=>{if(pl&&st.log.indexOf(entry)>=0){entry.bPlace=pl;save();render()}});
+    }
+    save();render();
   });
-  { // 붐업/붐다운 자동 집계: 그 루트(출발→도착 지역)에서 손님을 태우면 👍, 못 태우고 다음 스팟으로 가면 👎 (어디서 출발했든 동일)
+  { // 붐업/붐다운 자동 집계: 그 루트(출발→도착 지역)에서 손님을 태우면 👍, 못 태우고 다음 스팟으로 가면 👎
     const rid=routeIdFor(entry.from,entry.to);if(rid)autoVote(rid,ok?'u':'d');
   }
-  from=a.to;fromSpot=null;selTo={};stage=null;recGPS=null;save();render();
+  render();
+}
+// ---- 태운 자리의 동네 이름 (OSM Nominatim 역지오코딩) ----
+// 태운 때 1회만 부릅니다(야간 수십 건). 실패·오프라인·호출 제한이면 비워 두고 화면은 가장 가까운 스팟명으로 보여 줘요.
+// 받은 이름은 그 기록에 박아 두어 나중에 다시 묻지 않아요.
+function revGeoPlace(lat,lng,cb){
+  try{
+    if(lat==null||lng==null||navigator.onLine===false){cb(null);return}
+    let done=false;const fin=v=>{if(!done){done=true;cb(v)}};
+    const url='https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lng+'&accept-language=ko&zoom=16';
+    fetch(url,{headers:{'Accept':'application/json'}}).then(r=>r.ok?r.json():null).then(j=>{
+      if(!j)return fin(null);
+      const q=j.address||{};
+      const parts=[q.city||q.province||q.state||q.region,q.city_district||q.borough||q.county||q.district,q.suburb||q.quarter||q.neighbourhood||q.village||q.town||q.road].filter(Boolean);
+      const uniq=parts.filter((v,i)=>parts.indexOf(v)===i);
+      fin(uniq.length?uniq.join(' '):(j.display_name||null));
+    }).catch(()=>fin(null));
+    setTimeout(()=>fin(null),7000);
+  }catch(e){cb(null)}
 }
 // 콜 잡음 → 기록 저장 후 네이버지도 앱 자동 실행 (설정에서 끌 수 있음, 기본 켜짐)
 const autoNav=()=>st.cfg.autoNav!==false;
@@ -2422,7 +2536,33 @@ function delLog(id){if(st.board&&st.board.id===id)st.board=null;st.log=st.log.fi
 // 손님을 태우고 내릴 때 버튼을 놓치면 기록이 틀어져요. 그때 기록 목록의 [수정]을 눌러
 // 출발·도착·탑승·하차 시각과 구간·요금을 직접 고치거나, 아예 없는 기록을 직접 넣습니다.
 // 이동·대기·운행 시간은 넣은 시각에서 다시 계산하고(자정을 넘기면 다음 날로 봐요), 통계는 저장된 기록 그대로 다시 계산돼요.
-let ledId=null,ledOK=1,ledEN=0,_led={valid:false,err:''};
+let ledId=null,ledOK=1,ledEN=0,_led={valid:false,err:''},ledRideEst=null;
+// 손님 탐 시간을 모를 때: 요금 → 시간 역산에 쓰는 '분당 평균 요금'
+//  · 내 기록에 요금과 손님 탐 시간이 같이 있는 것이 3건·10분 이상이면 그 실측 평균
+//  · 모자라면 요금표·평균속도로 10분 환산한 추정값 (어느 쪽을 썼는지 화면에 같이 보여 줘요)
+function farePerMin(){
+  const L=st.log.filter(l=>l&&l.fare>0&&rideOf(l)>0);
+  const f=L.reduce((a,l)=>a+l.fare,0),m=L.reduce((a,l)=>a+rideOf(l),0);
+  if(L.length>=3&&m>=10)return {v:f/m,src:'내 기록 '+L.length+'건 '+won(f)+' ÷ '+r1(m)+'분',cal:1};
+  const e=estFare(10,Date.now(),false);
+  return {v:e.c.fare/10,src:'요금표 추정 (평균 '+r1(spdF())+'km/h·10분 '+won(e.c.fare)+' 기준)',cal:0};
+}
+function ledFillRide(){
+  const g=id=>document.getElementById(id);
+  const fareV=parseFloat(g('ledFare')&&g('ledFare').value);
+  if(!(fareV>0)){toast('먼저 요금을 넣어 주세요');return}
+  const b=hm2m(g('ledEnd')&&g('ledEnd').value);
+  if(b==null){toast('탑승(손님 태운) 시각을 먼저 넣어 주세요');return}
+  const fp=farePerMin();
+  const mins=Math.max(1,Math.round(fareV/fp.v));
+  if(mins>RIDE_MAX){toast('계산하면 '+mins+'분이라 너무 길어요 — 요금을 확인해 주세요');return}
+  const d=g('ledDrop');if(!d){toast('하차 시각 칸을 찾지 못했어요');return}
+  d.value=m2hm(b+mins);
+  ledRideEst=mins;
+  ledCalc();
+  const el=document.getElementById('ledEst');
+  if(el)el.innerHTML='≈ 요금 '+won(fareV)+' ÷ <b>'+Math.round(fp.v)+'원/분</b> = <b>'+mins+'분</b> · 추정 ('+fp.src+') — 하차 시각을 직접 고치면 그 값이 우선이에요';
+}
 function hm2m(v){const p=String(v==null?'':v).split(':');const h=parseInt(p[0],10),m=parseInt(p[1],10);if(!(h>=0&&h<24&&m>=0&&m<60))return null;return h*60+m}
 function m2hm(m){m=((Math.round(m)%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)}
 function ledDayStart(s){const p=String(s||'').split('-');if(p.length!==3)return null;const t=new Date(+p[0],+p[1]-1,+p[2]).getTime();return isFinite(t)?t:null}
@@ -2450,108 +2590,105 @@ function ledCntOpts(sel){
 function ledSetOk(v){ledOK=v?1:0;ledPaint();ledCalc()}
 function ledSetEn(v){ledEN=v?1:0;ledPaint();ledCalc()}
 function ledPaint(){
-  const o=document.getElementById('ledBok'),n=document.getElementById('ledBno'),en=document.getElementById('ledEN');
+  const o=document.getElementById('ledBok'),n=document.getElementById('ledBno');
   if(o)o.className=ledOK?'on':'';
   if(n)n.className='no'+(ledOK?'':' on');
-  if(en)en.checked=!!ledEN;
+  const mv=document.getElementById('ledMove');
+  if(mv)mv.checked=!!ledEN;
   const lb=document.getElementById('ledEndLb');
-  if(lb)lb.innerHTML=ledOK?'탑승 시각 <small>(대기 끝)</small>':'못 잡음 누른 시각';
+  if(lb)lb.innerHTML=ledOK?'손님 태운 시각':'못 잡음 누른 시각';
   const dcell=document.getElementById('ledDropCell');
   if(dcell)dcell.style.display=ledOK?'':'none';
-  const t1cell=document.getElementById('ledT1Cell');
-  if(t1cell)t1cell.style.display=ledEN?'none':'';
 }
 // 입력한 시각을 실제 시각(ms)으로: 자정을 넘기면 다음 날로 넘겨요
+//  손님 대기 = 대기 시작 → 탑승,  손님 탐 = 탑승 → 하차 (이동을 따로 넣지 않아요)
 function ledRead(){
   const g=id=>document.getElementById(id);
   const d0=ledDayStart(g('ledDate')&&g('ledDate').value);
-  const m0=hm2m(g('ledT0')&&g('ledT0').value);
-  const m1=hm2m(g('ledT1')&&g('ledT1').value);
   const me=hm2m(g('ledEnd')&&g('ledEnd').value);
   const mdr=g('ledDrop')?hm2m(g('ledDrop').value):null;
-  const r={valid:false,err:'',t0:null,t1:null,travel:null,wait:null,ride:null};
+  const r={valid:false,err:'',t0:null,bAt:null,travel:0,wait:null,ride:null,prev:null};
   if(d0==null){r.err='날짜를 넣어 주세요';return r}
-  if(m0==null){r.err='출발 시각을 넣어 주세요';return r}
-  if(me==null){r.err=(ledOK?'탑승':'못 잡음 누른')+' 시각을 넣어 주세요';return r}
-  let ep=me;while(ep<m0)ep+=1440;            // 탑승(결과) 시각 — 출발보다 이르면 다음 날
-  let t1m=null;
-  if(m1!=null){t1m=m1;while(t1m<m0)t1m+=1440}
-  if(!ledEN){
-    if(t1m==null){r.err='도착 시각을 넣어 주세요';return r}
-    if(ep<t1m)ep+=1440;                     // 탑승(결과) 시각이 도착보다 이르면 다음 날
-  }
-  r.t0=d0+m0*60000;
-  r.t1=(ledEN||t1m==null)?null:d0+t1m*60000;
-  r.travel=ledEN?(ep-m0):(t1m-m0);
-  r.wait=ledEN?0:(ep-t1m);
-  if(r.travel<0||r.wait<0){r.err='시각 순서를 확인해 주세요 (출발 → 도착 → 탑승)';return r}
-  if(ledOK&&mdr!=null){
-    let dr=mdr;while(dr<ep)dr+=1440;
-    r.ride=dr-ep;
-  }else r.ride=null;
-  r.valid=true;r.en=!!ledEN;
+  if(me==null){r.err=(ledOK?'손님을 태운':'못 잡음 누른')+' 시각을 넣어 주세요';return r}
+  const bTs=d0+me*60000;
+  r.bAt=ledOK?bTs:null;r.t0=bTs;
+  if(ledOK&&mdr!=null){let dr=d0+mdr*60000;while(dr<bTs)dr+=86400000;r.ride=(dr-bTs)/60000}
+  else r.ride=null;
+  if(r.ride!=null&&r.ride<0){r.err='하차 시각이 태운 시각보다 빨라요';return r}
+  // 손님 대기 = 앞 기록 하차(첫 기록이면 근무 시작)부터 이 시각까지 자동
+  let p=prevDropBefore(bTs);
+  if(p==null&&ledId!=null){const own=st.log.filter(x=>x.id===ledId)[0];
+    if(own){if(own.waitFrom!=null)p=own.waitFrom;else if(own.t0!=null&&own.t0<bTs)p=own.t0}}
+  r.prev=p;
+  r.wait=(p!=null&&(bTs-p)/60000<=SHIFT_GAP)?Math.max(0,(bTs-p)/60000):0;
+  r.rideEst=(r.ride!=null&&ledRideEst!=null&&Math.abs(r.ride-ledRideEst)<1)?1:0;
+  r.valid=true;
   return r;
+}
+// 이 시각보다 앞선 '하차'(없으면 탑승·못 잡음 시각) 중 가장 늦은 것 — 손님 대기의 시작점
+function prevDropBefore(ts){
+  let best=null;
+  st.log.forEach(l=>{
+    if(!l||l.id===ledId)return;
+    const e=(l.ok&&rideOf(l)!=null)?dropTs(l):boardTs(l);
+    if(e==null||e>=ts)return;
+    if(best==null||e>best)best=e;
+  });
+  return best;
 }
 function ledCalc(){
   const el=document.getElementById('ledCalc');
   _led=ledRead();
   if(!el)return;
   if(!_led.valid){el.innerHTML='<span class="bad">'+(_led.err||'시각을 확인해 주세요')+'</span>';return}
-  let h='이동 <b>'+r1(_led.travel)+'분</b> · 대기 <b>'+r1(_led.wait)+'분</b>';
-  if(ledOK)h+=_led.ride!=null?' · 운행 <b>'+r1(_led.ride)+'분</b>':' · <span style="color:var(--sub)">운행 기록 없음 (하차 시각 비움)</span>';
-  if(_led.travel>240||(_led.ride!=null&&_led.ride>RIDE_MAX))h+='<br><span class="bad">⚠️ 시각이 너무 길어요 — 날짜·시각을 다시 확인해 주세요</span>';
+  let h='손님 대기 <b>'+r1(_led.wait)+'분</b>';
+  h+=_led.prev!=null?` <small style="color:var(--sub)">(앞 기록 하차 ${hhmm(_led.prev)}부터 자동)</small>`:' <small style="color:var(--sub)">(앞 기록이 없어 0분부터)</small>';
+  if(ledOK)h+=_led.ride!=null?' · 손님 탐 <b>'+r1(_led.ride)+'분</b>'+(_led.rideEst?' <small style="color:var(--sub)">≈ 요금으로 역산한 추정</small>':''):' · <span style="color:var(--sub)">손님 탐 기록 없음 (하차 시각 비움)</span>';
+  if(_led.wait>600||(_led.ride!=null&&_led.ride>RIDE_MAX))h+='<br><span class="bad">⚠️ 시각이 너무 길어요 — 날짜·시각을 다시 확인해 주세요</span>';
   el.innerHTML=h;
 }
 function ledForm(l){
   const isNew=!l;
   const dt=l&&l.t0!=null?dateKey(l.t0):dateKey(Date.now());
-  let t0,t1,en,dr;
+  let en,dr;
   if(l&&l.t0!=null){
-    t0=hhmm(l.t0);
-    const tr=Math.max(0,Math.round(l.travel||0)),wt=Math.max(0,Math.round(l.wait||0));
-    t1=l.t1!=null?hhmm(l.t1):m2hm(hm2m(t0)+tr);
-    en=m2hm(hm2m(t1)+wt);
-    dr=(l.ok&&l.ride!=null)?m2hm(hm2m(en)+Math.round(l.ride)):'';
+    en=hhmm(boardTs(l)||l.t0);
+    dr=(l.ok&&rideOf(l)!=null)?m2hm(hm2m(en)+Math.round(rideOf(l))):'';
   }else{
     const now=new Date(),nm=now.getHours()*60+now.getMinutes();
-    t0=m2hm(nm-30);t1=m2hm(nm-15);en=m2hm(nm);dr='';
+    en=m2hm(nm);dr='';
   }
-  const fromK=l?l.from:'';
-  const toK=l?l.to:'';
+  const cntSel=l?(l.cnt||''):'';
+  const place=l?(l.bPlace||''):'';
   return `<div class="led">
     <div class="lhd">${isNew?'➕ 빠진 기록 추가':'✏️ 기록 고치기'}</div>
-    <div class="lsub">${isNew?'버튼을 놓쳐 기록이 없을 때 직접 넣어요.':'놓친 시각·구간·운행 시간을 고쳐요.'} 이동·대기·운행은 넣은 시각에서 다시 계산해요.</div>
+    <div class="lsub">${isNew?'버튼을 놓쳐 기록이 없을 때 직접 넣어요.':'놓친 시각·태운 자리·요금을 고쳐요.'} <b>손님 대기는 넣지 않아요</b> — 앞 기록 하차부터 태운 때까지로 자동으로 계산돼요.</div>
     <label>날짜</label><input id="ledDate" type="date" value="${dt}" oninput="ledCalc()">
     <div class="l2" style="margin-top:0">
-      <div><label>출발 시각</label><input id="ledT0" type="time" value="${t0}" oninput="ledCalc()"></div>
-      <div id="ledT1Cell"><label>도착 시각 <small>(대기 시작)</small></label><input id="ledT1" type="time" value="${t1}" oninput="ledCalc()"></div>
-    </div>
-    <label>결과</label>
-    <div class="okb"><button type="button" id="ledBok" class="${ledOK?'on':''}" onclick="ledSetOk(1)">🙋 손님 태움</button><button type="button" id="ledBno" class="no${ledOK?'':' on'}" onclick="ledSetOk(0)">❌ 못 잡음</button></div>
-    <label class="enr"><input id="ledEN" type="checkbox" ${ledEN?'checked':''} onchange="ledSetEn(this.checked)">가는 길에 잡음 (도착 전에 태움)</label>
-    <div class="l2">
-      <div><label id="ledEndLb">${ledOK?'탑승 시각 <small>(대기 끝)</small>':'못 잡음 누른 시각'}</label><input id="ledEnd" type="time" value="${en}" oninput="ledCalc()"></div>
-      <div id="ledDropCell"><label>하차 시각 <small>(완료)</small></label><input id="ledDrop" type="time" value="${dr}" oninput="ledCalc()"></div>
+      <div><label id="ledEndLb">${ledOK?'손님 태운 시각':'못 잡음 누른 시각'}</label><input id="ledEnd" type="time" value="${en}" oninput="ledCalc()"></div>
+      <div id="ledDropCell"><label>하차 시각 <small>(비우면 손님 탐 기록 없음)</small></label><input id="ledDrop" type="time" value="${dr}" oninput="ledRideEst=null;ledCalc()"></div>
     </div>
     <div class="calc" id="ledCalc"></div>
-    <div class="l2">
-      <div><label>출발 권역</label><select id="ledFromArea" onchange="ledAreaChg('From')">${ledAreas(fromK)}</select></div>
-      <div><label>도착 권역</label><select id="ledToArea" onchange="ledAreaChg('To')">${ledAreas(toK)}</select></div>
+    <label>결과</label>
+    <div class="okb"><button type="button" id="ledBok" class="${ledOK?'on':''}" onclick="ledSetOk(1)">🙋 손님 태움</button><button type="button" id="ledBno" class="no${ledOK?'':' on'}" onclick="ledSetOk(0)">❌ 못 잡음</button></div>
+    <label class="enr"><input id="ledMove" type="checkbox" ${l&&(l.movingCall||l.enroute)?'checked':''} onchange="ledSetEn(this.checked)">🚗 이동 중 콜 (가려던 목표 스팟이 아닌 곳에서 태움)</label>
+    <div class="l2" style="margin-top:6px">
+      <div><label>🙋 태운 자리 권역</label><select id="ledCntArea" onchange="ledAreaChg('Cnt')">${ledAreas(cntSel)}</select></div>
+      <div><label>태운 스팟 <small>(없으면 비우고 동네 이름만)</small></label><div id="ledCntSpotWrap">${ledSpotHTML(cntSel,l&&l.bSpot?l.bSpot:(l?l.cntSpot||l.toSpot:null),'ledCntSpot')}</div></div>
     </div>
+    <label>동네 이름 <small>(비워도 되고, 자동으로 붙은 이름을 고쳐도 돼요 · 예: 계양구 작전동)</small></label>
+    <input id="ledPlace" type="text" value="${esc(place)}" placeholder="예: 인천 계양구 작전동" autocomplete="off" style="margin-bottom:2px">
     <div class="l2">
-      <div><label>출발 스팟</label><div id="ledFromSpotWrap">${ledSpotHTML(fromK,l?l.fromSpot:null,'ledFromSpot')}</div></div>
-      <div><label>도착 스팟</label><div id="ledToSpotWrap">${ledSpotHTML(toK,l?l.toSpot:null,'ledToSpot')}</div></div>
+      <div><label>요금 (원)</label><input id="ledFare" type="number" inputmode="numeric" value="${l&&l.fare!=null?l.fare:''}" placeholder="비우면 없음" oninput="ledCalc()"></div>
     </div>
-    <div class="l2">
-      <div><label>요금 (원)</label><input id="ledFare" type="number" inputmode="numeric" value="${l&&l.fare!=null?l.fare:''}" placeholder="비우면 없음"></div>
-      <div><label>📌 콜 잡힌 자리</label><select id="ledCnt">${ledCntOpts(l&&l.cnt?l.cnt:'')}</select></div>
-    </div>
+    <div class="calc" style="margin-top:2px"><button type="button" class="btn2" style="margin:0" onclick="ledFillRide()">💰 요금으로 손님 탐 시간 채우기</button></div>
+    <div class="calc" id="ledEst" style="margin-top:2px">${l&&l.rideEst?'≈ 이 기록의 손님 탐 시간은 요금으로 역산한 추정값이에요':''}</div>
     <button class="save" onclick="ledSave()">💾 저장</button>
     <div class="sub2"><button onclick="mclose()">닫기</button>${isNew?'':'<button class="delb" onclick="ledDel()">🗑 이 기록 삭제</button>'}</div>
   </div>`;
 }
 function openLed(l){
-  ledId=l?l.id:null;ledOK=l?(l.ok?1:0):1;ledEN=l?(l.enroute?1:0):0;
+  ledId=l?l.id:null;ledOK=l?(l.ok?1:0):1;ledEN=l?(l.movingCall||l.enroute?1:0):0;ledRideEst=(l&&l.rideEst)?Math.round(rideOf(l)):null;
   modal(ledForm(l),'scroll');
   ledPaint();ledCalc();
 }
@@ -2569,28 +2706,33 @@ function ledSave(){
   ledCalc();
   const c=_led,g=id=>document.getElementById(id);
   if(!c||!c.valid){toast((c&&c.err)||'시각을 확인해 주세요');return}
-  const fromK=g('ledFromArea').value,toK=g('ledToArea').value;
-  if(!fromK||!toK){toast('출발·도착 권역을 골라 주세요');return}
-  const fromSpot=ledSpotVal('From'),toSpot=ledSpotVal('To');
+  const cntA=g('ledCntArea')?g('ledCntArea').value:'',cntS=ledSpotVal('Cnt');
+  const placeV=g('ledPlace')?String(g('ledPlace').value||'').trim():'';
+  const move=!!(g('ledMove')&&g('ledMove').checked);
   const fareV=parseFloat(g('ledFare').value),fare=(ledOK&&fareV>0)?Math.round(fareV):null;
   const isNew=ledId==null;
   let l=isNew?null:st.log.filter(x=>x.id===ledId)[0];
   if(!isNew&&!l){toast('기록을 찾지 못했어요');return}
-  if(isNew){let id=Date.now();while(st.log.some(x=>x.id===id))id++;l={id:id,est:(fromK!=='out'&&toK!=='out')?(estMin(fromK,toK)||null):null}}
-  const prevCnt=l.cnt||null,prevCntSpot=l.cntSpot||null;
-  l.date=dateKey(c.t0);l.t0=c.t0;l.t1=c.t1;l.slot=slotOf(new Date(c.t0).getHours());
-  l.from=fromK;l.to=toK;l.fromSpot=fromSpot;l.toSpot=toSpot;
-  l.ok=!!ledOK;l.enroute=!!ledEN;l.travel=c.travel;l.wait=c.wait;
-  l.ride=ledOK?c.ride:null;l.fare=fare;l.kind=ledOK?(l.kind||'call'):null;
-  const cntV=g('ledCnt').value;
-  if(cntV){l.cnt=cntV;l.cntSpot=(cntV===prevCnt)?prevCntSpot:null;}
-  else{l.cnt=ledEN?fromK:toK;l.cntSpot=ledEN?fromSpot:toSpot;l.cntSrc=null}
-  if(isFinite(l.travel)&&l.travel>=0){const e=estFare(l.travel,l.t0,fromK==='out'||toK==='out');l.kmEst=e.km;l.fareEst=e.c.fare}
-  else{l.kmEst=null;l.fareEst=null}
+  if(isNew){let id=Date.now();while(st.log.some(x=>x.id===id))id++;l={id:id}}
+  const bTs=c.bAt!=null?c.bAt:c.t0;                       // 태운(못 잡음) 시각
+  l.date=dateKey(bTs);l.slot=slotOf(new Date(bTs).getHours());
+  l.t0=(l.t0!=null&&l.t0<bTs)?l.t0:bTs;                   // 대기 시작은 앞 기록 하차에서 자동 — 저장값은 참고용
+  l.ok=!!ledOK;l.travel=0;l.wait=c.wait;l.ride=ledOK?c.ride:null;l.bAt=ledOK?c.bAt:null;l.evAt=bTs;
+  l.rideEst=c.rideEst?1:0;                              // 요금으로 역산한 손님 탐 시간이면 표시해 둬요
+  l.enroute=move;l.movingCall=move;
+  l.fare=fare;l.kind=ledOK?(l.kind||'call'):null;
+  // 🙋 태운 자리 — 통계의 '핫한 곳' 기준이에요. 좌표 없이 스팟·동네 이름만이라도 남겨요.
+  l.cnt=cntA||null;l.cntSpot=cntS||null;l.cntSrc='manual';
+  l.bArea=cntA||null;l.bSpot=cntS||null;
+  l.bPlace=placeV||null;
+  if(placeV&&!cntS)l.bSpot=placeV;                      // 등록 스팟이 없으면 동네 이름을 자리 이름으로
+  if(cntA==='out'||l.cnt==='out'){l.to='out';l.toSpot=cntS||placeV||null}
+  else if(cntA){l.from=l.from||null;l.to=l.to||null}
   if(isNew)st.log.push(l);
-  if(st.board&&st.board.id===l.id&&l.ride!=null)st.board=null;   // 운행 시간을 직접 넣었으면 운행 타이머는 끔
+  st.log.sort((a,b)=>(a.t0||0)-(b.t0||0));
+  if(st.board&&st.board.id===l.id&&l.ride!=null)st.board=null;   // 손님 탐 시간을 직접 넣었으면 타이머는 끔
   save();mclose();render();
-  toast((isNew?'➕ 기록 추가':'✏️ 수정')+' 완료 · '+N[fromK].n+'→'+N[toK].n+' · 이동 '+r1(l.travel)+'분'+(l.ok?(' · '+(l.ride!=null?'운행 '+r1(l.ride)+'분':'운행 기록 없음')):' · 못 잡음'));
+  toast((isNew?'➕ 기록 추가':'✏️ 수정')+' 완료 · '+(l.bPlace||cntLbl(l))+' · 손님 대기 '+r1(l.wait)+'분'+(l.ok?(' · 손님 탐 '+(l.ride!=null?r1(l.ride)+'분':'기록 없음')):' · 못 잡음'));
 }
 function mmss(ms){const s=Math.floor(ms/1000);return pad(Math.floor(s/60))+':'+pad(s%60)}
 
@@ -2600,8 +2742,9 @@ function renderActive(){
   if(!a){
     const b=st.board;
     if(!b){el.innerHTML='';return}
-    // 탑승을 누른 뒤: 손님을 태우고 달리는 시간(수입이 나는 시간)을 초 단위로 보여 줘요
-    el.innerHTML=`<div class="active ride"><div class="tt">🚕 손님 태움 · 운행 중 <small>${hhmm(b.at)} 탑승 · 도착 전엔 아래 📍 내 위치에서 가까운 스팟 찾기로 주변을 미리 보고, 내리면 📍 도착을 눌러요</small></div><div class="tm" id="rtick">${mmss(Date.now()-b.at)}</div><div class="hold" id="rmoney">운행 수입 약 <b>${won((Date.now()-b.at)/60000*hrRide()/60)}</b> <small>(시간당 ${won(hrRide())} 기준${mult()===1?'':' · 목표 '+won(hr())+' × 배율 '+mult()})</small></div><div class="bt"><button class="g" onclick="rideEnd()">📍 도착</button></div></div>`;
+    // 탑승을 누른 뒤: 손님을 태우고 달리는 시간(손님 탐)을 초 단위로 보여 줘요
+    const rec=st.log.filter(x=>x.id===b.id)[0]||{};
+    el.innerHTML=`<div class="active ride"><div class="tt">🙋 손님 탐 중 <small>${hhmm(b.at)} 태움${rec.bSpot?' · '+rec.bSpot:''}${rec.movingCall?' · 🚗 이동 중 콜':''} · 내리면 📍 도착을 눌러요</small></div><div class="tm" id="rtick">${mmss(Date.now()-b.at)}</div><div class="hold" id="rmoney">손님 탐 수입 약 <b>${won((Date.now()-b.at)/60000*hrRide()/60)}</b> <small>(시간당 ${won(hrRide())} 기준${mult()===1?'':' · 목표 '+won(hr())+' × 배율 '+mult()})</small></div><div class="bt"><button class="g" onclick="rideEnd()">📍 도착</button></div></div>`;
     return;
   }
   if(a.askFare){
@@ -2609,24 +2752,23 @@ function renderActive(){
     el.innerHTML=`<div class="fp"><div class="tt">💰 미터기 요금${en?' (가는 길에 콜)':''}</div><div class="qb">${q.map(v=>`<button onclick="fareDone(${v})">${v>=10000?r1(v/10000)+'만':(v/1000)+'천'}</button>`).join('')}</div><div class="fi"><input id="fareIn" type="number" inputmode="numeric" placeholder="직접 입력 (원)"><button onclick="fareDone(parseFloat(document.getElementById('fareIn').value)||null)">확인</button></div><div class="ft"><button onclick="fareDone(null)">요금 입력 없이 저장</button><button onclick="fareBack()">← 돌아가기</button></div></div>`;
     return;
   }
-  const nm=N[a.from].n+(a.fromSpot?'('+a.fromSpot+')':'')+' → '+N[a.to].n+(a.toSpot?'('+a.toSpot+')':'');
-  if(!a.t1){
-    el.innerHTML=`<div class="active"><div class="tt">🚕 이동중 · ${nm}${a.est?` (예상 약 ${a.est}분)`:''}</div><div class="tm" id="tick">${mmss(Date.now()-a.t0)}</div><div class="hold" id="tcost"></div><div class="bt">${a.toSpot?`<a class="navb" href="${navUrl(a.toSpot,a.to==='out')}">🧭 네이버지도</a>`:''}<button onclick="arrive()">도착</button><button class="g" onclick="caught('ride',true)">🙋 탑승</button><button class="x" onclick="cancelTrip()">취소</button></div></div>`;
-  }else{
-    el.innerHTML=`<div class="active"><div class="tt">⏳ ${N[a.to].n}${a.toSpot?'('+a.toSpot+')':''} 대기중 (이동 ${r1((a.t1-a.t0)/60000)}분)</div><div class="tm" id="tick">${mmss(Date.now()-a.t1)}</div><div class="hold" id="holdMsg"></div><div class="hold" id="wcost"></div><div class="bt"><button class="g" onclick="caught('ride',false)">🙋 탑승</button><button class="r" onclick="skipNext()">다음 스팟 ▶</button><button class="x" onclick="cancelTrip()">취소</button></div></div>`;
-  }
+  const goal=a.to?((N[a.to]?N[a.to].n:a.to)+(a.toSpot?'('+a.toSpot+')':'')):null;
+  const here=a.from?((N[a.from]?N[a.from].n:a.from)+(a.fromSpot?'('+a.fromSpot+')':'')):'';
+  const tt=goal?`⏳ 손님 대기 · 목표 ${goal}`:`⏳ 손님 대기${here?' · '+here+' 부근':''}`;
+  const sub=goal?'목표로 달리는 시간도 손님 대기예요':'카드에서 스팟을 누르면 목표로 잠혀요';
+  el.innerHTML=`<div class="active"><div class="tt">${tt}${a.est?` <small>(${sub} · 예상 약 ${a.est}분)`:` <small>${sub}</small>`}</div><div class="tm" id="tick">${mmss(Date.now()-(a.t0||Date.now()))}</div><div class="hold" id="tcost"></div><div class="hold" id="holdMsg"></div><div class="bt">${a.toSpot?`<a class="navb" href="${navUrl(a.toSpot,a.to==='out')}">🧭 네이버지도</a>`:''}<button class="g" onclick="caught('ride',false)">🙋 출발 (손님 태움)</button>${goal?`<button class="r" onclick="skipNext()">못 잡음 ▶</button>`:''}<button class="x" onclick="cancelTrip()">취소</button></div></div>`;
 }
 let _wl=null;
-async function wakeSync(){try{const need=!!(st.active&&st.active.t1);if(need&&!_wl&&!document.hidden&&navigator.wakeLock){_wl=await navigator.wakeLock.request('screen');_wl.addEventListener('release',()=>{_wl=null})}else if(!need&&_wl){_wl.release();_wl=null}}catch(e){_wl=null}}
+async function wakeSync(){try{const need=!!(st.active||st.board);if(need&&!_wl&&!document.hidden&&navigator.wakeLock){_wl=await navigator.wakeLock.request('screen');_wl.addEventListener('release',()=>{_wl=null})}else if(!need&&_wl){_wl.release();_wl=null}}catch(e){_wl=null}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeSync()});
 setInterval(()=>{
   const a=st.active,t=document.getElementById('tick');
-  if(a&&t)t.textContent=mmss(Date.now()-(a.t1||a.t0));
+  if(a&&t)t.textContent=mmss(Date.now()-(a.t0||Date.now()));
   const b=st.board;
   if(!a&&b){                                   // 운행 중 타이머·수입도 1초마다 갱신 (화면이 켜져 있는 동안)
     const m=(Date.now()-b.at)/60000,r=document.getElementById('rtick'),mo=document.getElementById('rmoney');
     if(r)r.textContent=mmss(Date.now()-b.at);
-    if(mo)mo.innerHTML=`운행 수입 약 <b>${won(m*hrRide()/60)}</b> <small>(시간당 ${won(hrRide())} 기준${mult()===1?'':' · 목표 '+won(hr())+' × 배율 '+mult()})</small>`;
+    if(mo)mo.innerHTML=`손님 탐 수입 약 <b>${won(m*hrRide()/60)}</b> <small>(시간당 ${won(hrRide())} 기준${mult()===1?'':' · 목표 '+won(hr())+' × 배율 '+mult()})</small>`;
   }
   updateHold();wakeSync()
 },1000);
@@ -2729,7 +2871,7 @@ function rate(o){const p=o.n?o.ok/o.n:0;return `<span class="${p>=.6?'good':p<.3
 function renderStatsOld(){
   const el=document.getElementById('viewStats');
   const L=st.log;
-  if(!L.length){el.innerHTML='<div class="empty">아직 기록이 없어요.<br>[경로] 탭에서 "출발"을 눌러 운행을 기록하면<br>일별·전체 통계가 여기에 쌓입니다.</div>';return}
+  if(!L.length){el.innerHTML='<div class="empty">아직 기록이 없어요.<br>경로 탭에서 스팟을 누르고 🙋 출발(손님 태움)·📍 도착(하차)을 누르면<br>손님 대기·손님 탐이 여기에 쌓입니다.</div>';return}
   const T=row(L);
   let h=`<div class="sum"><div><small>총 이동 기록</small><b>${T.n}회</b></div><div><small>콜 성공률</small><b>${pct(T.ok,T.n)}</b></div><div><small>평균 이동시간</small><b>${r1(T.tv)}분</b></div><div><small>평균 대기시간</small><b>${r1(T.wt)}분</b></div></div>`;
 
@@ -2798,6 +2940,7 @@ function dayStart(ts){const d=new Date(ts==null?Date.now():ts);d.setHours(0,0,0,
 //   시외는 손님을 내린 날 몫이에요 — 23:30에 출발해 자정을 넘겨 내리면 하차한 날로 세요(2026-12-11 승열님 결정).
 function outDropTs(l){
   if(!l||l.t0==null)return null;
+  if(l.bAt!=null)return dropTs(l)!=null?dropTs(l):l.bAt;   // 새 기록: 태운 시각 + 손님 탐
   const m=l.travel;
   return (typeof m==='number'&&isFinite(m)&&m>=0)?l.t0+m*60000:l.t0;
 }
@@ -2850,23 +2993,18 @@ function cfgHtml(){return `<div class="info cfg">💰 시간당 목표 <input id
 function setStatSlot(s){statSlot=s;renderStats()}
 function agg(l){
   const n=l.length,ok=l.filter(x=>x.ok).length;
-  const T=l.reduce((a,x)=>a+x.travel+(x.wait||0),0);
+  const wsum=l.reduce((a,x)=>a+waitOf(x),0);                              // 손님 대기 합(분) — 자동 산출
+  const rl=l.filter(x=>rideOf(x)!=null),rsum=rl.reduce((a,x)=>a+rideOf(x),0);   // 손님 탐 합(분)
+  const T=wsum+rsum;                                                      // 둘을 합치면 다룬 시간(근무 시간 중 기록된 시간)
   const fl=l.filter(x=>x.fare!=null),fs=fl.reduce((a,x)=>a+x.fare,0);
-  const pt=l.filter(x=>!x.ok||x.fare!=null).reduce((a,x)=>a+x.travel+(x.wait||0),0);
-  const wsum=l.reduce((a,x)=>a+(x.wait||0),0);                          // 기다린 시간 합(분)
-  const tsum=l.reduce((a,x)=>a+(x.travel||0),0);                        // 빈차로 이동한 시간 합(분)
-  const wlossMins=tsum+wsum;                                            // 안 달린 시간 = 빈차 이동 + 대기
-  const tl=tsum*hrRate()/60;
-  // 대기 손실 = (빈차 이동 + 대기) 분 → 지금 평균속도로 거리 → 요금표·할증(시내는 시계외 제외) 택시 요금
-  //   못 잡은 콜(ok=false)의 이동·대기도 그대로 들어가요(빈차로 헤맨 시간도 손실). 0분짜리 기록은 0원
-  const wloss=l.reduce((a,x)=>{const m=(x.travel||0)+(x.wait||0);return a+(m>0?estFare(m,x.t0,callOut(x)).c.fare:0)},0);
-  const rl=l.filter(x=>x.ride!=null&&x.ride>=0),rsum=rl.reduce((a,x)=>a+x.ride,0);  // 운행 시간(탑승~📍 도착) 합
-  // 운행 수입 = 운행 분 → 거리 → 택시 요금 (할증은 그 기록의 출발 시각 t0 기준)
-  const rmoney=rl.reduce((a,x)=>a+(x.ride>0?estFare(x.ride,x.t0,callOut(x)).c.fare:0),0);
+  // 손님 대기 손실 = 대기 분 → 거리 → 요금표·할증(그 기록의 태운 시각 기준) 택시 요금 — 0분짜리 기록은 0원
+  const wloss=l.reduce((a,x)=>{const m=waitOf(x);return a+(m>0?estFare(m,x.t0,callOut(x)).c.fare:0)},0);
+  // 손님 탐 수입 = 손님 탐 분 → 거리 → 택시 요금
+  const rmoney=rl.reduce((a,x)=>a+(rideOf(x)>0?estFare(rideOf(x),x.t0,callOut(x)).c.fare:0),0);
   const km=l.reduce((a,x)=>a+kmOf(x),0);
   const calls=l.filter(x=>kindOf(x)==='call').length,hails=l.filter(x=>kindOf(x)==='hail').length,rides=l.filter(x=>kindOf(x)==='ride').length;
-  return {n,ok,calls,hails,rides,per:ok?T/ok:null,rate:n?ok/n:0,wt:avg(l.filter(x=>!x.enroute).map(x=>x.wait)),fare:fs,nf:fl.length,avgFare:fl.length?fs/fl.length:null,hourly:(fs&&pt>=3)?fs/(pt/60):null,wloss,tl,km,
-    wsum,tsum,wlossMins,rsum,rmoney,rn:rl.length};   // wloss·rmoney = 시간→거리→요금(평균속도·요금표) 환산값. 실제 요금 기록(fare)은 곱하지 않고 그대로
+  return {n,ok,calls,hails,rides,per:ok?T/ok:null,rate:n?ok/n:0,wt:n?wsum/n:null,fare:fs,nf:fl.length,avgFare:fl.length?fs/fl.length:null,hourly:(fs&&T>=3)?fs/(T/60):null,wloss,km,
+    wsum,tsum:0,wlossMins:wsum,rsum,rmoney,rn:rl.length,total:T};
 }
 let statMode='in';
 function setStatMode(m){statMode=m;renderStats()}
@@ -2936,17 +3074,31 @@ function renderOutStats(){
   // 복귀 이동
   if(RT.length){
     const gr=groupBy(RT,x=>(x.fromSpot||'(미기입)')+' → '+N[x.to].n);
-    h+=`<h2>↩ 인천 복귀</h2><table><tr><th>출발 → 인천 지역</th><th>건</th><th>이동</th><th>복귀 후 콜</th></tr>`+Object.entries(gr).sort((a,b)=>b[1].length-a[1].length).map(([k,l])=>{
-      const tv=avg(l.map(x=>x.travel)),ok=l.filter(x=>x.ok).length;
+    h+=`<h2>↩ 인천 복귀</h2><table><tr><th>출발 → 인천 지역</th><th>건</th><th>손님 대기</th><th>복귀 후 콜</th></tr>`+Object.entries(gr).sort((a,b)=>b[1].length-a[1].length).map(([k,l])=>{
+      const tv=avg(l.map(x=>waitOf(x))),ok=l.filter(x=>x.ok).length;
       return `<tr><td class="l">${k}</td><td>${l.length}</td><td>${r1(tv)}분</td><td>👍${ok} 👎${l.length-ok}</td></tr>`}).join('')+`</table>`;
   }
   // 최근 기록
-  h+=`<h2>🕘 최근 시외 기록 (${statRangeLbl()})</h2><div class="daylist" style="display:block">`+O.slice().sort((a,b)=>b.t0-a.t0).slice(0,15).map(l=>`<div><span onclick="openLogEdit(${l.id})">${recDate(l).slice(5)} ${INC_D[recDow(l)]} ${hhmm(l.t0)}${dropTail(l)}</span><span class="f" onclick="openLogEdit(${l.id})">${l.from==='out'?(l.fromSpot||'시외'):N[l.from].n}→${l.to==='out'?(l.toSpot||'시외'):N[l.to].n+(l.toSpot?'('+l.toSpot+')':'')} · 이동 ${r1(l.travel)}분 · 대기 ${r1(l.wait)}분 · ${l.ok?'✅':'❌'}${cntK(l)!==l.to?' · 📌 잡힌 자리 '+cntLbl(l):''}${fareEstTail(l)}</span><button class="ed" onclick="openLogEdit(${l.id})">✏️ 수정</button><button class="del" onclick="delLog(${l.id})">삭제</button></div>`).join('')+`</div>`;
+  h+=`<h2>🕘 최근 시외 기록 (${statRangeLbl()})</h2><div class="daylist" style="display:block">`+O.slice().sort((a,b)=>b.t0-a.t0).slice(0,15).map(l=>`<div><span onclick="openLogEdit(${l.id})">${recDate(l).slice(5)} ${INC_D[recDow(l)]} ${hhmm(boardTs(l)||l.t0)}${dropTail(l)}</span><span class="f" onclick="openLogEdit(${l.id})">${recBrief(l)} · ${l.ok?'✅':'❌'}${fareEstTail(l)}</span><button class="ed" onclick="openLogEdit(${l.id})">✏️ 수정</button><button class="del" onclick="delLog(${l.id})">삭제</button></div>`).join('')+`</div>`;
   return h;
 }
 // 👍 붐업 / 👎 붐다운 + 기다리느라 손해 본 곳 — '어디가 핫하고 어디서 기다리면 손해인지'만 보이게
 const dur=m=>{m=Math.round(m||0);const hh=Math.floor(m/60),mm=m%60;return hh?(hh+'시간'+(mm?' '+mm+'분':'')):(m+'분')};
 const placeLbl=(k,sp)=>!k?'(자리 미상)':k==='out'?'시외'+(sp?' '+sp:''):(N[k]?N[k].n:k)+(sp?'('+sp+')':'');
+// 태운 자리 표기: 동네 이름(역지오코딩) + 가장 가까운 등록 스팟·권역. 둘 다 없으면 스팟명 → '(태운 자리 미상)'
+function placeTxt(l){
+  const k=cntK(l),sp=cntSpotOf(l);
+  const base=k==='out'?(sp||l.toSpot||'시외'):(k?(N[k]?N[k].n:k)+(sp?'('+sp+')':''):'');
+  if(l.bPlace&&base)return l.bPlace+' · '+base;
+  return l.bPlace||base||'(태운 자리 미상)';
+}
+// 목록 한 줄: 태운 자리 · 손님 대기 · 손님 탐 (+이동 중 콜)
+function recBrief(l){
+  const r=rideOf(l);
+  return placeTxt(l)+' · 손님 대기 '+r1(waitOf(l))+'분'
+    +(l.ok?(' · 손님 탐 '+(r!=null?r1(r)+'분'+(l.rideEst?'≈':''):'기록 없음')):' · 못 잡음')
+    +(l.movingCall?' · 🚗 이동 중 콜':'');
+}
 // 기다린 자리(콜을 잡은 자리)별로 묶어요. 건수·👍/👎는 전부, 대기 평균은 실제로 기다린 기록만.
 function placeAgg(L){
   const g={};
@@ -2956,11 +3108,10 @@ function placeAgg(L){
     const key=(k||'out')+'|'+(sp||'');
     const o=g[key]||(g[key]={k:k||'out',sp:sp||'',n:0,ok:0,w:0,wn:0,t:0,wf:0});
     o.n++;if(x.ok)o.ok++;
-    o.t+=(x.travel||0);                            // 빈차로 달린 시간(가는 길에 잡은 콜 포함) — 그 자리에서 손해 본 시간
-    // 요금 환산 손실 = (빈차 이동+대기) 분 → 거리 → 택시 요금. 기록별로 따로 계산해 그 기록의 출발 시각 기준 할증·시계외가 살아 있게
-    const lm=(x.travel||0)+(x.wait||0);
+    // 손님 대기 = 앞 하차부터 이 자리에서 태울 때까지(달려온 시간 포함) — 그 자리의 시간 비용
+    const lm=waitOf(x);
     o.wf+=lm>0?estFare(lm,x.t0,callOut(x)).c.fare:0;
-    if(!x.enroute){o.w+=(x.wait||0);o.wn++}   // 가는 길에 잡은 콜(대기 0)은 평균을 흔들지 않게 뺌
+    o.w+=lm;o.wn++
   });
   return Object.keys(g).map(k=>g[k]);
 }
@@ -2976,13 +3127,13 @@ function lossBox(L,T,slName){
   const spd=r1(spdF());
   const kmPer=r1(spdF()/60);                                        // 1분에 달리는 거리(km)
   const perMin=Math.round(cxFpGet().per*spdF()/60/10)*10;           // 기본요금을 뺀 한계 단가: km당 요금 × 1분 거리
-  let h=`<div class="wcard"><div class="wch">💸 대기 손실 <small>${statRangeLbl()} · ${slName} · 평균속도 ${spd}km/h로 환산한 택시 요금 기준</small></div>`
+  let h=`<div class="wcard"><div class="wch">💸 손님 대기 손실 <small>${statRangeLbl()} · ${slName} · 평균속도 ${spd}km/h로 환산한 택시 요금 기준</small></div>`
     +`<div class="wcbig">${won(T.wloss)}</div>`
-    +`<div class="wctime"><span>⏱ 총 대기<b>${dur(T.wlossMins)}</b> <em>(대기 ${dur(T.wsum)} + 빈차 ${dur(T.tsum)})</em></span><small>콜당 평균 대기 <b>${T.wt!=null?r1(T.wt)+'분':'-'}</b> · ${T.rn?`총 운행 <b>${dur(T.rsum)}</b>`:'운행 시간 기록 없음'}</small></div>`
+    +`<div class="wctime"><span>⏳ 손님 대기<b>${dur(T.wsum)}</b></span><small>🙋 손님 탐 <b>${T.rn?dur(T.rsum):'-'}</b> · 둘을 합치면 <b>${dur(T.total)}</b> · 기록당 평균 대기 <b>${T.wt!=null?r1(T.wt)+'분':'-'}</b></small></div>`
     +`<div class="wcmeta"><span style="white-space:nowrap">1분 ≈ ${kmPer}km · 약 ${won(perMin)}</span>`
     +(top?` · 가장 오래 <b>${placeLbl(top.k,top.sp)}</b> ${r1(top.w/top.wn)}분`:'')+`</div>`
-    +`<div class="wcv"><span>🚕 운행 수입 <b class="gv">${T.rn?won(T.rmoney):'-'}</b></span><small>${T.rn?`운행 ${dur(T.rsum)} → 거리 → 요금 기준<br>${T.rn}건 계산`:(T.ok?'운행 시간 기록 없음 · 📍 도착을 누르면 쌓여요':'아직 탑승 기록이 없어요')}</small></div>`
-    +`<div class="wcf">같은 잣대로: 안 달린 시간(대기+빈차 이동) ${dur(T.wlossMins)} = <b style="color:var(--r)">${won(T.wloss)}</b> 손실 · 달린 시간 ${T.rn?dur(T.rsum)+' = <b style="color:var(--g)">'+won(T.rmoney)+'</b>':'-'} 수입 (평균속도 ${spd}km/h 기준)</div></div>`;
+    +`<div class="wcv"><span>🙋 손님 탐 수입 <b class="gv">${T.rn?won(T.rmoney):'-'}</b></span><small>${T.rn?`손님 탐 ${dur(T.rsum)} → 거리 → 요금 기준<br>${T.rn}건 계산`:(T.ok?'손님 탐 시간 기록 없음 · 도착을 누르면 쌓여요':'아직 태운 기록이 없어요')}</small></div>`
+    +`<div class="wcf">같은 잣대로: 손님 대기 ${dur(T.wsum)} = <b style="color:var(--r)">${won(T.wloss)}</b> 손실 · 손님 탐 ${T.rn?dur(T.rsum)+' = <b style="color:var(--g)">'+won(T.rmoney)+'</b>':'-'} 수입 (평균속도 ${spd}km/h 기준)</div></div>`;
   return h;
 }
 function hotBox(L,slotLbl){
@@ -2999,13 +3150,13 @@ function hotBox(L,slotLbl){
   const row=(x,cls)=>`<div class="brw"><b>${labShort(x)}</b><span class="${cls}">👍${x.ok} 👎${x.n-x.ok}</span></div>`
     +(sub2(x)?`<div class="brw2">${sub2(x)}</div>`:'');
   const loss=p.filter(x=>x.wf>0).sort((a,b)=>b.wf-a.wf||b.w-a.w).slice(0,3);
-  return `<div class="boom"><div class="bh">👍 붐업 · 👎 붐다운 <small>${statRangeLbl()} · ${slotLbl} · 콜을 잡은 자리 기준 · 둘째 줄은 그 자리 평균 대기</small></div>`
+  return `<div class="boom"><div class="bh">👍 붐업 · 👎 붐다운 <small>${statRangeLbl()} · ${slotLbl} · 콜을 잡은 자리 기준 · 둘째 줄은 그 자리의 평균 손님 대기</small></div>`
     +`<div class="bcols">`
     +`<div class="bc up"><div class="bct">👍 붐업 <small>잘 잡히는 지역·스팟</small></div>${up.map(x=>row(x,'u')).join('')||'<div class="bem">기록 없음</div>'}</div>`
     +`<div class="bc dn"><div class="bct">👎 붐다운 <small>헛걸음 많은 지역·스팟</small></div>${dn.map(x=>row(x,'d')).join('')||'<div class="bem">기록 없음</div>'}</div>`
     +`</div>`
-    +(loss.length?`<div class="blh">💸 안 달린 시간으로 손해 본 곳 <small>대기+빈차 이동 → 평균속도 ${r1(spdF())}km/h → 택시 요금</small></div>`
-      +loss.map(x=>`<div class="brw"><b>${labFull(x)}</b><span>${r1(x.w)}분${x.t>0?' + 빈차 '+r1(x.t)+'분':''} · ${won(x.wf)}</span></div>`).join(''):'')
+    +(loss.length?`<div class="blh">💸 손님 대기로 손해 본 곳 <small>손님 대기 → 평균속도 ${r1(spdF())}km/h → 택시 요금</small></div>`
+      +loss.map(x=>`<div class="brw"><b>${labFull(x)}</b><span>${r1(x.w)}분 · ${won(x.wf)}</span></div>`).join(''):'')
     +`</div>`;
 }
 // 잘 나온 지역: 그 날/요일에 탑승 성공(ok)한 콜을 '콜을 잡은 자리'(cntK)로 묶어 가장 많이 잡힌 곳 하나.
@@ -3018,7 +3169,7 @@ function hotAreaOf(L){
     const sp=cntSpotOf(x),key=k==='out'?('out|'+(sp||'')):k;
     const o=g[key]||(g[key]={k:k,sp:sp||'',n:0,w:0,wn:0,last:0});
     o.n++;
-    if(!x.enroute){o.w+=(x.wait||0);o.wn++}   // 가는 길에 잡은 콜(대기 0)은 평균 대기에서 뺌
+    o.w+=waitOf(x);o.wn++
     if((x.t0||0)>o.last)o.last=x.t0||0;
   });
   const a=Object.keys(g).map(k=>g[k]);
@@ -3033,12 +3184,12 @@ function hotAreaCell(L){
   const lab=hotAreaLab(A);
   return `<td><span class="ha" title="${lab}">${lab}</span><br><small class="ds">${A.n}건</small></td>`;
 }
-// ③ 일별: 잘 나온 지역 · 안 달린 시간 · 손실(요금 환산) · 운행 · 운행 요금 (좁은 화면에 6칸)
+// ③ 일별: 잘 나온 지역 · 손님 대기 · 손실(요금 환산) · 손님 탐 · 손님 탐 요금 (좁은 화면에 6칸)
 function dayTable(L,T){
   const days=groupBy(L,x=>recDate(x)),dk=Object.keys(days).sort().reverse();
   let h=`<details class="allsp cfgbox" id="dayBox"${dayOpen?' open':''} ontoggle="dayOpen=this.open">`
     +`<summary>📅 일별 — 얼마나 됐나 <span style="font-weight:400;color:var(--sub);font-size:12px">(${dk.length}일)</span></summary>`
-    +`<table class="dt" style="margin-top:8px"><tr><th>날짜</th><th>잘 나온 지역</th><th>안달림</th><th>손실</th><th>운행</th><th>수입</th></tr>`;
+    +`<table class="dt" style="margin-top:8px"><tr><th>날짜</th><th>잘 나온 지역</th><th>손님 대기</th><th>손실</th><th>손님 탐</th><th>수입</th></tr>`;
   dk.forEach(d=>{
     const o=agg(days[d]);
     h+=`<tr class="click" onclick="toggleDay('${d}')"><td class="l">${d.slice(5)}</td>`
@@ -3048,7 +3199,7 @@ function dayTable(L,T){
       +`<td>${o.rn?Math.round(o.rsum)+'분':'-'}</td>`
       +`<td style="color:var(--g)">${o.rn?wonS(o.rmoney):'-'}</td></tr>`;
     if(openDay===d){
-      h+=`<tr><td colspan="6" class="daylist">`+days[d].slice().sort((a,b)=>a.t0-b.t0).map(l=>`<div><span onclick="openLogEdit(${l.id})">${hhmm(l.t0)}${dropTail(l)}</span><span class="f" onclick="openLogEdit(${l.id})">${N[l.from].n}${l.fromSpot?'('+l.fromSpot+')':''}→${N[l.to].n}${l.toSpot?'('+l.toSpot+')':''} · 이동 ${r1(l.travel)}분${l.enroute?'':' · 대기 '+r1(l.wait)+'분'}${l.ok?' · 운행 '+(l.ride!=null?r1(l.ride)+'분':'기록 없음'):''} · ${l.ok?'<b class="good">'+kindLbl(l)+'</b>':'<b class="bad">못 잡음</b>'}${l.enroute?' <small>(가는 길)</small>':''}${cntK(l)!==l.to?' <small>📌 잡힌 자리 '+cntLbl(l)+'</small>':''}${fareEstTail(l)}</span><button class="ed" onclick="openLogEdit(${l.id})">✏️ 수정</button><button onclick="delLog(${l.id})">삭제</button></div>`).join('')+`</td></tr>`;
+      h+=`<tr><td colspan="6" class="daylist">`+days[d].slice().sort((a,b)=>a.t0-b.t0).map(l=>`<div><span onclick="openLogEdit(${l.id})">${hhmm(boardTs(l)||l.t0)}${dropTail(l)}</span><span class="f" onclick="openLogEdit(${l.id})">${recBrief(l)} · ${l.ok?'<b class="good">손님 태움</b>':'<b class="bad">못 잡음</b>'}${fareEstTail(l)}</span><button class="ed" onclick="openLogEdit(${l.id})">✏️ 수정</button><button onclick="delLog(${l.id})">삭제</button></div>`).join('')+`</td></tr>`;
     }
   });
   h+=totRow(T);
@@ -3060,7 +3211,7 @@ const DOWORD=[1,2,3,4,5,6,0];              // 월 → 일
 // 표 맨 아래 기간 합계 줄: ⏱ 총 대기(대기+빈차 이동) 시간을 크게, 손실·운행·수입은 그 합계로
 // '잘 나온 지역'·'안달림' 두 칸을 합쳐 총 대기 시간을 넣어 좁은 화면에서도 줄이 넘치지 않게 해요
 function totRow(T){
-  return `<tr class="tot"><td class="l">합계</td><td colspan="2" class="wt">⏱ 총 대기 ${dur(T.wlossMins)}<small class="ds" style="font-weight:400"> (${Math.round(T.wlossMins)}분)</small></td>`
+  return `<tr class="tot"><td class="l">합계</td><td colspan="2" class="wt">⏳ 손님 대기 ${dur(T.wlossMins)}<small class="ds" style="font-weight:400"> (${Math.round(T.wlossMins)}분)</small></td>`
     +`<td style="color:var(--r)">${T.wlossMins?wonS(T.wloss):'-'}</td>`
     +`<td>${T.rn?dur(T.rsum):'-'}</td>`
     +`<td style="color:var(--g)">${T.rn?wonS(T.rmoney):'-'}</td></tr>`;
@@ -3071,7 +3222,7 @@ function dowTable(L,T){
   const today=dowOf(Date.now());
   let bestR=null,bestM=null;
   let h=`<h2>🗓 요일별 — 어느 요일이 잘 되나</h2>`
-    +`<table class="dt"><tr><th>요일</th><th>잘 나온 지역</th><th>안달림</th><th>손실</th><th>운행</th><th>수입</th></tr>`;
+    +`<table class="dt"><tr><th>요일</th><th>잘 나온 지역</th><th>손님 대기</th><th>손실</th><th>손님 탐</th><th>수입</th></tr>`;
   DOWORD.forEach(w=>{
     const l=g[w],o=agg(l),nd=Object.keys(groupBy(l,x=>recDate(x))).length;
     if(!l.length){                                      // 그 요일 기록이 없어도 줄은 남겨 7줄 모양을 유지
@@ -3105,7 +3256,7 @@ function renderStats(){
   const el=document.getElementById('viewStats');
   const OUTM=statMode==='out';   // 시외 기록도 인천 영업과 같은 구성(대기손실·핫한 곳·일별)으로 보기
   const ALLM=statMode==='all'?st.log.filter(Boolean):st.log.filter(x=>OUTM?isOut(x):!isOut(x));   // 📊 전체 합계 = 앱에 찍힌 인천 + 시외 기록 전부
-  if(!ALLM.length){el.innerHTML=modeCtl()+ADDLOG_BTN+(OUTM?'<div class="empty">시외 기록이 아직 없어요.<br>[경로] 탭의 "🧭 시외 출발"에서 기록하면<br>인천 영업과 같은 통계가 여기에 쌓여요.</div>':'<div class="empty">아직 기록이 없어요.<br>[경로] 탭에서 "출발"을 눌러 운행을 기록하면<br>어디로 가는 게 유리한지 여기에 보여드려요.</div>')+cfgBox()+backupHtml();return}
+  if(!ALLM.length){el.innerHTML=modeCtl()+ADDLOG_BTN+(OUTM?'<div class="empty">시외 기록이 아직 없어요.<br>[경로] 탭의 "🧭 시외 출발"에서 기록하면<br>인천 영업과 같은 통계가 여기에 쌓여요.</div>':'<div class="empty">아직 기록이 없어요.<br>경로 탭에서 스팟을 누르고 🙋 출발(손님 태움)·📍 도착(하차)을 누르면<br>어디서 손님이 잘 잡히는지 여기에 보여드려요.</div>')+cfgBox()+backupHtml();return}
   // 기간 필터: 고른 기간(오늘·최근 30일·전체)의 기록만 집계·표시에 써요
   const ALL=ALLM.filter(inStatRange);
   const SL=[['all','전체'],['eve1','초저녁'],['eve2','저녁'],['night','심야'],['dawn','새벽'],['morn','아침']];
@@ -3123,19 +3274,19 @@ function renderStats(){
 
   h+=lossBox(L,T,statSlot==='all'?'전체 시간대':slName);      // ① 대기 손실 ↔ 운행 수입 (같은 잣대)
   h+=hotBox(L,statSlot==='all'?'전체 시간대':slName);         // ② 어디가 핫하고 어디서 기다리면 손해인지
-  h+=`<p class="note" style="margin:-4px 0 10px">📍 붐업·붐다운·대기 손실은 모두 <b>콜을 잡은 자리</b> 기준이에요 — 계산동에서 부평으로 가는 중 잡은 콜은 계산동(계양)으로 세요.</p>`;
+  h+=`<p class="note" style="margin:-4px 0 10px">📍 붐업·붐다운·손님 대기 손실은 모두 <b>손님을 태운 자리</b> 기준이에요 — 계양으로 가다가 부평에서 태웠으면 부평으로 세요.</p>`;
   h+=dowTable(L,T);                                           // ③ 요일별 — 어느 요일이 잘 되나
   h+=dayTable(L,T);                                            // ④ 일별 — 얼마나 됐나
   h+=`<button class="btn2" onclick="copyCsv()">📋 전체 기록 CSV 복사 (엑셀용)</button>`;
-  h+=`<p class="note">※ 통계 카드의 <b>대기 손실·운행 수입</b>은 안 달린 시간(대기+빈차 이동)과 달린 시간에 <b>지금 설정된 평균속도 ${r1(spdF())}km/h</b>를 곱해 거리를 역산하고, 요금표와 할증(시내는 시계외 제외, 할증은 기록의 출발 시각 기준)을 적용한 <b>택시 요금</b>으로 환산한 값이에요. 설정에서 평균속도를 바꾸면 두 숫자가 바로 바뀝니다. 빈차 이동 = 다음 스팟으로 달린 시간, 대기 = 도착 후 탑승(또는 다음 스팟)까지 기다린 시간 — 카드의 <b>⏱ 총 대기</b>와 요일별·일별 표 맨 아래 <b>합계</b> 줄은 이 둘을 더한 시간(안 달린 시간)이에요. 운행 = 탑승을 누른 뒤 📍 도착(또는 다음 출발)을 누를 때까지의 시간. 운행 시간을 재기 전(기록 없음)의 기록은 운행 합계에서 빠지고 '-'로 보여요. 손님 태운 실제 요금·달력 매출·실제 시간당 실적은 기록값 그대로예요(배율 없음). 붐업·붐다운 카드의 <b>안 달린 시간으로 손해 본 곳</b>도 같은 요금 기준(대기+빈차 이동 → 거리 → 택시 요금)이에요. 콜 진행 화면(이동 중·대기 중·운행 중)의 수입만 시간당 단가(${mult()===1?won(hrRate()):won(hrBase())+' × 배율 '+mult()+' = '+won(hrRate())})·운행 목표(${mult()===1?won(hr()):won(hr())+' × 배율 '+mult()+' = '+won(hrRide())}) 기준이에요. ${hrUserSet()?'':'기준단가는 설정에서 직접 넣은 값이 먼저이고, 비우면 근무 달력 기록의 실측 평균을 써요. '}배율은 설정(⚙️ 계산 기준 설정)에서 바꿀 수 있어요.</p>`;
+  h+=`<p class="note">※ 시간은 <b>손님 대기</b>와 <b>손님 탐</b> 두 가지로만 세요. <b>손님 대기</b> = 앞서 손님을 내려준 때(그 근무의 첫 기록이면 근무 시작)부터 손님을 태울 때까지 전부 — 스팟으로 달려간 시간도 여기 들어가요. 곧 <b>근무 시간 − 손님 탐</b>이고, 도착 버튼을 놓친 구간도 앞 기록 하차에서 이어 붙여 자동으로 메워요. <b>손님 탐</b> = 태운 때부터 도착(하차)을 누를 때까지예요. 두 시간에 <b>지금 설정된 평균속도 ${r1(spdF())}km/h</b>를 곱해 거리를 역산하고, 요금표와 할증(시내는 시계외 제외, 할증은 그 기록의 시각 기준)을 적용한 <b>택시 요금</b>으로 환산한 것이 <b>손님 대기 손실</b>과 <b>손님 탐 수입</b>이에요 — 설정에서 평균속도를 바꾸면 두 숫자가 바로 바뀝니다. 손님 탐 시간을 모른 채 요금만 넣은 기록은 ✏️ 수정에서 <b>요금으로 손님 탐 시간 채우기</b>로 역산했고, 목록에 <b>≈</b>로 표시돼요. 실제 받은 요금·달력 매출·실제 시간당 실적은 기록값 그대로예요(배율 없음). 콜 진행 화면(손님 대기·손님 탐)의 수입만 시간당 단가(${mult()===1?won(hrRate()):won(hrBase())+' × 배율 '+mult()+' = '+won(hrRate())})·손님 탐 목표(${mult()===1?won(hr()):won(hr())+' × 배율 '+mult()+' = '+won(hrRide())}) 기준이에요. ${hrUserSet()?'':'기준단가는 설정에서 직접 넣은 값이 먼저이고, 비우면 근무 달력 기록의 실측 평균을 써요. '}배율은 설정(⚙️ 계산 기준 설정)에서 바꿀 수 있어요.</p>`;
   h+=cfgBox();
   h+=backupHtml();
   el.innerHTML=h;
 }
 function toggleDay(d){openDay=openDay===d?null:d;renderStats()}
 function copyCsv(){
-  const rows=[['날짜','시각','요일','출발','출발스팟','도착','도착스팟','시간대','이동분','대기분','운행분','결과','가는길','요금','추정거리km','콜잡힌곳','잡힌곳기준']].concat(
-    st.log.slice().sort((a,b)=>(a.t0||0)-(b.t0||0)).map(l=>[recDate(l),hhmm(l.t0),recDowLbl(l),N[l.from].n,l.fromSpot||'',N[l.to].n,l.toSpot||'',SLN[logSlot(l)],r1(l.travel),r1(l.wait),l.ride!=null?r1(l.ride):'',l.ok?kindLbl(l):'못잡음',l.enroute?'Y':'',l.fare||'',r1(kmOf(l)),cntLbl(l),(l.cntSrc==='gps'?'GPS':l.cntSrc==='from'?'태그':l.cntSrc==='to'?'도착지':'옛기록')]));
+  const rows=[['날짜','태운시각','요일','권역','태운스팟','동네이름','시간대','손님대기분','손님탐분','손님탐추정','결과','이동중콜','요금','목표스팟','자리기준']].concat(
+    st.log.slice().sort((a,b)=>(a.t0||0)-(b.t0||0)).map(l=>[recDate(l),hhmm(boardTs(l)||l.t0),recDowLbl(l),nmOf(cntK(l)),cntSpotOf(l)||l.bSpot||'',l.bPlace||'',SLN[logSlot(l)],r1(waitOf(l)),rideOf(l)!=null?r1(rideOf(l)):'',l.rideEst?'Y':'',l.ok?'손님태움':'못잡음',l.movingCall?'Y':'',l.fare||'',l.goalSpot||l.toSpot||'',(l.cntSrc==='gps'?'위치':l.cntSrc==='manual'?'수기':'기준지역')]));
   const txt=rows.map(r=>r.join(',')).join('\n');
   const done=()=>toast('복사됐어요. 엑셀/메모에 붙여넣으세요.');
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,()=>showText('아래를 복사하세요',txt));
@@ -3155,7 +3306,7 @@ mfInit();cxInit();
 render();
 
 // ---- NFC 스티커 / 주소 명령: 주소 뒤에 #cmd=동작 을 붙여 열면 그 동작을 바로 실행 ----
-const NFC_ACT=[['ride','🙋 탑승 (손님이 탐 — 이동 중이든 대기 중이든)'],['arrive','📍 도착 (운행 중이면 운행 시간 저장 · 이동 중이면 대기 시작)']];
+const NFC_ACT=[['ride','🙋 출발 · 손님 태움 (태운 자리 자동 기록)'],['arrive','📍 도착 · 하차 (손님 탐 저장 · 손님 대기 시작)']];
 const NFC_MORE=[['skip','⏭ 손님 없이 다음 스팟'],['cancel','✖ 진행 중인 기록 취소']];
 function nfcBase(){return location.href.split('#')[0]}
 function nfcUrl(c){return nfcBase()+'#cmd='+c}
@@ -3165,7 +3316,7 @@ function nfcRender(){
   const warn=location.protocol==='file:'?'<div class="hn" style="font-size:12px;color:var(--r);margin-bottom:6px">⚠ 지금은 파일로 열려 있어서 이 주소는 스티커에 쓸 수 없어요. 이 앱을 웹 주소(게시된 링크)로 연 뒤 이 화면에서 복사하세요.</div>':'';
   const row=(c,l)=>`<div class="ni"><div style="flex:1"><b>${l}</b><div class="sub" style="word-break:break-all;font-size:10px">#cmd=${c}</div></div><button type="button" onclick="nfcCopy('${c}')">복사</button></div>`;
   const keys=Object.keys(N);
-  el.innerHTML=warn+`<div class="hn" style="font-size:13px;color:var(--tx)"><b>스티커는 2개면 충분해요</b><br>🙋 <b>탑승</b>: 손님이 타면 대요 → 통계 자동 카운팅<br>📍 <b>도착</b>: 손님을 내리거나 스팟에 닿으면 대요 → 운행 중이면 운행 시간 저장, 이동 중이면 대기 시작(한도가 지나면 "다음 스팟" 팝업)<br><span style="color:var(--sub);font-size:11px">출발은 앱의 추천 루트에서 "출발"을 누르면 돼요. (아이폰: NFC Tools 앱에서 "URL" 쓰기)</span></div>`
+  el.innerHTML=warn+`<div class="hn" style="font-size:13px;color:var(--tx)"><b>스티커는 2개면 충분해요</b><br>🙋 <b>출발</b>: 손님이 타면 대요 → 그 자리(위치·스팟·동네 이름)가 태운 자리로 기록되고 손님 탐 시작<br>📍 <b>도착</b>: 손님을 내리면 대요 → 손님 탐 저장 + 손님 대기 시작(한도가 지나면 "다음 스팟" 팝업)<br><span style="color:var(--sub);font-size:11px">스팟으로 갈 때는 앱의 추천 카드에서 스팟을 누르면 목표로 잡혀요. (아이폰: NFC Tools 앱에서 "URL" 쓰기)</span></div>`
    +`<div class="now" style="margin:8px 0">${NFC_ACT.map(a=>row(a[0],a[1])).join('')}</div>`
    +`<details style="margin-top:8px"><summary style="font-size:12px;color:var(--sub)">기타 주소 (스티커를 더 붙일 때만)</summary>`
    +`<div class="now" style="margin:8px 0">${NFC_MORE.map(a=>row(a[0],a[1])).join('')}</div>`
@@ -3179,18 +3330,17 @@ function runCmd(){
   const c=decodeURIComponent(m[1]);
   try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){location.hash=''}
   if(c===_nfcLast&&Date.now()-_nfcAt<4000)return;_nfcLast=c;_nfcAt=Date.now();
-  const a=st.active,moving=a&&!a.t1,waiting=a&&a.t1;
+  const a=st.active,moving=!!st.board,waiting=!!(a&&!st.board);
   if(c==='ride'||c==='call'||c==='hail'){   // 콜/길손님 구분 없이 모두 '탑승'
-    if(!a){nfcSay('진행 중인 이동이 없어요');return}
-    caught('ride',!!moving);nfcSay('탑승 기록했어요');
+    if(!a){nfcSay('먼저 손님 대기를 시작해 주세요');return}
+    caught('ride',false);nfcSay('출발 · 손님 태움 기록했어요');
   }else if(c==='arrive'){
     if(st.board){                              // 손님 태우고 운행 중(st.board)에 찍은 도착 = 운행 시간 저장 후 종료
       const e=rideEnd();
-      nfcSay('도착 · 운행 '+(e&&e.ride!=null?r1(e.ride)+'분':'기록 없음')+'으로 저장했어요');
+      nfcSay('도착 · 손님 탐 '+(e&&e.ride!=null?r1(e.ride)+'분':'기록 없음')+' 저장, 손님 대기 시작');
       return;
     }
-    if(!moving){nfcSay(a?'이미 도착 상태예요':'진행 중인 이동이 없어요');return}
-    arrive();nfcSay('도착, 대기 시작');
+    arrive();nfcSay('도착, 손님 대기 시작');
   }else if(c==='skip'){
     if(!waiting){nfcSay('대기 중일 때만 쓸 수 있어요');return}
     skipNext();nfcSay('못 잡음, 다음 스팟 선택');
