@@ -1059,6 +1059,15 @@ function hubRecStat(nm){
 //    를 한 상자 안 탭 두 개로 나눠 보여 줘요.
 // 손실 금액은 앱이 대기 손실에 쓰는 시간당 단가(hrRate)와 평균속도(spdF)를 그대로 쓰고,
 // 가능하면 그 거점의 내 시외 기록(성사율·평균 대기)을 같이 붙여요.
+// 빈차 손해의 시간당 단가 = 위 기대값 판정 카드와 같은 '그 시간대 인천 영업 기대'(배율 없는 1배 단가).
+// 그래야 "이동 8분이면 인천에서 벌 3,700원을 포기"처럼 위 카드 숫자와 앞뒤가 맞아요.
+function hopRate(){
+  try{
+    const now=incAt(cxOffMin()),B=Math.round(incDet(now.d,now.s).v0);
+    if(B>0)return B;
+  }catch(e){}
+  return hrRate();
+}
 // 거점 한 곳까지 거리·이동 시간·빈차 손실 (직선거리×1.3 도로 환산 · 평균속도 · 시간당 단가)
 function hopCalc(ll,h,rate){
   const km=Math.round(hav(ll,[h[1],h[2]])*1.3*10)/10;
@@ -1079,7 +1088,7 @@ function hopRow(x,selNm,act){
 }
 // ① 내 위치에서 가까운 시외 스팟 5곳 + 서울 강남(멀어도 늘 참고로 한 줄)
 function hopNearList(ll){
-  const rate=hrRate();
+  const rate=hopRate();
   const all=HUBS.map(h=>hopCalc(ll,h,rate)).filter(x=>x.km>=0.3).sort((a,b)=>a.km-b.km);
   const near=all.slice(0,5),gm=all.filter(x=>x.n==='서울 강남')[0];
   if(gm&&near.indexOf(gm)<0)near.push(gm);
@@ -1087,7 +1096,7 @@ function hopNearList(ll){
 }
 // ② 그 거점에서(자기 자신 1.5km 안은 뺌) 가까운 다음 시외 목적지 5곳 + 서울 강남
 function hopNextList(ll,nm){
-  const rate=hrRate(),k=nm?hubNorm(nm):'';
+  const rate=hopRate(),k=nm?hubNorm(nm):'';
   const all=HUBS.filter(h=>!k||hubNorm(h[0])!==k).map(h=>hopCalc(ll,h,rate)).filter(x=>x.km>=1.5).sort((a,b)=>a.km-b.km);
   const near=all.slice(0,5),gm=all.filter(x=>x.n==='서울 강남')[0];
   if(gm&&near.indexOf(gm)<0)near.push(gm);
@@ -1135,12 +1144,12 @@ function hopGps(){
   },err=>toast('📍 위치를 가져오지 못했어요'+(err&&err.code===1?' (아이폰 설정 > Safari > 위치에서 허용해 주세요)':'')),{enableHighAccuracy:false,timeout:10000,maximumAge:60000});
 }
 function outHopHtml(){
-  const tab=hopTabNow(),rate=hrRate();
+  const tab=hopTabNow(),rate=hopRate();
   const sel=(st.calc&&st.calc.hub)||'';
   const tabs=`<div class="ohseg">`
     +`<button type="button" class="segbtn${tab==='near'?' on':''}" onclick="hopTab('near')">📍 내 위치 → 시외 스팟</button>`
     +`<button type="button" class="segbtn${tab==='next'?' on':''}" onclick="hopTab('next')">🛣 거점 → 다음 목적지</button></div>`;
-  const foot=`<div class="ohfoot">빈차 손실 = 이동 시간 동안 빈차로 달리며 못 버는 돈(시간당 ${won(rate)} 기준) 추정이에요. 거리는 직선거리×1.3(도로 환산)·평균속도 ${r1(spdF())}km/h 기준이라 바다·다리 건너편은 실제 도로가 더 멀 수 있어요. 색 = 내 시외 기록 성사율(2건 이상).</div>`;
+  const foot=`<div class="ohfoot">빈차 손실 = 이동 시간 동안 빈차로 달리며 못 버는 돈(지금 시간대 인천 영업 기대 <b>${won(rate)}/시간</b> 기준) 추정이에요. 거리는 직선거리×1.3(도로 환산)·평균속도 ${r1(spdF())}km/h 기준이라 바다·다리 건너편은 실제 도로가 더 멀 수 있어요. 색 = 내 시외 기록 성사율(2건 이상).</div>`;
   let head='',body='';
   if(tab==='near'){
     const me=hopMyPos();
