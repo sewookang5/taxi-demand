@@ -123,12 +123,12 @@
   .rc .vp{display:inline-block;font-size:11px;font-weight:700;color:#ffe08a;background:rgba(58,44,8,.5);border:1px dashed rgba(255,201,51,.55);border-radius:6px;padding:1px 7px;margin-top:4px;line-height:1.5}
   .rc .w{font-size:13px;color:var(--sub);margin:4px 0 2px;line-height:1.4}
   .rc .s{font-size:12px;color:var(--sub);margin-bottom:8px}
-  /* 🎯 다음 추천 스팟 Top 5 */
+  /* 🎯 다음 추천 권역 3곳 + 그 안 세부 스팟 */
   .nrhead{font-size:13.5px;font-weight:700;margin:2px 2px 0;line-height:1.35}
   .nrhead small{display:block;color:var(--sub);font-weight:400;font-size:11px;margin-top:1px}
   .nrtip{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:14px;font-size:13px;color:var(--sub);line-height:1.55}
   .nrtip b{color:var(--tx)}
-  /* Top 5: 한 박스에 5줄 · 줄을 골라 ▶ 선택한 스팟으로 출발 */
+  /* 권역 카드 + 세부 스팟: 권역을 먼저 고르고 스팟을 누르면 바로 출발 */
   .nrbx{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 10px 9px}
   .nrbx .nrhead{margin:0 0 6px}
   .nrrows{display:flex;flex-direction:column;gap:4px}
@@ -218,6 +218,43 @@
   .cfgbox summary{font-size:13px}
   .cfgbox .info{margin-top:8px}
   .nrg:active{filter:brightness(.92)}
+  /* 🎯 다음 추천 권역 3곳 — 권역 카드 + 그 안 세부 스팟 (수요 등급 색) */
+  .arleg{font-size:10.5px;color:var(--sub);margin:2px 1px 2px;line-height:1.6}
+  .arleg b{color:var(--tx)}
+  .arleg .lg{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 3px 0 6px;vertical-align:middle}
+  .arleg .lg.hot{background:#ff5a5f}.arleg .lg.warm{background:#ff9f43}.arleg .lg.mid{background:#4da6ff}.arleg .lg.low{background:#6b7a8c}
+  .arc{margin-top:8px;border:1px solid var(--line);border-left:5px solid #2f4b66;border-radius:12px;background:#101a24;padding:8px 9px 9px}
+  .arc.sp-hot{border-left-color:#ff5a5f;background:#1c1216;border-color:#4a2228}
+  .arc.sp-warm{border-left-color:#ff9f43;background:#1c1710;border-color:#453018}
+  .arc.sp-mid{border-left-color:#4da6ff}
+  .arc.sp-low{border-left-color:#4a5a6c}
+  .arh{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+  .arh1{display:flex;align-items:baseline;gap:5px;min-width:0;flex:1}
+  .arh1 .arnum{flex:0 0 auto;font-size:11px;font-weight:800;color:#0b1218;background:var(--ac);border-radius:6px;padding:1px 6px;line-height:1.5}
+  .arh1 b{font-size:17px;font-weight:800;white-space:nowrap}
+  .arh1 small{font-size:10.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .art{flex:0 0 auto;font-size:11px;font-weight:800;padding:3px 7px;border-radius:7px;white-space:nowrap;border:1px solid var(--line)}
+  .art.sp-hot{background:#3a171b;border-color:#ff6b6b;color:#ffd4d4}
+  .art.sp-warm{background:#362712;border-color:#ffaa44;color:#ffe3ba}
+  .art.sp-mid{background:#142230;border-color:#2f4b66;color:#c7d9ea}
+  .art.sp-low{background:#121a22;border-color:#2a3a4b;color:#93a6ba}
+  .arm{flex:0 0 auto;font-size:13px;color:var(--ac);font-weight:700;white-space:nowrap}
+  .ars{display:flex;flex-direction:column;gap:6px}
+  .arsb{display:block;width:100%;text-align:left;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:#16212c;color:var(--tx);font-family:inherit;min-height:52px}
+  .arsb:active{filter:brightness(1.15)}
+  .arsb.sp-hot{background:#3a171b;border-color:#ff6b6b}
+  .arsb.sp-warm{background:#362712;border-color:#ffaa44}
+  .arsb.sp-mid{background:#142230;border-color:#2f4b66}
+  .arsb.sp-low{background:#121a22;border-color:#26333f}
+  .arsl1{display:flex;align-items:baseline;gap:6px}
+  .arsn{flex:1;min-width:0;font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .arsb.sp-hot .arsn{color:#ffd4d4}.arsb.sp-warm .arsn{color:#ffe3ba}.arsb.sp-mid .arsn{color:#c7d9ea}.arsb.sp-low .arsn{color:#a7b8c9}
+  .arsd{flex:0 0 auto;font-size:10.5px;font-weight:700;white-space:nowrap;opacity:.95}
+  .arsd small{font-weight:400;opacity:.75}
+  .arsl2{display:block;font-size:10.5px;color:#9fb2c5;margin-top:2px;line-height:1.45}
+  .arsl2 b{font-weight:700}
+  .arsl2 .u{color:#9ff0bf}.arsl2 .d{color:#ffb3b7}.arsl2 .none{color:#71849a}
+  .arfoot{font-size:10.5px;color:var(--sub);margin-top:8px;line-height:1.45}
   .navb{display:inline-block;text-align:center;text-decoration:none;border-radius:8px;padding:10px 12px;font-weight:700;font-size:14px;background:#03c75a;color:#fff;flex:1;min-width:90px}
   .pbar .navb{flex:0 0 auto;min-width:0;padding:12px 12px;font-size:13px}
   .ap{margin-top:8px;background:var(--card);border:1px solid var(--ac);border-radius:12px;padding:10px 12px}
@@ -457,7 +494,7 @@
   </details>
   <details class="allsp" id="allsp" ontoggle="allOpen=this.open"><summary>📍 전체 지역·스팟에서 선택해 출발</summary><div id="allspBody"></div></details>
   <details class="allsp" id="nfc" ontoggle="if(this.open)nfcRender()"><summary>🏷 NFC 스티커 주소 (탭 한 번으로 기록)</summary><div class="mf" id="nfcBody"></div></details>
-  <p class="note">※ 처음 들어있는 루트·소요시간은 실제 콜 통계가 아니라 일반적인 추정치입니다(새벽 도로 기준 대략치). 지역별 수요(지도 스팟 점 색)의 초기값은 인천교통정보센터 「택시 승차 집중지역 TOP 50」(2026.08.05 평일 기준, 1시간 단위 실차 건수)을 반영했습니다. "출발"을 눌러 기록하면 내 실제 평균 시간이 쌓여 지도와 카드에 자동으로 반영되고, 같은 지역·시간대 기록이 3건 이상이면 수요 추정도 내 실적 쪽으로 보정됩니다. 스팟 버튼 색은 지금 시간대·요일·비·내 기록을 반영한 그 스팟의 기대 수요예요(🔴 강추 · 🟠 추천 · 🔵 보통 · ⚫ 한산). 요일은 자동으로 반영해요(일~수 한산 · 목 보통 · 금·토 불금·토). 지도는 인터넷이 연결돼 있으면 실제 도로 지도(Esri 다크)로 보여 주고, 맨 위 <b>📍 내 위치에서 가까운 스팟 찾기</b>를 누르면 가까운 지역 목록과 함께 지도가 내 위치로 옮겨 가 파란 점·정확도 링으로 지금 계신 곳을 보여 줘요. 손님을 내리면 <b>다음 추천 스팟 Top 5</b>가 한 박스에 5줄로 뜨고, 줄을 골라(기본 1순위) <b>▶ 선택한 스팟으로 출발</b>을 누르면 네이버지도 안내와 타이머가 함께 시작돼요. 15개 권역은 이름표(구월·부평·송도…)로 늘 보이고, 87개 세부 스팟은 지도 위에 <b>점</b>으로 찍혀요. 점 색이 지금 수요(🔴 강추 · 🟠 추천 · 🔵 보통 · ⚫ 한산)이고, 뜨거운 곳일수록 점이 크고 진하게 나와요. 점을 누르면 그 스팟의 수요·대기 한도와 <b>▶ 여기로 출발</b> 버튼 하나가 뜨고(누르면 타이머와 함께 네이버지도 안내가 열려요), 지역 이름표를 누르면 그 지역이 출발 지역으로 잡혀 그 지역 스팟 점에 노란 테두리가 생기며 이동 루트도 같이 떠요. 지도를 확대(13 이상)하면 스팟 점 옆에 이름표도 함께 보여서 하나하나 고르기 쉬워요. 손님을 태우면 초록색 <b>🚕 손님 태움 · 운행 중</b> 바가 뜨고, 도착 전에 그대로 <b>📍 내 위치에서 가까운 스팟 찾기</b>를 누르면 운행 시간은 계속 재면서 지도와 추천 스팟 Top 5가 <b>지금 내 위치</b> 기준으로 다시 잡혀 내릴 곳 주변에서 어디로 갈지 미리 정할 수 있어요. 손님을 내리면 <b>📍 도착</b>을 눌러요 — 그때까지의 운행 시간이 저장되고 운행 바만 사라져요(골라 둔 스팟·지도는 그대로라 바로 출발할 수 있어요). 인터넷이 없어 지도를 못 불러오면 예전 배치도로 자동으로 바뀝니다(이때도 스팟·지역은 눌러서 쓸 수 있어요).</p>
+  <p class="note">※ 처음 들어있는 루트·소요시간은 실제 콜 통계가 아니라 일반적인 추정치입니다(새벽 도로 기준 대략치). 지역별 수요(지도 스팟 점 색)의 초기값은 인천교통정보센터 「택시 승차 집중지역 TOP 50」(2026.08.05 평일 기준, 1시간 단위 실차 건수)을 반영했습니다. "출발"을 눌러 기록하면 내 실제 평균 시간이 쌓여 지도와 카드에 자동으로 반영되고, 같은 지역·시간대 기록이 3건 이상이면 수요 추정도 내 실적 쪽으로 보정됩니다. 스팟 버튼 색은 지금 시간대·요일·비·내 기록을 반영한 그 스팟의 기대 수요예요(🔴 강추 · 🟠 추천 · 🔵 보통 · ⚫ 한산). 요일은 자동으로 반영해요(일~수 한산 · 목 보통 · 금·토 불금·토). 지도는 인터넷이 연결돼 있으면 실제 도로 지도(Esri 다크)로 보여 주고, 맨 위 <b>📍 내 위치에서 가까운 스팟 찾기</b>를 누르면 가까운 지역 목록과 함께 지도가 내 위치로 옮겨 가 파란 점·정확도 링으로 지금 계신 곳을 보여 줘요. 손님을 내리면 <b>다음 추천 권역 3곳</b>이 권역 카드로 뜨고(각 카드에 권역 이름·지금 수요 등급·이동 시간), 그 아래에 그 권역의 세부 스팟이 점수 순으로 2~3개 붙어요. 권역 카드와 스팟 버튼 색이 지금 수요 등급(🔴 강추 · 🟠 추천 · 🔵 보통 · ⚫ 한산)이라 어디가 뜨거운지 바로 보이고, <b>스팟을 누르면</b> 네이버지도 안내와 타이머가 함께 시작돼요. 15개 권역은 이름표(구월·부평·송도…)로 늘 보이고, 87개 세부 스팟은 지도 위에 <b>점</b>으로 찍혀요. 점 색이 지금 수요(🔴 강추 · 🟠 추천 · 🔵 보통 · ⚫ 한산)이고, 뜨거운 곳일수록 점이 크고 진하게 나와요. 점을 누르면 그 스팟의 수요·대기 한도와 <b>▶ 여기로 출발</b> 버튼 하나가 뜨고(누르면 타이머와 함께 네이버지도 안내가 열려요), 지역 이름표를 누르면 그 지역이 출발 지역으로 잡혀 그 지역 스팟 점에 노란 테두리가 생기며 이동 루트도 같이 떠요. 지도를 확대(13 이상)하면 스팟 점 옆에 이름표도 함께 보여서 하나하나 고르기 쉬워요. 손님을 태우면 초록색 <b>🚕 손님 태움 · 운행 중</b> 바가 뜨고, 도착 전에 그대로 <b>📍 내 위치에서 가까운 스팟 찾기</b>를 누르면 운행 시간은 계속 재면서 지도와 추천 권역이 <b>지금 내 위치</b> 기준으로 다시 잡혀 내릴 곳 주변에서 어디로 갈지 미리 정할 수 있어요. 손님을 내리면 <b>📍 도착</b>을 눌러요 — 그때까지의 운행 시간이 저장되고 운행 바만 사라져요(골라 둔 스팟·지도는 그대로라 바로 출발할 수 있어요). 인터넷이 없어 지도를 못 불러오면 예전 배치도로 자동으로 바뀝니다(이때도 스팟·지역은 눌러서 쓸 수 있어요).</p>
 </div>
 
 <div id="viewStats" style="display:none"></div>
@@ -706,7 +743,7 @@ function goSpot(k,j){
   if(!from){toast('먼저 지도에서 방금 내린 지역을 눌러주세요');return}
   selTo[k]=N[k].spots[j];startTrip(k,Math.round(tmin(from,k)));
 }
-// ---- 🎯 다음 추천 스팟 Top 5 ----
+// ---- 🎯 다음 추천 권역 3곳 (+ 그 안의 세부 스팟) ----
 // 방금 출발했거나 손님 없이 스킵한 스팟은 빼고, 같은 권역 + 인접 권역 스팟 중에서
 // ① 지금 시간대 수요 ② 지금 자리에서의 이동시간(직선×1.3 ÷ 내 평균속도) ③ 내 실적(성공률·기록 수)로 순위를 매겨요.
 const ADJ=(function(){
@@ -715,7 +752,6 @@ const ADJ=(function(){
   return m;
 })();
 const DEMW={'sp-hot':'강추','sp-warm':'추천','sp-mid':'보통','sp-low':'한산'};
-const RANKB=['🥇 추천 1순위','🥈 2순위','🥉 3순위','4순위','5순위'];
 function slotName(){const s=SLOTS[SI[slot]];return s?s.n:''}
 function jsq(s){return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
 // 추천 기준 위치: 방금 있던 스팟 좌표 → 운행 중 📍 버튼으로 잡은 지금 GPS → 그 지역 중심 → (없으면) 최근 GPS
@@ -782,32 +818,9 @@ function startSpotTrip(k,sp,min){
   const est=min||spotMins(recOrigin(from,fromSpot),sp)||estMin(from,k)||Math.round(tmin(from,k));
   startTrip(k,est);                                 // st.active 생성 · 상단 타이머로 이동 · autoNav()면 네이버지도
 }
-// 한 박스에 5줄 · 줄을 골라(기본 1순위 선택) 아래 ▶ 버튼 하나로 출발
-let NRROWS=null,nrSelKey=null;         // 지금 그려 둔 추천 5곳 · 고른 스팟 '권역|스팟'
-function nrKey(x){return x.k+'|'+x.sp}
-function nrSelIdx(recs){
-  let i=recs.findIndex(x=>nrKey(x)===nrSelKey);
-  if(i<0){i=0;nrSelKey=recs.length?nrKey(recs[0]):null}
-  return i;
-}
-// 왜 이 스팟이 추천에 올랐는지 — 지금 시각 수요·비·시간대·거리·내 기록에서 실제 계산한 근거만 씀
-// (w = 줄마다 겹치지 않게 고를 때 쓰는 무게. 근거가 같으면 뒤 줄은 다른 근거를 앞세워요)
-function nrWhyTags(x){
-  const now=Date.now(),out=[];
-  const sn=x.sn||0,sok=x.sok||0;
-  if(x.d>=5)out.push({c:'hot',w:36,t:'지금 '+slotName()+' 강추'});
-  else if(x.d>=4)out.push({c:'warm',w:26,t:'지금 '+slotName()+' 추천'});
-  else if(x.d>=2.5)out.push({c:'time',w:11,t:'지금 '+slotName()+' 보통'});
-  else out.push({c:'old',w:4,t:'지금 '+slotName()+' 한산'});
-  if(rain)out.push({c:'w',w:31,t:'☔ 비·눈 수요↑'});
-  if((SPB[x.sp]||[]).includes(slot)&&x.d>=4)out.push({c:'time',w:27,t:'이 시간대 수요↑'});
-  if(x.mins<=3)out.push({c:'near',w:30,t:'바로 앞 '+x.mins+'분'});
-  else if(x.mins<=6)out.push({c:'near',w:23,t:'가까운 '+x.mins+'분'});
-  if(sn>=2&&sok/sn>=0.7)out.push({c:'mine',w:29,t:'내 실적 좋음'});
-  else if(sn===1&&sok===1)out.push({c:'mine',w:18,t:'지난번 성공'});
-  if(!x.lastVisit||now-x.lastVisit>86400000)out.push({c:'old',w:14,t:'최근 안 감'});
-  return out.sort((a,b)=>b.w-a.w);
-}
+// 권역(대분류) 3곳을 먼저 보여 주고, 그 아래에 그 권역의 세부 스팟을 점수 순으로 붙여요.
+// (세부 스팟 5줄만 나열하면 거기만 가게 되니까, 권역을 먼저 고르고 그 안에서 스팟을 누르는 형태)
+let NRAREAS=null,NRSEL=null;           // 지금 그려 둔 추천 권역 3곳 · 지도에 강조할 1순위 스팟
 // 내 데이터: 스팟 기록 → 권역 기록 → 아직 없음 (스팟 기록이 있으면 평균 대기까지)
 function nrMyHtml(x){
   if(x.sn==null){                             // myTxt 만 넘기는 호출 호환
@@ -823,59 +836,61 @@ function nrMyHtml(x){
   if(x.an>0)return '권역 '+x.an+'건';
   return '<span class="none">내 기록 아직 없음</span>';
 }
-function nrRowHtml(x,i,sel,tags){
-  const t=tierOf(x.d);
-  const tg=(tags&&tags.length)?tags:nrWhyTags(x).slice(0,2);
-  return `<button type="button" class="nrr${sel?' sel':''}" onclick="nrPick('${jsq(x.k)}','${jsq(x.sp)}')" aria-pressed="${sel?'true':'false'}">`
-    +`<span class="nrrn">${i+1}</span>`
-    +`<span class="nrn"><b>${x.sp}</b><em>${N[x.k].n}</em></span>`
-    +`<span class="nrd"><i style="background:${SPOT_C[t]}"></i>${r1(x.d)}<span class="sm">/6</span></span>`
-    +`<span class="nrmv">${x.mins}분<small>${x.km!=null?r1(x.km)+'km':'거리 ?'}</small></span>`
-    +`<span class="nrmeta"><span class="nrtags">`+tg.map(g=>`<i class="nrtag ${g.c}">${g.t}</i>`).join('')+`</span>`
-    +`<span class="nrmy">`+nrMyHtml(x)+`</span></span>`
-    +`</button>`;
+// 권역 순위 = 그 권역 스팟들의 최고 점수(기존 점수 계산 그대로) — 최근 2시간에 다녀온 권역은 조금 더 감점
+function nextAreaRecs(fr,frSpot,na){
+  na=na||3;
+  const spots=nextSpotRecs(fr,frSpot,60);          // 권역당 최대 3곳, 방금 내린 스팟은 제외
+  const recent=st.log.filter(l=>Date.now()-l.t0<7200000);
+  const g={};
+  spots.forEach(x=>{(g[x.k]=g[x.k]||[]).push(x)});
+  const areas=Object.keys(g).map(k=>{
+    const l=g[k].slice().sort((a,b)=>b.sc-a.sc||a.mins-b.mins);
+    const d=Math.max(0,Math.min(6,demNode(k)));
+    let sc=l[0].sc;
+    if(recent.some(r=>r.to===k))sc-=1.2;           // 최근 다녀온 권역은 조금 더 감점 (세 권역이 서로 다른 곳이 되게)
+    return {k:k,d:d,sc:sc,top:l[0],spots:l.slice(0,3),mins:Math.min.apply(null,l.map(x=>x.mins))};
+  });
+  areas.sort((a,b)=>b.sc-a.sc||a.mins-b.mins);
+  return areas.slice(0,na);
+}
+// 권역 카드 하나 — 권역 수요 등급 색 테두리·배지 + 그 안 세부 스팟(스팟 수요 등급 색 버튼)
+function areaCardHtml(a,i){
+  const t=tierOf(a.d),n=N[a.k];
+  const track=(a.d>=5?'🔥':'')+TIER_TXT[t];
+  let h=`<div class="arc ${t}">`
+    +`<div class="arh"><span class="arh1"><span class="arnum">${i+1}</span><b>${n.n}</b><small>${n.sp||''}</small></span>`
+    +`<span class="art ${t}">${track}</span>`
+    +`<span class="arm"><b>${a.mins}분</b></span></div>`
+    +`<div class="ars">`;
+  a.spots.forEach(x=>{
+    const st2=tierOf(x.d);
+    h+=`<button type="button" class="arsb ${st2}" onclick="startSpotTrip('${jsq(x.k)}','${jsq(x.sp)}',${x.mins})">`
+      +`<span class="arsl1"><span class="arsn">${x.sp}</span><span class="arsd">${(x.d>=5?'🔥':'')+TIER_TXT[st2]} <small>${r1(x.d)}/6</small></span></span>`
+      +`<span class="arsl2">이동 ${x.mins}분${x.km!=null?' · '+r1(x.km)+'km':''} · ${nrMyHtml(x)}</span>`
+      +`</button>`;
+  });
+  return h+`</div></div>`;
 }
 function cardsHtml(){
-  NRROWS=null;
+  NRAREAS=null;NRSEL=null;
   const b=cardBase();
-  if(!b.fr)return `<div class="nrtip">📍 지도에서 <b>방금 손님을 내려준 지역</b>을 누르면, 여기에 다음 추천 스팟 Top 5가 나와요.<br>스팟을 지도에서 직접 눌러도 그 스팟으로 바로 출발할 수 있어요.</div>`;
-  const recs=nextSpotRecs(b.fr,b.sp,5);
-  NRROWS=recs;
+  if(!b.fr)return `<div class="nrtip">📍 지도에서 <b>방금 손님을 내려준 지역</b>을 누르면, 여기에 다음 추천 권역 3곳과 그 안의 세부 스팟이 나와요.<br>스팟을 지도에서 직접 눌러도 그 스팟으로 바로 출발할 수 있어요.</div>`;
+  const areas=nextAreaRecs(b.fr,b.sp,3);
+  NRAREAS=areas;
   const base=b.sp||((recGpsFresh())?'지금 내 위치':(N[b.fr]?N[b.fr].n:'현재 위치'));
-  const head=`<div class="nrhead">🎯 다음 추천 스팟 Top 5 <small>${base}에서 출발${rain?' · ☔ 비·눈 반영':''} · 지금 ${slotName()} 기준${b.sp?' · '+ (b.waiting?'기다리는 그 스팟은':'방금 그 스팟은')+' 제외':''}</small></div>`;
-  if(!recs.length)return `<div class="nrbx">`+head+`<div class="nrtip" style="border:0;background:transparent;padding:6px 2px">추천할 스팟이 없어요. 아래 지도에서 다른 지역을 눌러 주세요.</div></div>`;
-  const i=nrSelIdx(recs),x=recs[i],t=tierOf(x.d),wh=holdLimit(x.k,x.sp);
-  const sum=`${RANKB[i]||((i+1)+'순위')} <b>${x.sp}</b> <small>${N[x.k].n} · ${TIER_TXT[t]} ${r1(x.d)}/6 · 이동 약 ${x.mins}분 · 대기 약 ${wh.m}분 · 지금 ${slotName()} 기준</small>`;
-  const used={};                              // 앞 줄에 이미 나온 근거는 되도록 피해 5줄이 서로 다르게
-  const rows=recs.map((r,j)=>{
-    const all=nrWhyTags(r),pick=[];
-    for(let q=0;q<all.length&&pick.length<2;q++){if(!used[all[q].t]){pick.push(all[q]);used[all[q].t]=1}}
-    if(!pick.length&&all.length)pick.push(all[0]);                       // 새 근거가 없으면 대표 근거
-    else if(pick.length===1&&all.length&&all[0].t!==pick[0].t)pick.push(all[0]);
-    return nrRowHtml(r,j,j===i,pick);
-  }).join('');
+  const head=`<div class="nrhead">🎯 다음 추천 권역 3곳 <small>${base}에서 출발${rain?' · ☔ 비·눈 반영':''} · 지금 ${slotName()} 기준${b.sp?' · '+(b.waiting?'기다리는 그 스팟은':'방금 그 스팟은')+' 제외':''}</small></div>`;
+  if(!areas.length)return `<div class="nrbx">`+head+`<div class="nrtip" style="border:0;background:transparent;padding:6px 2px">추천할 권역이 없어요. 아래 지도에서 다른 지역을 눌러 주세요.</div></div>`;
+  NRSEL=areas[0].top;
   return `<div class="nrbx">`+head
-    +`<div class="nrrows">`+rows+`</div>`
-    +`<div class="nrsm">${sum}</div>`
-    +`<button type="button" class="nrg" onclick="nrGo()">▶ 선택한 스팟으로 출발</button></div>`;
-}
-function nrPick(k,sp){
-  nrSelKey=k+'|'+sp;
-  const el=document.getElementById('cards');
-  if(el)el.innerHTML=cardsHtml();           // 줄 강조·아래 요약만 다시 그림(추천 목록은 그대로)
-  nrHighlight();                             // 지도에 고른 스팟/경로 강조
-  if(lmap&&lmap.closePopup)lmap.closePopup();
-}
-function nrGo(){
-  const rows=NRROWS||[],x=rows.filter(r=>nrKey(r)===nrSelKey)[0]||rows[0];
-  if(!x){toast('추천 스팟을 찾지 못했어요. 지도에서 지역을 먼저 눌러 주세요.');return}
-  startSpotTrip(x.k,x.sp,x.mins);
+    +`<div class="arleg">권역·스팟 <b>색</b> = 지금 수요 <i class="lg hot"></i>🔴 강추 <i class="lg warm"></i>🟠 추천 <i class="lg mid"></i>🔵 보통 <i class="lg low"></i>⚫ 한산</div>`
+    +areas.map((a,i)=>areaCardHtml(a,i)).join('')
+    +`<div class="arfoot">권역을 먼저 고르고, 그 안에서 갈 스팟을 누르면 바로 출발해요.</div></div>`;
 }
 // 고른 스팟을 지도에 강조: 지금 자리 → 스팟 노란 점선 + 노란 링 + 이름표
 function nrHighlight(){
   if(!selLayer||typeof L==='undefined')return;
   selLayer.clearLayers();
-  const x=(NRROWS||[]).filter(r=>nrKey(r)===nrSelKey)[0];
+  const x=NRSEL;
   if(!x)return;
   const ll=SPOT_LL[x.sp];if(!ll)return;
   const b=cardBase(),o=recOrigin(b.fr,b.sp);
@@ -914,13 +929,14 @@ function updateHold(){
     wc.innerHTML=`<div>🚕 이동 ${r1(tv)}분 ≈ ${r1(e.km)}km · 예상요금 <b>${won(e.c.fare)}</b>${e.sg?` <small>(${e.sg})</small>`:''}</div>💸 이 콜에 쓴 돈 <b>약 ${won(tcost+wcost)}</b> <small>(이동 ${won(tcost)} + 대기 ${won(wcost)} · 시간당 ${won(hrRate())} · ${hrLossSrc()}${multTag()} 기준)</small>`;
   }
   const h=holdLimit(a.to,a.toSpot),remain=h.m*60000-(Date.now()-a.t1);
-  const nt=topSpots(a.to)[0];
+  const ar=nextAreaRecs(a.to,a.toSpot,2)[0];          // 다음 추천 권역 → 그 안 1순위 스팟
+  const ntTxt=ar?`<b>${N[ar.k].n}</b> → ${ar.top.sp} (약 ${ar.top.mins}분)`:'',ntSp=ar?ar.top.sp:null,ntK=ar?ar.k:null;
   if(remain>0){el.className='hold';el.innerHTML=`대기 한도 <b>${h.m}분</b> · 남은 시간 <b>${mmss(remain)}</b> <small>(${h.src})</small>`}
   else{
     el.className='hold over';
-    el.innerHTML=`⚠️ 한도 <b>${h.m}분</b> 초과 (+${mmss(-remain)})${nt?`<br>다음 추천: <b>${N[nt.k].spots[nt.j]}</b> (${N[nt.k].n}, 약 ${r1(nt.tm)}분)`:''}`;
+    el.innerHTML=`⚠️ 한도 <b>${h.m}분</b> 초과 (+${mmss(-remain)})${ntSp?`<br>다음 추천 권역: ${ntTxt}`:''}`;
     if(!a.warned){a.warned=true;save();try{navigator.vibrate&&navigator.vibrate([300,120,300])}catch(e){}
-      const msg=`⏰ 대기 한도 ${h.m}분이 지났어요`+(nt?`<br>다음 추천: <b>${N[nt.k].spots[nt.j]}</b> (${N[nt.k].n}, 약 ${r1(nt.tm)}분)`:'');
+      const msg=`⏰ 대기 한도 ${h.m}분이 지났어요`+(ntSp?`<br>다음 추천 권역: ${ntTxt}`:'');
       modal(`<div class="mm" style="font-size:16px">${msg}</div><div class="mb" style="flex-direction:column"><button class="ok" style="padding:18px;font-size:18px" onclick="mclose();skipNext()">다음 스팟 ▶</button><button style="padding:14px" onclick="mclose()">계속 대기 (탑승 기다림)</button></div>`);
       try{const s=new SpeechSynthesisUtterance('대기 한도 '+h.m+'분이 지났어요');s.lang='ko-KR';speechSynthesis.cancel();speechSynthesis.speak(s)}catch(e){}
     }
@@ -1070,7 +1086,7 @@ function locateNear(onPos,onFail){
   },{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
 }
 // 📍 내 위치에서 가까운 스팟 찾기: 지도(줌 12)·가까운 지역 목록을 지금 위치로 옮겨요.
-// 손님을 태우고 달리는 중(st.board)이어도 운행 시간은 끊지 않고, 대신 추천 스팟 Top 5를 지금 위치 기준으로 다시 잡아
+// 손님을 태우고 달리는 중(st.board)이어도 운행 시간은 끊지 않고, 대신 추천 권역·스팟을 지금 위치 기준으로 다시 잡아
 // 도착 전에 내릴 곳 주변에서 어디로 갈지 미리 정할 수 있게 해요. 운행을 끝낼 때는 운행 바의 📍 도착을 눌러요.
 function findNear(){
   if(!st.board){locateNear();return}
@@ -1080,7 +1096,7 @@ function findNear(){
     const g=areaOfPos(me[0],me[1]);
     fromSpot=null;                                 // 예전 탑승 스팟이 아니라 지금 자리 기준
     if(g&&g.k)from=g.k;                            // 인천 안이면 가장 가까운 권역, 시외(8km 밖)면 'out'
-    render();                                      // Top 5·지도 강조를 지금 위치 기준으로 다시 그림 (운행 바·타이머는 그대로)
+    render();                                      // 추천 권역·지도 강조를 지금 위치 기준으로 다시 그림 (운행 바·타이머는 그대로)
   });
 }
 function renderNear(){
@@ -2613,10 +2629,10 @@ function renderRoute(){
   });
   document.getElementById('arrows').innerHTML=ar;
   document.getElementById('nodes').innerHTML=Object.entries(N).map(([k,v])=>`<g class="node ${k===from?'from':''} ${tos.includes(k)?'to':''}" onclick="pick('${k}')">${circ(k,v)}<text x="${v.x}" y="${v.y-1}">${v.n}</text><text class="sp" x="${v.x}" y="${v.y+10}">${v.sp}</text></g>`).join('');
-  document.getElementById('hint').textContent=from==='out'?'시외'+(fromSpot?'('+fromSpot+')':'')+'에서 출발 중 · 아래 전체 스팟 목록에서 가려는 스팟을 고르세요':from?(recGpsFresh()&&!fromSpot?`📍 지금 위치(${N[from].n} 근처) 기준 → 아래 추천 스팟 Top 5에서 한 줄을 골라 ▶ 선택한 스팟으로 출발`:`${N[from].n}${fromSpot?'('+fromSpot+')':''} 도착 → 아래 추천 스팟 Top 5에서 한 줄을 골라 ▶ 선택한 스팟으로 출발`):'방금 손님을 내려준 지역을 누르세요';
+  document.getElementById('hint').textContent=from==='out'?'시외'+(fromSpot?'('+fromSpot+')':'')+'에서 출발 중 · 아래 전체 스팟 목록에서 가려는 스팟을 고르세요':from?(recGpsFresh()&&!fromSpot?`📍 지금 위치(${N[from].n} 근처) 기준 → 아래 추천 권역 3곳에서 권역을 고르고 그 안의 스팟을 누르면 출발해요`:`${N[from].n}${fromSpot?'('+fromSpot+')':''} 도착 → 아래 추천 권역 3곳에서 권역을 고르고 그 안의 스팟을 누르면 출발해요`):'방금 손님을 내려준 지역을 누르세요';
   const info=document.getElementById('info');
   info.style.display='none';
-  document.getElementById('cards').innerHTML=cardsHtml();   // 1. 구월 → 부평 같은 권역 이동 카드 대신 '다음 추천 스팟 Top 5'
+  document.getElementById('cards').innerHTML=cardsHtml();   // 손님을 내린 자리 기준 '다음 추천 권역 3곳 + 그 안 스팟'
   renderMap();   // 실제 도로 지도(Leaflet)도 같이 갱신
 }
 
