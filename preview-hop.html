@@ -628,7 +628,7 @@ const BASE={
  air:[['yeong',A,10,'하늘도시·운서 손님 (가까움)'],['cha',A,25,'복귀길 청라 방면 콜'],['jung',A,30,'복귀길 중구 신포·월미'],['song',[...H_NIGHT,...H_DAWN,...H_MORN],35,'송도 방면 (인천대교) · 공항 도착 손님 송도행 장거리']],
  eul:[['yeong',[...H_EVE1,...H_EVE2,...H_NIGHT,...H_DAWN],15,'운서·하늘도시 귀가 콜'],['air',[...H_MORN,...H_DAWN],20,'공항 이동'],['jung',H_NIGHT,30,'중구 방면 복귀'],['cha',[...H_NIGHT,...H_DAWN],35,'청라 방면 복귀']]
 };
-const KEY='taxiRouteMap_v2__preview';   // 미리보기 전용 키 — 승열님 실제 기록(taxiRouteMap_v2)은 안 건드려요
+const KEY='taxiRouteMap_v2__preview';   // 미리보기 전용 키 — 승열님 실제 기록은 안 건드려요
 let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 if(!st.votesAuto){st.votes={};st.votesAuto=1}  // 👍👎는 이제 자동 집계만: 기존 수동 투표 1회 초기화
 st.votes=st.votes||{};st.mine=st.mine||[];st.hide=st.hide||[];st.log=st.log||[];st.active=st.active||null;st.board=st.board||null;st.cfg=st.cfg||{};
@@ -1159,13 +1159,20 @@ function outHopHtml(){
         +`<div class="ohbar"><button type="button" class="mfnear ohgps" onclick="hopGps()">📍 내 위치 잡기</button></div>`;
     }else{
       const list=hopNearList(me.ll),hb=sel?hubBy(sel):null,far=hav(me.ll,INC_C)>12;
-      const lead=hb?hopCalc(me.ll,hb,rate):(list[0]||null);
-      body=`<div class="ohnote">${far?'지금 인천 밖이에요 — 여기서 갈 곳은 위 <b>🛣 거점 → 다음 목적지</b> 탭에서 보세요.'
-          :`${me.src}에서 시외 스팟까지 <b>빈차로</b> 달릴 때의 손해예요.`}</div>`
-        +(lead?`<div class="ohlead"><div class="ohlb">${me.src} → <b>${lead.n}</b> <small>${hb?'(위에서 고른 거점)':'(가장 가까운 시외 스팟)'}</small></div>`
-          +`<div class="ohlv">${lead.km}km · 약 ${lead.min}분 · 빈차 이동 손해 <b style="color:#ffd166">≈${won(lead.loss)}</b> <small>(추정)</small></div></div>`:'')
-        +`<div class="ohbar"><button type="button" class="mfnear ohgps" onclick="hopGps()">📍 내 위치 다시 잡기</button><span class="ohsp">거점을 누르면 위 '시외 거점'으로 골라져요</span></div>`
-        +list.map(x=>hopRow(x,sel,true)).join('');
+      // 고른 거점이 지금 내가 있는 자리면(0km) 맨 위 카드는 가장 가까운 시외 스팟으로 보여 줌
+      const atHub=!!(hb&&hav(me.ll,[hb[1],hb[2]])*1.3<0.3);
+      const lead=(hb&&!atHub)?hopCalc(me.ll,hb,rate):(list[0]||null);
+      if(far){
+        // 이미 인천 밖이면 '인천에서 시외로' 표는 의미가 없어요 — 있는 자리에서 갈 곳은 🛣 탭이에요
+        body=`<div class="ohnote">지금 인천 밖이에요 — <b>여기서 갈 곳은</b> 위 <b>🛣 거점 → 다음 목적지</b> 탭에서 보세요. 이 탭은 인천에서 시외로 나갈 때 쓰는 표예요.</div>`
+          +`<div class="ohbar"><button type="button" class="mfnear ohgps" onclick="hopGps()">📍 내 위치 다시 잡기</button></div>`;
+      }else{
+        body=`<div class="ohnote">${me.src}에서 시외 스팟까지 <b>빈차로</b> 달릴 때의 손해예요.</div>`
+          +(lead?`<div class="ohlead"><div class="ohlb">${me.src} → <b>${lead.n}</b> <small>${(hb&&!atHub)?'(위에서 고른 거점)':'(가장 가까운 시외 스팟)'}</small></div>`
+            +`<div class="ohlv">${lead.km}km · 약 ${lead.min}분 · 빈차 이동 손해 <b style="color:#ffd166">≈${won(lead.loss)}</b> <small>(추정)</small></div></div>`:'')
+          +`<div class="ohbar"><button type="button" class="mfnear ohgps" onclick="hopGps()">📍 내 위치 다시 잡기</button><span class="ohsp">거점을 누르면 위 '시외 거점'으로 골라져요</span></div>`
+          +list.map(x=>hopRow(x,sel,true)).join('');
+      }
     }
   }else{
     const src=hopNextSrc();
