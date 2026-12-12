@@ -485,6 +485,9 @@
   .btn2.addlog{background:#16301f;border-color:#2f7a52;color:#c8f7dd;font-weight:700;margin-top:0;margin-bottom:10px;padding:13px 10px;font-size:14px}
 </style>
 </head>
+<script>/* 미리보기 전용: 저장소를 메모리로 바꿔 승열님 실제 기록(localStorage)을 건드리지 않아요 */
+(function(){try{var m={};var api={getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){var ks=Object.keys(m);return ks[i]==null?null:ks[i]}};Object.defineProperty(api,'length',{get:function(){return Object.keys(m).length}});Object.defineProperty(window,'localStorage',{value:api,configurable:true});}catch(e){}})();
+</script>
 <body>
 <h1>🚕 지역별 이동경로 <small style="font-size:11px;color:var(--sub);font-weight:400">야간 17~09시</small></h1>
 <div class="tabs"><button id="tabR" onclick="setView('route')">경로</button><button id="tabS" onclick="setView('stats')">통계</button></div>
