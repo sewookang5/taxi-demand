@@ -2545,7 +2545,7 @@ function farePerMin(){
   const f=L.reduce((a,l)=>a+l.fare,0),m=L.reduce((a,l)=>a+rideOf(l),0);
   if(L.length>=3&&m>=10)return {v:f/m,src:'내 기록 '+L.length+'건 '+won(f)+' ÷ '+r1(m)+'분',cal:1};
   const e=estFare(10,Date.now(),false);
-  return {v:e.c.fare/10,src:'요금표 추정 (평균 '+r1(spdF())+'km/h·10분 '+won(e.c.fare)+' 기준)',cal:0};
+  return {v:e.c.fare/10,src:'요금표 기준 (평균 '+r1(spdF())+'km/h로 10분 ≈ '+won(e.c.fare)+')',cal:0};
 }
 function ledFillRide(){
   const g=id=>document.getElementById(id);
@@ -2998,9 +2998,9 @@ function agg(l){
   const T=wsum+rsum;                                                      // 둘을 합치면 다룬 시간(근무 시간 중 기록된 시간)
   const fl=l.filter(x=>x.fare!=null),fs=fl.reduce((a,x)=>a+x.fare,0);
   // 손님 대기 손실 = 대기 분 → 거리 → 요금표·할증(그 기록의 태운 시각 기준) 택시 요금 — 0분짜리 기록은 0원
-  const wloss=l.reduce((a,x)=>{const m=waitOf(x);return a+(m>0?estFare(m,x.t0,callOut(x)).c.fare:0)},0);
+  const wloss=l.reduce((a,x)=>{const m=waitOf(x);return a+(m>=1?estFare(m,x.t0,callOut(x)).c.fare:0)},0);
   // 손님 탐 수입 = 손님 탐 분 → 거리 → 택시 요금
-  const rmoney=rl.reduce((a,x)=>a+(rideOf(x)>0?estFare(rideOf(x),x.t0,callOut(x)).c.fare:0),0);
+  const rmoney=rl.reduce((a,x)=>a+(rideOf(x)>=1?estFare(rideOf(x),x.t0,callOut(x)).c.fare:0),0);
   const km=l.reduce((a,x)=>a+kmOf(x),0);
   const calls=l.filter(x=>kindOf(x)==='call').length,hails=l.filter(x=>kindOf(x)==='hail').length,rides=l.filter(x=>kindOf(x)==='ride').length;
   return {n,ok,calls,hails,rides,per:ok?T/ok:null,rate:n?ok/n:0,wt:n?wsum/n:null,fare:fs,nf:fl.length,avgFare:fl.length?fs/fl.length:null,hourly:(fs&&T>=3)?fs/(T/60):null,wloss,km,
@@ -3096,7 +3096,7 @@ function placeTxt(l){
 function recBrief(l){
   const r=rideOf(l);
   return placeTxt(l)+' · 손님 대기 '+r1(waitOf(l))+'분'
-    +(l.ok?(' · 손님 탐 '+(r!=null?r1(r)+'분'+(l.rideEst?'≈':''):'기록 없음')):' · 못 잡음')
+    +(l.ok?(' · 손님 탐 '+(r!=null?(l.rideEst?'≈':'')+r1(r)+'분':'기록 없음')):' · 못 잡음')
     +(l.movingCall?' · 🚗 이동 중 콜':'');
 }
 // 기다린 자리(콜을 잡은 자리)별로 묶어요. 건수·👍/👎는 전부, 대기 평균은 실제로 기다린 기록만.
@@ -3129,7 +3129,7 @@ function lossBox(L,T,slName){
   const perMin=Math.round(cxFpGet().per*spdF()/60/10)*10;           // 기본요금을 뺀 한계 단가: km당 요금 × 1분 거리
   let h=`<div class="wcard"><div class="wch">💸 손님 대기 손실 <small>${statRangeLbl()} · ${slName} · 평균속도 ${spd}km/h로 환산한 택시 요금 기준</small></div>`
     +`<div class="wcbig">${won(T.wloss)}</div>`
-    +`<div class="wctime"><span>⏳ 손님 대기<b>${dur(T.wsum)}</b></span><small>🙋 손님 탐 <b>${T.rn?dur(T.rsum):'-'}</b> · 둘을 합치면 <b>${dur(T.total)}</b> · 기록당 평균 대기 <b>${T.wt!=null?r1(T.wt)+'분':'-'}</b></small></div>`
+    +`<div class="wctime"><span>⏳ 손님 대기 <b>${dur(T.wsum)}</b></span><small>🙋 손님 탐 <b>${T.rn?dur(T.rsum):'-'}</b> · 둘을 합치면 <b>${dur(T.total)}</b> · 기록당 평균 대기 <b>${T.wt!=null?r1(T.wt)+'분':'-'}</b></small></div>`
     +`<div class="wcmeta"><span style="white-space:nowrap">1분 ≈ ${kmPer}km · 약 ${won(perMin)}</span>`
     +(top?` · 가장 오래 <b>${placeLbl(top.k,top.sp)}</b> ${r1(top.w/top.wn)}분`:'')+`</div>`
     +`<div class="wcv"><span>🙋 손님 탐 수입 <b class="gv">${T.rn?won(T.rmoney):'-'}</b></span><small>${T.rn?`손님 탐 ${dur(T.rsum)} → 거리 → 요금 기준<br>${T.rn}건 계산`:(T.ok?'손님 탐 시간 기록 없음 · 도착을 누르면 쌓여요':'아직 태운 기록이 없어요')}</small></div>`
