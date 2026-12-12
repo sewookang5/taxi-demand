@@ -114,8 +114,12 @@
   .active.ride{background:#10281b;border-color:var(--g)}.active.ride .tm{color:var(--g)}
   .active .tm{font-size:22px;font-weight:700;color:var(--ac);margin:2px 0 8px;font-variant-numeric:tabular-nums}
   .active .bt{display:flex;gap:6px;flex-wrap:wrap}
-  .active button{flex:1;min-width:90px;padding:10px;border:0;border-radius:8px;font-size:14px;font-weight:700;background:var(--ac);color:#111}
-  .active button.g{background:var(--g)}.active button.r{background:var(--r);color:#fff}.active button.x{background:#3a2f1a;color:var(--sub);font-weight:400;flex:0 0 auto}
+  .active .bt>small{display:contents}   /* 안내문 small이 닫히지 않은 경우에도 버튼이 flex 항목으로 놓이게 */
+  /* 버튼 너비 4:4:2 — 크로미움 flex는 내용 폭에 끌려 정확히 4:4:2가 안 나와서 그리드로 잡아요 */
+  .active .bt:has(button.r){display:grid;grid-template-columns:4fr 4fr 2fr}
+  .active .bt:has(button.x):not(:has(button.r)){display:grid;grid-template-columns:4fr 2fr}
+  .active button{flex:4;min-width:0;padding:10px;border:0;border-radius:8px;font-size:14px;font-weight:700;background:var(--ac);color:#111;white-space:nowrap}
+  .active button.g{background:var(--g)}.active button.r{background:var(--r);color:#fff}.active button.x{background:#3a2f1a;color:var(--sub);font-weight:400;flex:2}
   .cards{margin-top:10px;display:flex;flex-direction:column;gap:8px}
   .rc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
   .rc .t{font-size:15px;font-weight:700}.rc .t b{color:var(--g)}
