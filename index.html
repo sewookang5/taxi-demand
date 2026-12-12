@@ -2388,7 +2388,7 @@ function mfStart(){
   toast('🚕 출발했어요 · 타이머를 시작했어요');
   // 맨 위로는 애니메이션 없이 즉시: 아래에서 네이버지도로 넘어가면 smooth 이동이 중간에 끊겨요
   try{window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}catch(e){}
-  if(autoNav()&&outTo){st.active.navSpot=outTo;save();setTimeout(()=>{location.href=navUrl(outTo,true)},350)}
+  if(autoNav()&&outTo){st.active.navSpot=outTo;save();setTimeout(()=>{if(navOnce())location.href=navUrl(outTo,true)},350)}
 }
 function pickStage(i){const s=N[from].spots[i];stage=stage===s?null:s;render()}
 function startStage(){
@@ -2544,18 +2544,25 @@ function scrollTop(){
   try{window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}catch(e){}
 }
 // 출발하면 네이버지도 내비게이션이 목표 스팟으로 자동으로 켜져요(설정에서 끌 수 있음)
+// 사파리 "네이버지도를 여시겠습니까?" 팝업이 짧은 시간에 두 번 겹치지 않게 — 1.5초 안에 다시 부르면 건너뜀
+let _lastNavAt=0;
+function navOnce(){
+  const now=Date.now();
+  if(now-_lastNavAt<1500)return false;      // 출발을 연달아 눌러도 내비는 한 번만 열어요
+  _lastNavAt=now;return true;
+}
 function navForTrip(a){
   if(!autoNav()||!a||!a.to)return;
   const to=a.to;
   if(to==='out'){                                     // 인천 밖: 직접 입력한 곳이 있으면 검색으로 안내
-    if(a.toSpot&&a.toSpot.trim()){a.navSpot=a.toSpot;save();setTimeout(()=>{location.href=navUrl(a.toSpot,true)},350)}
+    if(a.toSpot&&a.toSpot.trim()){a.navSpot=a.toSpot;save();setTimeout(()=>{if(navOnce())location.href=navUrl(a.toSpot,true)},350)}
   }else{
     const t=(topSpots(to,99)||[]).filter(x=>x.k===to)[0];
     const sp=a.toSpot||(t&&N[t.k]&&N[t.k].spots[t.j])||N[to].spots[0]||null;
     const ll=sp?SPOT_LL[sp]:null;
     const url=ll?navUrl(sp):(LL[to]?navUrlAt(N[to].n,LL[to]):null);
     a.navSpot=sp||null;save();
-    if(url)setTimeout(()=>{location.href=url},350);
+    if(url)setTimeout(()=>{if(navOnce())location.href=url},350);
   }
 }
 // 📍 도착: 손님을 내린 자리예요. 운행 중이면 손님 탐 시간을 저장하고, 그 순간부터 빈차 '손님 대기'가 시작돼요.
@@ -2716,7 +2723,7 @@ function naverUrl(){
   if(/Android/i.test(navigator.userAgent))return `intent://navigation?appname=${app}#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;end`;
   return `nmap://navigation?appname=${app}`;
 }
-function openNaver(){location.href=naverUrl()}
+function openNaver(){if(navOnce())location.href=naverUrl()}
 // 콜(앱·무전 호출) / 길손님(길에서 잡은 손님)을 나눠서 기록. 시외는 길손님 영업불가라 버튼을 숨김
 function caught(kind,en){if(!st.active)return;finish(true,!!en,null,Date.now(),kind);if(autoNav())openNaver()}
 function askFare(en){caught('call',en)}
