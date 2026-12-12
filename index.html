@@ -933,8 +933,15 @@ function outHopOrigin(){
   const hb=b.sp?hubBy(b.sp):null;
   if(hb)return {ll:[hb[1],hb[2]],src:hb[0],out:true};      // 방금 내린 곳이 HUBS 거점(부천역·서울 강남 등)
   const o=recOrigin(b.fr,b.sp);
-  const out=(b.fr==='out')||(o?hav(o,INC_C)>12:false);       // 인천 중심에서 12km 밖이면 시외로 봄
-  return {ll:o,src:b.sp||(b.fr&&N[b.fr]?N[b.fr].n:'')||'지금 자리',out:out};
+  if(o){
+    const out=(b.fr==='out')||hav(o,INC_C)>12;              // 인천 중심에서 12km 밖이면 시외로 봄
+    return {ll:o,src:b.sp||(b.fr&&N[b.fr]?N[b.fr].n:'')||'지금 자리',out:out};
+  }
+  if(b.fr!=='out')return null;                             // 인천 안에서 좌표를 모르면 이 상자는 안 띄어요
+  // 시외인데 GPS도 스팟 좌표도 없을 때: 마지막으로 내린(또는 출발한) 시외 거점으로 계산
+  const last=st.log.slice().sort((x,y)=>(y.t0||0)-(x.t0||0));
+  for(const l of last){const nm=hubBy(l.toSpot)||hubBy(l.fromSpot);if(nm)return {ll:[nm[1],nm[2]],src:nm[0]+' (마지막 시외 기록)',out:true}}
+  return {ll:null,src:'',out:true};
 }
 // 그 거점에서 내가 콜을 기다렸던 기록(성사율·평균 대기) — 기록이 2건 이상이면 색을 붙여요
 function hubRecStat(nm){
@@ -954,7 +961,9 @@ function outHopList(o){
 }
 function outHopHtml(){
   const o=outHopOrigin();
-  if(!o||!o.ll)return '';
+  if(!o)return '';
+  if(!o.ll)return `<details class="outbx" open><summary>🛣 시외 다음 목적지 <small>거리·이동 손실</small></summary>`
+    +`<div class="ohfoot">📍 내 위치에서 가까운 스팟 찾기를 누르면 지금 자리 기준으로 서울·경기 주요 스팟까지 거리·손실을 계산해요. 시외 거점(예: 부천역)을 골라 출발한 경우에는 그 거점 기준으로 보여 줘요.</div></details>`;
   const rate=hrRate(),list=outHopList(o.ll);
   const rows=list.map(x=>{
     const loss=Math.round(x.min/60*rate/100)*100;                 // 100원 단위로 반올림한 추정 금액
