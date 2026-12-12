@@ -1164,9 +1164,9 @@ function outHopHtml(){
       const lead=hb?hopCalc(me.ll,hb,rate):(list[0]||null);
       const atHub=!!(hb&&lead&&lead.km<0.3);   // 고른 거점 자리에 지금 서 있으면 0km 숫자 대신 그 사실을 적어요
       body=`<div class="ohnote">기준: <b>${me.src}</b> · 이 자리에서 시외 스팟까지 <b>빈차로</b> 달릴 때의 손해예요.</div>`
-        +`<div class="ohbar"><button type="button" class="mfnear ohgps" onclick="hopGps()">📍 내 위치 다시 잡기</button><span class="ohsp">거점을 누르면 위 '시외 거점'으로 골라져요</span></div>`
         +(lead?`<div class="ohlead"><div class="ohlb">${me.src} → <b>${lead.n}</b> <small>${hb?'(고른 거점)':'(가장 가까운 시외 스팟)'}</small></div>`
           +`<div class="ohlv">${atHub?'지금 이 거점에 있어요 · 이동 손해 없음':`${lead.km}km · 약 ${lead.min}분 · 빈차 이동 손해 <b style="color:#ffd166">≈${won(lead.loss)}</b> <small>(추정)</small>`}</div></div>`:'')
+        +`<div class="ohbar"><button type="button" class="mfnear ohgps" onclick="hopGps()">📍 내 위치 다시 잡기</button><span class="ohsp">거점을 누르면 위 '시외 거점'으로 골라져요</span></div>`
         +list.map(x=>hopRow(x,sel,true)).join('');
     }
   }else{
