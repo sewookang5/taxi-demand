@@ -128,7 +128,7 @@
   .nrhead small{display:block;color:var(--sub);font-weight:400;font-size:11px;margin-top:1px}
   .nrtip{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:14px;font-size:13px;color:var(--sub);line-height:1.55}
   .nrtip b{color:var(--tx)}
-  /* 권역 카드 + 세부 스팟: 권역을 먼저 고르고 스팟을 누르면 바로 출발 */
+  /* 권역 카드 + 세부 스팟: 권역을 고르고 스팟을 눌러 선택한 뒤 카드 맨 아래 ▶ 출발 하나로 출발 */
   .nrbx{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 10px 9px}
   .nrbx .nrhead{margin:0 0 6px}
   .nrrows{display:flex;flex-direction:column;gap:4px}
@@ -1248,7 +1248,7 @@ function updateHold(){
   const m=(Date.now()-(a.t0||Date.now()))/60000;
   if(tc)tc.innerHTML=`💸 손님 대기 ${dur(m)} 환산 <b>약 ${won(m*hrRate()/60)}</b> <small>(시간당 ${won(hrRate())} · ${hrLossSrc()}${multTag()} 기준)</small>`;
   if(!el)return;
-  if(!a.to){el.className='hold';el.innerHTML='🎯 아래 카드에서 스팟을 누르면 목표로 잠혀요 (목표를 정하면 대기 한도를 알려 드려요)';return}
+  if(!a.to){el.className='hold';el.innerHTML='🎯 아래 카드에서 스팟을 고르고 ▶ 출발을 누르면 목표로 잡혀요 (목표를 정하면 대기 한도를 알려 드려요)';return}
   const h=holdLimit(a.to,a.toSpot),remain=h.m*60000-(Date.now()-(a.t0||Date.now()));
   const ar=nextAreaRecs(a.to,a.toSpot,2)[0];          // 다음 추천 권역 → 그 안 1순위 스팟
   const ntTxt=ar?`<b>${N[ar.k].n}</b> → ${ar.top.sp} (약 ${ar.top.mins}분)`:'',ntSp=ar?ar.top.sp:null,ntK=ar?ar.k:null;
@@ -2596,7 +2596,7 @@ function rideEnd(){
   return e;
 }
 // 빈차 손님 대기 시작: 지금 자리(30초 안에 받은 GPS → 없으면 방금 내린 자리)부터 시간이 흘러요.
-// 목표 스팟은 나중에 카드에서 누르면 그때 붙고, 대기 시작 시각은 그대로예요.
+// 목표 스팟은 나중에 카드에서 고르고 ▶ 출발을 누르면 그때 붙고, 대기 시작 시각은 그대로예요.
 function startEmptyWait(e){
   if(st.active)return st.active;
   const now=Date.now(),g=freshPos(),at=g?areaOfPos(g.lat,g.lng):null;
