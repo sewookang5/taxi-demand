@@ -357,6 +357,34 @@
   .br .bar i{display:block;height:100%;border-radius:5px}
   .br .bs{font-size:11px;color:var(--sub)}.br .bs u{color:var(--r);text-decoration:none}
   .empty{color:var(--sub);font-size:13px;padding:20px 0;text-align:center}
+  /* ✏️ 기록 수정 · ➕ 기록 추가 — 운전 중 한 손으로 쓰기 쉽게 큰 칸·큰 버튼 */
+  .mdlb.scroll{max-height:90vh;overflow:auto;-webkit-overflow-scrolling:touch}
+  .led .lhd{font-size:16px;font-weight:800;margin-bottom:2px}
+  .led .lsub{font-size:11.5px;color:var(--sub);margin-bottom:8px;line-height:1.45}
+  .led label{display:block;font-size:11.5px;color:var(--sub);margin:8px 0 4px;font-weight:600}
+  .led label small{font-weight:400;color:#71849a;font-size:10.5px}
+  .led .l2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .led .l2>div{min-width:0}
+  .led input,.led select{width:100%;padding:11px 8px;border-radius:9px;border:1px solid var(--line);background:#101a24;color:var(--tx);font-size:16px;font-family:inherit}
+  .led select{-webkit-appearance:none;appearance:none}
+  .led input[type=time],.led input[type=date]{font-variant-numeric:tabular-nums}
+  .led .okb{display:flex;gap:8px;margin-top:2px}
+  .led .okb button{flex:1;padding:14px 0;border-radius:10px;border:1px solid var(--line);background:#101a24;color:var(--sub);font-size:14.5px;font-weight:700;font-family:inherit}
+  .led .okb button.on{background:var(--g);border-color:var(--g);color:#07210f}
+  .led .okb button.no.on{background:var(--r);border-color:var(--r);color:#fff}
+  .led .enr{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--tx);font-weight:600;line-height:1.3}
+  .led .enr input{width:22px;height:22px;padding:0;flex:0 0 auto}
+  .led .calc{font-size:12.5px;color:var(--tx);background:#0e1620;border:1px solid var(--line);border-radius:9px;padding:9px 10px;margin-top:10px;line-height:1.5}
+  .led .calc b{color:var(--ac);font-size:14px}
+  .led .calc .bad{color:#ffb3b7}
+  .led .save{width:100%;margin-top:14px;padding:17px;border:0;border-radius:11px;background:var(--ac);color:#111;font-size:17px;font-weight:800;font-family:inherit}
+  .led .save:active{filter:brightness(.93)}
+  .led .sub2{display:flex;gap:8px;margin-top:8px}
+  .led .sub2 button{flex:1;padding:13px;border-radius:10px;border:1px solid var(--line);background:#101a24;color:var(--sub);font-size:13.5px;font-family:inherit}
+  .led .sub2 button.delb{color:#ffb3b7;border-color:#5b2a2a}
+  .daylist button.ed{color:var(--ac);font-weight:700;font-size:12.5px;padding:3px 7px}
+  .daylist span.f{cursor:pointer}
+  .btn2.addlog{background:#16301f;border-color:#2f7a52;color:#c8f7dd;font-weight:700;margin-top:0;margin-bottom:10px;padding:13px 10px;font-size:14px}
 </style>
 </head>
 <body>
@@ -365,7 +393,7 @@
 <div id="activeBar"></div>
 
 <div id="viewRoute">
-  <div class="bk" style="margin:0 0 8px;grid-template-columns:1fr"><button style="padding:12px 4px;font-size:14px" onclick="findNear()">📍 내 위치에서 가까운 스팟 찾기</button></div>
+  <div class="bk" style="margin:0 0 8px;grid-template-columns:1fr auto"><button style="padding:12px 4px;font-size:14px" onclick="findNear()">📍 내 위치에서 가까운 스팟 찾기</button><button style="padding:12px 12px;font-size:14px" onclick="openLogAdd()">➕ 기록 추가</button></div>
   <div id="nearBox"></div>
   <div class="slots" id="slots"></div>
   <div class="ctl" id="ctl"></div>
@@ -437,7 +465,7 @@
 <script>
 // ---- 앱 내 팝업 (일부 화면에서는 alert/confirm/prompt 가 막혀서 직접 구현) ----
 let _mcb=null;
-function modal(html){let o=document.getElementById('mdl');if(!o){o=document.createElement('div');o.id='mdl';o.className='mdl';document.body.appendChild(o)}o.innerHTML='<div class="mdlb">'+html+'</div>';o.style.display='flex'}
+function modal(html,cls){let o=document.getElementById('mdl');if(!o){o=document.createElement('div');o.id='mdl';o.className='mdl';document.body.appendChild(o)}o.innerHTML='<div class="mdlb'+(cls?' '+cls:'')+'">'+html+'</div>';o.style.display='flex'}
 function mclose(){const o=document.getElementById('mdl');if(o)o.style.display='none'}
 function mrun(){const f=_mcb;_mcb=null;mclose();if(f)f()}
 function ask(msg,yes){_mcb=yes;modal('<div class="mm">'+msg+'</div><div class="mb"><button onclick="mclose()">아니요</button><button class="ok" onclick="mrun()">예</button></div>')}
@@ -2289,6 +2317,180 @@ const hailOk=a=>a.to!=='out'&&a.from!=='out'; // 요금 입력 생략 (예전 �
 function fareBack(){if(!st.active)return;st.active.askFare=null;save();render()}
 function fareDone(v){const a=st.active;if(!a||!a.askFare)return;const {en,at}=a.askFare;finish(true,en,v,at)}
 function delLog(id){if(st.board&&st.board.id===id)st.board=null;st.log=st.log.filter(l=>l.id!==id);save();render()}
+// ---- ✏️ 기록 고치기 · ➕ 빠진 기록 추가 ----
+// 손님을 태우고 내릴 때 버튼을 놓치면 기록이 틀어져요. 그때 기록 목록의 [수정]을 눌러
+// 출발·도착·탑승·하차 시각과 구간·요금을 직접 고치거나, 아예 없는 기록을 직접 넣습니다.
+// 이동·대기·운행 시간은 넣은 시각에서 다시 계산하고(자정을 넘기면 다음 날로 봐요), 통계는 저장된 기록 그대로 다시 계산돼요.
+let ledId=null,ledOK=1,ledEN=0,_led={valid:false,err:''};
+function hm2m(v){const p=String(v==null?'':v).split(':');const h=parseInt(p[0],10),m=parseInt(p[1],10);if(!(h>=0&&h<24&&m>=0&&m<60))return null;return h*60+m}
+function m2hm(m){m=((Math.round(m)%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)}
+function ledDayStart(s){const p=String(s||'').split('-');if(p.length!==3)return null;const t=new Date(+p[0],+p[1]-1,+p[2]).getTime();return isFinite(t)?t:null}
+function ledAreas(sel){
+  return '<option value="">권역 선택</option>'+Object.keys(N).map(k=>`<option value="${k}"${k===sel?' selected':''}>${N[k].n}</option>`).join('')
+    +'<option value="out"'+(sel==='out'?' selected':'')+'>시외 (인천 밖)</option>';
+}
+function ledSpotHTML(area,val,id){
+  const v=val==null?'':String(val);
+  if(area==='out')return `<input id="${id}" type="text" value="${v.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" placeholder="예: 부천역, 서울 강남" autocomplete="off">`;
+  if(!area)return `<select id="${id}" disabled><option value="">권역 먼저</option></select>`;
+  const sps=(N[area]&&N[area].spots)||[];
+  return `<select id="${id}"><option value="">스팟 없음 (권역만)</option>`+sps.map(s=>`<option value="${s.replace(/"/g,'&quot;')}"${s===v?' selected':''}>${s}</option>`).join('')+'</select>';
+}
+function ledAreaChg(w){
+  const ar=document.getElementById('led'+w+'Area'),wrap=document.getElementById('led'+w+'SpotWrap');
+  if(!ar||!wrap)return;
+  wrap.innerHTML=ledSpotHTML(ar.value,'','led'+w+'Spot');
+}
+function ledSpotVal(w){const el=document.getElementById('led'+w+'Spot');if(!el)return null;const v=String(el.value||'').trim();return v||null}
+function ledCntOpts(sel){
+  return '<option value="">자동 (도착 권역)</option>'+Object.keys(N).map(k=>`<option value="${k}"${k===sel?' selected':''}>${N[k].n}</option>`).join('')
+    +'<option value="out"'+(sel==='out'?' selected':'')+'>시외</option>';
+}
+function ledSetOk(v){ledOK=v?1:0;ledPaint();ledCalc()}
+function ledSetEn(v){ledEN=v?1:0;ledPaint();ledCalc()}
+function ledPaint(){
+  const o=document.getElementById('ledBok'),n=document.getElementById('ledBno'),en=document.getElementById('ledEN');
+  if(o)o.className=ledOK?'on':'';
+  if(n)n.className='no'+(ledOK?'':' on');
+  if(en)en.checked=!!ledEN;
+  const lb=document.getElementById('ledEndLb');
+  if(lb)lb.innerHTML=ledOK?'탑승 시각 <small>(대기 끝)</small>':'못 잡음 누른 시각';
+  const dcell=document.getElementById('ledDropCell');
+  if(dcell)dcell.style.display=ledOK?'':'none';
+  const t1cell=document.getElementById('ledT1Cell');
+  if(t1cell)t1cell.style.display=ledEN?'none':'';
+}
+// 입력한 시각을 실제 시각(ms)으로: 자정을 넘기면 다음 날로 넘겨요
+function ledRead(){
+  const g=id=>document.getElementById(id);
+  const d0=ledDayStart(g('ledDate')&&g('ledDate').value);
+  const m0=hm2m(g('ledT0')&&g('ledT0').value);
+  const m1=hm2m(g('ledT1')&&g('ledT1').value);
+  const me=hm2m(g('ledEnd')&&g('ledEnd').value);
+  const mdr=g('ledDrop')?hm2m(g('ledDrop').value):null;
+  const r={valid:false,err:'',t0:null,t1:null,travel:null,wait:null,ride:null};
+  if(d0==null){r.err='날짜를 넣어 주세요';return r}
+  if(m0==null){r.err='출발 시각을 넣어 주세요';return r}
+  if(me==null){r.err=(ledOK?'탑승':'못 잡음 누른')+' 시각을 넣어 주세요';return r}
+  let ep=me;while(ep<m0)ep+=1440;            // 탑승(결과) 시각 — 출발보다 이르면 다음 날
+  let t1m=null;
+  if(m1!=null){t1m=m1;while(t1m<m0)t1m+=1440}
+  if(!ledEN){
+    if(t1m==null){r.err='도착 시각을 넣어 주세요';return r}
+    if(ep<t1m)ep+=1440;                     // 탑승(결과) 시각이 도착보다 이르면 다음 날
+  }
+  r.t0=d0+m0*60000;
+  r.t1=(ledEN||t1m==null)?null:d0+t1m*60000;
+  r.travel=ledEN?(ep-m0):(t1m-m0);
+  r.wait=ledEN?0:(ep-t1m);
+  if(r.travel<0||r.wait<0){r.err='시각 순서를 확인해 주세요 (출발 → 도착 → 탑승)';return r}
+  if(ledOK&&mdr!=null){
+    let dr=mdr;while(dr<ep)dr+=1440;
+    r.ride=dr-ep;
+  }else r.ride=null;
+  r.valid=true;r.en=!!ledEN;
+  return r;
+}
+function ledCalc(){
+  const el=document.getElementById('ledCalc');
+  _led=ledRead();
+  if(!el)return;
+  if(!_led.valid){el.innerHTML='<span class="bad">'+(_led.err||'시각을 확인해 주세요')+'</span>';return}
+  let h='이동 <b>'+r1(_led.travel)+'분</b> · 대기 <b>'+r1(_led.wait)+'분</b>';
+  if(ledOK)h+=_led.ride!=null?' · 운행 <b>'+r1(_led.ride)+'분</b>':' · <span style="color:var(--sub)">운행 기록 없음 (하차 시각 비움)</span>';
+  if(_led.travel>240||(_led.ride!=null&&_led.ride>RIDE_MAX))h+='<br><span class="bad">⚠️ 시각이 너무 길어요 — 날짜·시각을 다시 확인해 주세요</span>';
+  el.innerHTML=h;
+}
+function ledForm(l){
+  const isNew=!l;
+  const dt=l&&l.t0!=null?dateKey(l.t0):dateKey(Date.now());
+  let t0,t1,en,dr;
+  if(l&&l.t0!=null){
+    t0=hhmm(l.t0);
+    const tr=Math.max(0,Math.round(l.travel||0)),wt=Math.max(0,Math.round(l.wait||0));
+    t1=l.t1!=null?hhmm(l.t1):m2hm(hm2m(t0)+tr);
+    en=m2hm(hm2m(t1)+wt);
+    dr=(l.ok&&l.ride!=null)?m2hm(hm2m(en)+Math.round(l.ride)):'';
+  }else{
+    const now=new Date(),nm=now.getHours()*60+now.getMinutes();
+    t0=m2hm(nm-30);t1=m2hm(nm-15);en=m2hm(nm);dr='';
+  }
+  const fromK=l?l.from:'';
+  const toK=l?l.to:'';
+  return `<div class="led">
+    <div class="lhd">${isNew?'➕ 빠진 기록 추가':'✏️ 기록 고치기'}</div>
+    <div class="lsub">${isNew?'버튼을 놓쳐 기록이 없을 때 직접 넣어요.':'놓친 시각·구간·운행 시간을 고쳐요.'} 이동·대기·운행은 넣은 시각에서 다시 계산해요.</div>
+    <label>날짜</label><input id="ledDate" type="date" value="${dt}" oninput="ledCalc()">
+    <div class="l2" style="margin-top:0">
+      <div><label>출발 시각</label><input id="ledT0" type="time" value="${t0}" oninput="ledCalc()"></div>
+      <div id="ledT1Cell"><label>도착 시각 <small>(대기 시작)</small></label><input id="ledT1" type="time" value="${t1}" oninput="ledCalc()"></div>
+    </div>
+    <label>결과</label>
+    <div class="okb"><button type="button" id="ledBok" class="${ledOK?'on':''}" onclick="ledSetOk(1)">🙋 손님 태움</button><button type="button" id="ledBno" class="no${ledOK?'':' on'}" onclick="ledSetOk(0)">❌ 못 잡음</button></div>
+    <label class="enr"><input id="ledEN" type="checkbox" ${ledEN?'checked':''} onchange="ledSetEn(this.checked)">가는 길에 잡음 (도착 전에 태움)</label>
+    <div class="l2">
+      <div><label id="ledEndLb">${ledOK?'탑승 시각 <small>(대기 끝)</small>':'못 잡음 누른 시각'}</label><input id="ledEnd" type="time" value="${en}" oninput="ledCalc()"></div>
+      <div id="ledDropCell"><label>하차 시각 <small>(완료)</small></label><input id="ledDrop" type="time" value="${dr}" oninput="ledCalc()"></div>
+    </div>
+    <div class="calc" id="ledCalc"></div>
+    <div class="l2">
+      <div><label>출발 권역</label><select id="ledFromArea" onchange="ledAreaChg('From')">${ledAreas(fromK)}</select></div>
+      <div><label>도착 권역</label><select id="ledToArea" onchange="ledAreaChg('To')">${ledAreas(toK)}</select></div>
+    </div>
+    <div class="l2">
+      <div><label>출발 스팟</label><div id="ledFromSpotWrap">${ledSpotHTML(fromK,l?l.fromSpot:null,'ledFromSpot')}</div></div>
+      <div><label>도착 스팟</label><div id="ledToSpotWrap">${ledSpotHTML(toK,l?l.toSpot:null,'ledToSpot')}</div></div>
+    </div>
+    <div class="l2">
+      <div><label>요금 (원)</label><input id="ledFare" type="number" inputmode="numeric" value="${l&&l.fare!=null?l.fare:''}" placeholder="비우면 없음"></div>
+      <div><label>📌 콜 잡힌 자리</label><select id="ledCnt">${ledCntOpts(l&&l.cnt?l.cnt:'')}</select></div>
+    </div>
+    <button class="save" onclick="ledSave()">💾 저장</button>
+    <div class="sub2"><button onclick="mclose()">닫기</button>${isNew?'':'<button class="delb" onclick="ledDel()">🗑 이 기록 삭제</button>'}</div>
+  </div>`;
+}
+function openLed(l){
+  ledId=l?l.id:null;ledOK=l?(l.ok?1:0):1;ledEN=l?(l.enroute?1:0):0;
+  modal(ledForm(l),'scroll');
+  ledPaint();ledCalc();
+}
+function openLogEdit(id){
+  const l=st.log.filter(x=>x.id===id)[0];
+  if(!l){toast('기록을 찾지 못했어요');return}
+  openLed(l);
+}
+function openLogAdd(){openLed(null)}
+function ledDel(){
+  const id=ledId;if(id==null)return;
+  ask('이 기록을 지울까요?',()=>{delLog(id);mclose()});
+}
+function ledSave(){
+  ledCalc();
+  const c=_led,g=id=>document.getElementById(id);
+  if(!c||!c.valid){toast((c&&c.err)||'시각을 확인해 주세요');return}
+  const fromK=g('ledFromArea').value,toK=g('ledToArea').value;
+  if(!fromK||!toK){toast('출발·도착 권역을 골라 주세요');return}
+  const fromSpot=ledSpotVal('From'),toSpot=ledSpotVal('To');
+  const fareV=parseFloat(g('ledFare').value),fare=(ledOK&&fareV>0)?Math.round(fareV):null;
+  const isNew=ledId==null;
+  let l=isNew?null:st.log.filter(x=>x.id===ledId)[0];
+  if(!isNew&&!l){toast('기록을 찾지 못했어요');return}
+  if(isNew){let id=Date.now();while(st.log.some(x=>x.id===id))id++;l={id:id,est:(fromK!=='out'&&toK!=='out')?(estMin(fromK,toK)||null):null}}
+  const prevCnt=l.cnt||null,prevCntSpot=l.cntSpot||null;
+  l.date=dateKey(c.t0);l.t0=c.t0;l.t1=c.t1;l.slot=slotOf(new Date(c.t0).getHours());
+  l.from=fromK;l.to=toK;l.fromSpot=fromSpot;l.toSpot=toSpot;
+  l.ok=!!ledOK;l.enroute=!!ledEN;l.travel=c.travel;l.wait=c.wait;
+  l.ride=ledOK?c.ride:null;l.fare=fare;l.kind=ledOK?(l.kind||'call'):null;
+  const cntV=g('ledCnt').value;
+  if(cntV){l.cnt=cntV;l.cntSpot=(cntV===prevCnt)?prevCntSpot:null;}
+  else{l.cnt=ledEN?fromK:toK;l.cntSpot=ledEN?fromSpot:toSpot;l.cntSrc=null}
+  if(isFinite(l.travel)&&l.travel>=0){const e=estFare(l.travel,l.t0,fromK==='out'||toK==='out');l.kmEst=e.km;l.fareEst=e.c.fare}
+  else{l.kmEst=null;l.fareEst=null}
+  if(isNew)st.log.push(l);
+  if(st.board&&st.board.id===l.id&&l.ride!=null)st.board=null;   // 운행 시간을 직접 넣었으면 운행 타이머는 끔
+  save();mclose();render();
+  toast((isNew?'➕ 기록 추가':'✏️ 수정')+' 완료 · '+N[fromK].n+'→'+N[toK].n+' · 이동 '+r1(l.travel)+'분'+(l.ok?(' · '+(l.ride!=null?'운행 '+r1(l.ride)+'분':'운행 기록 없음')):' · 못 잡음'));
+}
 function mmss(ms){const s=Math.floor(ms/1000);return pad(Math.floor(s/60))+':'+pad(s%60)}
 
 function renderActive(){
@@ -2637,7 +2839,7 @@ function renderOutStats(){
       return `<tr><td class="l">${k}</td><td>${l.length}</td><td>${r1(tv)}분</td><td>👍${ok} 👎${l.length-ok}</td></tr>`}).join('')+`</table>`;
   }
   // 최근 기록
-  h+=`<h2>🕘 최근 시외 기록 (${statRangeLbl()})</h2><div class="daylist" style="display:block">`+O.slice().sort((a,b)=>b.t0-a.t0).slice(0,15).map(l=>`<div><span>${recDate(l).slice(5)} ${INC_D[recDow(l)]} ${hhmm(l.t0)}${dropTail(l)}</span><span class="f">${l.from==='out'?(l.fromSpot||'시외'):N[l.from].n}→${l.to==='out'?(l.toSpot||'시외'):N[l.to].n+(l.toSpot?'('+l.toSpot+')':'')} · 이동 ${r1(l.travel)}분 · 대기 ${r1(l.wait)}분 · ${l.ok?'✅':'❌'}${cntK(l)!==l.to?' · 📌 잡힌 자리 '+cntLbl(l):''}${fareEstTail(l)}</span><button class="del" onclick="delLog(${l.id})">삭제</button></div>`).join('')+`</div>`;
+  h+=`<h2>🕘 최근 시외 기록 (${statRangeLbl()})</h2><div class="daylist" style="display:block">`+O.slice().sort((a,b)=>b.t0-a.t0).slice(0,15).map(l=>`<div><span onclick="openLogEdit(${l.id})">${recDate(l).slice(5)} ${INC_D[recDow(l)]} ${hhmm(l.t0)}${dropTail(l)}</span><span class="f" onclick="openLogEdit(${l.id})">${l.from==='out'?(l.fromSpot||'시외'):N[l.from].n}→${l.to==='out'?(l.toSpot||'시외'):N[l.to].n+(l.toSpot?'('+l.toSpot+')':'')} · 이동 ${r1(l.travel)}분 · 대기 ${r1(l.wait)}분 · ${l.ok?'✅':'❌'}${cntK(l)!==l.to?' · 📌 잡힌 자리 '+cntLbl(l):''}${fareEstTail(l)}</span><button class="ed" onclick="openLogEdit(${l.id})">✏️ 수정</button><button class="del" onclick="delLog(${l.id})">삭제</button></div>`).join('')+`</div>`;
   return h;
 }
 // 👍 붐업 / 👎 붐다운 + 기다리느라 손해 본 곳 — '어디가 핫하고 어디서 기다리면 손해인지'만 보이게
@@ -2744,7 +2946,7 @@ function dayTable(L,T){
       +`<td>${o.rn?Math.round(o.rsum)+'분':'-'}</td>`
       +`<td style="color:var(--g)">${o.rn?wonS(o.rmoney):'-'}</td></tr>`;
     if(openDay===d){
-      h+=`<tr><td colspan="6" class="daylist">`+days[d].slice().sort((a,b)=>a.t0-b.t0).map(l=>`<div><span>${hhmm(l.t0)}${dropTail(l)}</span><span class="f">${N[l.from].n}${l.fromSpot?'('+l.fromSpot+')':''}→${N[l.to].n}${l.toSpot?'('+l.toSpot+')':''} · 이동 ${r1(l.travel)}분${l.enroute?'':' · 대기 '+r1(l.wait)+'분'}${l.ok?' · 운행 '+(l.ride!=null?r1(l.ride)+'분':'기록 없음'):''} · ${l.ok?'<b class="good">'+kindLbl(l)+'</b>':'<b class="bad">못 잡음</b>'}${l.enroute?' <small>(가는 길)</small>':''}${cntK(l)!==l.to?' <small>📌 잡힌 자리 '+cntLbl(l)+'</small>':''}${fareEstTail(l)}</span><button onclick="delLog(${l.id})">삭제</button></div>`).join('')+`</td></tr>`;
+      h+=`<tr><td colspan="6" class="daylist">`+days[d].slice().sort((a,b)=>a.t0-b.t0).map(l=>`<div><span onclick="openLogEdit(${l.id})">${hhmm(l.t0)}${dropTail(l)}</span><span class="f" onclick="openLogEdit(${l.id})">${N[l.from].n}${l.fromSpot?'('+l.fromSpot+')':''}→${N[l.to].n}${l.toSpot?'('+l.toSpot+')':''} · 이동 ${r1(l.travel)}분${l.enroute?'':' · 대기 '+r1(l.wait)+'분'}${l.ok?' · 운행 '+(l.ride!=null?r1(l.ride)+'분':'기록 없음'):''} · ${l.ok?'<b class="good">'+kindLbl(l)+'</b>':'<b class="bad">못 잡음</b>'}${l.enroute?' <small>(가는 길)</small>':''}${cntK(l)!==l.to?' <small>📌 잡힌 자리 '+cntLbl(l)+'</small>':''}${fareEstTail(l)}</span><button class="ed" onclick="openLogEdit(${l.id})">✏️ 수정</button><button onclick="delLog(${l.id})">삭제</button></div>`).join('')+`</td></tr>`;
     }
   });
   h+=totRow(T);
@@ -2796,15 +2998,16 @@ let cfgOpen=false,dayOpen=false;
 function cfgBox(){
   return `<details class="allsp cfgbox" id="cfgBox"${cfgOpen?' open':''} ontoggle="cfgOpen=this.open"><summary>⚙️ 계산 기준 설정 (시간당 목표·보정 배율·평균속도·내비 자동 실행)</summary>${cfgHtml()}</details>`;
 }
+const ADDLOG_BTN='<button class="btn2 addlog" onclick="openLogAdd()">➕ 빠진 기록 직접 추가 (버튼을 놓쳤을 때)</button>';
 function renderStats(){
   const el=document.getElementById('viewStats');
   const OUTM=statMode==='out';   // 시외 기록도 인천 영업과 같은 구성(대기손실·핫한 곳·일별)으로 보기
   const ALLM=statMode==='all'?st.log.filter(Boolean):st.log.filter(x=>OUTM?isOut(x):!isOut(x));   // 📊 전체 합계 = 앱에 찍힌 인천 + 시외 기록 전부
-  if(!ALLM.length){el.innerHTML=modeCtl()+(OUTM?'<div class="empty">시외 기록이 아직 없어요.<br>[경로] 탭의 "🧭 시외 출발"에서 기록하면<br>인천 영업과 같은 통계가 여기에 쌓여요.</div>':'<div class="empty">아직 기록이 없어요.<br>[경로] 탭에서 "출발"을 눌러 운행을 기록하면<br>어디로 가는 게 유리한지 여기에 보여드려요.</div>')+cfgBox()+backupHtml();return}
+  if(!ALLM.length){el.innerHTML=modeCtl()+ADDLOG_BTN+(OUTM?'<div class="empty">시외 기록이 아직 없어요.<br>[경로] 탭의 "🧭 시외 출발"에서 기록하면<br>인천 영업과 같은 통계가 여기에 쌓여요.</div>':'<div class="empty">아직 기록이 없어요.<br>[경로] 탭에서 "출발"을 눌러 운행을 기록하면<br>어디로 가는 게 유리한지 여기에 보여드려요.</div>')+cfgBox()+backupHtml();return}
   // 기간 필터: 고른 기간(오늘·최근 30일·전체)의 기록만 집계·표시에 써요
   const ALL=ALLM.filter(inStatRange);
   const SL=[['all','전체'],['eve1','초저녁'],['eve2','저녁'],['night','심야'],['dawn','새벽'],['morn','아침']];
-  let h=backupBanner()+modeCtl()+rangeCtl()+rangeHead(ALL.length,ALLM.length);
+  let h=backupBanner()+modeCtl()+rangeCtl()+rangeHead(ALL.length,ALLM.length)+ADDLOG_BTN;
   if(!ALL.length){
     const msg=statRange==='today'?'오늘 기록이 아직 없어요.':'최근 30일 안에 기록이 없어요.';
     el.innerHTML=h+`<div class="empty">${msg}<br>위에서 <b>전체</b>를 고르면 지난 기록까지 볼 수 있어요. (전체 ${ALLM.length}건)</div>`+cfgBox()+backupHtml();return;
