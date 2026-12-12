@@ -2948,7 +2948,7 @@ function renderActive(){
   const here=a.from?((N[a.from]?N[a.from].n:a.from)+(a.fromSpot?'('+a.fromSpot+')':'')):'';
   const tt=goal?`⏳ 손님 대기 · 목표 ${goal}`:`⏳ 손님 대기${here?' · '+here+' 부근':''}`;
   const sub=goal?'목표로 달리는 시간도 손님 대기예요':'카드에서 스팟을 고르고 출발을 누르면 목표로 잡혀요';
-  el.innerHTML=`<div class="active"><div class="tt">${tt}${a.est?` <small>(${sub} · 예상 약 ${a.est}분)`:` <small>${sub}</small>`}</div><div class="tm" id="tick">${mmss(Date.now()-(a.t0||Date.now()))}</div><div class="hold" id="tcost"></div><div class="hold" id="holdMsg"></div><div class="bt">${a.toSpot?`<a class="navb" href="${navUrl(a.toSpot,a.to==='out')}">🧭 네이버지도</a>`:''}<button class="g" onclick="caught('ride',false)">🙋 출발</button>${goal?`<button class="r" onclick="skipNext()">📍 도착</button>`:''}<button class="x" onclick="cancelTrip()">취소</button></div></div>`;
+  el.innerHTML=`<div class="active"><div class="tt">${tt}${a.est?` <small>(${sub} · 예상 약 ${a.est}분)`:` <small>${sub}</small>`}</div><div class="tm" id="tick">${mmss(Date.now()-(a.t0||Date.now()))}</div><div class="hold" id="tcost"></div><div class="hold" id="holdMsg"></div><div class="bt"><button class="g" onclick="caught('ride',false)">🙋 출발</button>${goal?`<button class="r" onclick="skipNext()">📍 도착</button>`:''}<button class="x" onclick="cancelTrip()">취소</button></div></div>`;
 }
 let _wl=null;
 async function wakeSync(){try{const need=!!(st.active||st.board);if(need&&!_wl&&!document.hidden&&navigator.wakeLock){_wl=await navigator.wakeLock.request('screen');_wl.addEventListener('release',()=>{_wl=null})}else if(!need&&_wl){_wl.release();_wl=null}}catch(e){_wl=null}}
