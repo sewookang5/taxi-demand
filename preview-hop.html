@@ -485,9 +485,6 @@
   .btn2.addlog{background:#16301f;border-color:#2f7a52;color:#c8f7dd;font-weight:700;margin-top:0;margin-bottom:10px;padding:13px 10px;font-size:14px}
 </style>
 </head>
-<script>/* 미리보기 전용: 저장소를 메모리로 바꿔 승열님 실제 기록(localStorage)을 건드리지 않아요 */
-(function(){try{var m={};var api={getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){var ks=Object.keys(m);return ks[i]==null?null:ks[i]}};Object.defineProperty(api,'length',{get:function(){return Object.keys(m).length}});Object.defineProperty(window,'localStorage',{value:api,configurable:true});}catch(e){}})();
-</script>
 <body>
 <h1>🚕 지역별 이동경로 <small style="font-size:11px;color:var(--sub);font-weight:400">야간 17~09시</small></h1>
 <div class="tabs"><button id="tabR" onclick="setView('route')">경로</button><button id="tabS" onclick="setView('stats')">통계</button></div>
@@ -631,7 +628,7 @@ const BASE={
  air:[['yeong',A,10,'하늘도시·운서 손님 (가까움)'],['cha',A,25,'복귀길 청라 방면 콜'],['jung',A,30,'복귀길 중구 신포·월미'],['song',[...H_NIGHT,...H_DAWN,...H_MORN],35,'송도 방면 (인천대교) · 공항 도착 손님 송도행 장거리']],
  eul:[['yeong',[...H_EVE1,...H_EVE2,...H_NIGHT,...H_DAWN],15,'운서·하늘도시 귀가 콜'],['air',[...H_MORN,...H_DAWN],20,'공항 이동'],['jung',H_NIGHT,30,'중구 방면 복귀'],['cha',[...H_NIGHT,...H_DAWN],35,'청라 방면 복귀']]
 };
-const KEY='taxiRouteMap_v2';
+const KEY='taxiRouteMap_v2__preview';   // 미리보기 전용 키 — 승열님 실제 기록(taxiRouteMap_v2)은 안 건드려요
 let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 if(!st.votesAuto){st.votes={};st.votesAuto=1}  // 👍👎는 이제 자동 집계만: 기존 수동 투표 1회 초기화
 st.votes=st.votes||{};st.mine=st.mine||[];st.hide=st.hide||[];st.log=st.log||[];st.active=st.active||null;st.board=st.board||null;st.cfg=st.cfg||{};
@@ -1425,7 +1422,7 @@ const lmapOn=()=>!!(lmap&&typeof L!=='undefined');
 //   그래서 기본은 '잠금' — 지도는 그대로 두고 손가락은 페이지를 스크롤해요. 필요할 때만 버튼으로 풀어요.
 //   잠금 = dragging·touchZoom·scrollWheelZoom·doubleClickZoom 끔 + 컨테이너 #lmap.lk-lock{touch-action:pan-x pan-y(=페이지 팬 허용)}
 //   풀기 = 넷 다 켬. 상태는 localStorage('taxiMapLock_v1')에 남겨 다시 열어도 유지(기본 잠금).
-const MAPLOCK_KEY='taxiMapLock_v1',MAPLOCK_H=['dragging','touchZoom','scrollWheelZoom','doubleClickZoom'];
+const MAPLOCK_KEY='taxiMapLock_v1__preview',MAPLOCK_H=['dragging','touchZoom','scrollWheelZoom','doubleClickZoom'];
 let mapLocked=true;
 try{mapLocked=localStorage.getItem(MAPLOCK_KEY)!=='move'}catch(e){}
 function mapLockBtn(){return document.getElementById('lockBtn')}
@@ -3094,7 +3091,7 @@ function renderStatsOld(){
 let statSlot='all';
 // ---- 통계 기간 필터 (오늘 / 최근 30일 / 전체) ----
 // 통계 화면의 집계·표시에만 쓰고, 수요지도·추천 스팟·대기 한도·시외 기대값 같은 실전 계산은 건드리지 않아요.
-const STATR_KEY='taxiStatRange_v1';
+const STATR_KEY='taxiStatRange_v1__preview';
 const STATR=[['today','오늘'],['30d','최근 30일'],['all','전체']];
 let statRange='30d';   // 기본은 최근 30일
 // 저장된 선택값 복원 (알 수 없는 값이면 기본 30일)
