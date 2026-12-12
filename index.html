@@ -2545,7 +2545,7 @@ function farePerMin(){
   const f=L.reduce((a,l)=>a+l.fare,0),m=L.reduce((a,l)=>a+rideOf(l),0);
   if(L.length>=3&&m>=10)return {v:f/m,src:'내 기록 '+L.length+'건 '+won(f)+' ÷ '+r1(m)+'분',cal:1};
   const e=estFare(10,Date.now(),false);
-  return {v:e.c.fare/10,src:'요금표 기준 (평균 '+r1(spdF())+'km/h로 10분 ≈ '+won(e.c.fare)+')',cal:0};
+  return {v:e.c.fare/10,src:'요금표 기준 · 평균 '+r1(spdF())+'km/h로 10분 ≈ '+won(e.c.fare),cal:0};
 }
 function ledFillRide(){
   const g=id=>document.getElementById(id);
@@ -3110,7 +3110,7 @@ function placeAgg(L){
     o.n++;if(x.ok)o.ok++;
     // 손님 대기 = 앞 하차부터 이 자리에서 태울 때까지(달려온 시간 포함) — 그 자리의 시간 비용
     const lm=waitOf(x);
-    o.wf+=lm>0?estFare(lm,x.t0,callOut(x)).c.fare:0;
+    o.wf+=lm>=1?estFare(lm,x.t0,callOut(x)).c.fare:0;   // 1분 미만은 0원 (기본요금이 붙지 않게)
     o.w+=lm;o.wn++
   });
   return Object.keys(g).map(k=>g[k]);
