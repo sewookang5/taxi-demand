@@ -975,6 +975,7 @@ function nrHighlight(){
 function cardBase(){
   const a=st.active;
   if(a&&a.t1&&a.to&&N[a.to])return {fr:a.to,sp:a.toSpot||null,waiting:true};
+  if(a&&!a.to&&a.from&&N[a.from])return {fr:a.from,sp:a.fromSpot||null,waiting:false};   // 손님 대기 중: 내린 자리 기준(앱을 다시 열어도 유지)
   return {fr:from,sp:fromSpot,waiting:false};
 }
 // ---- 🛣 시외 다음 목적지: 지금 자리에서 서울·경기 주요 스팟까지 거리·이동 손실 ----
