@@ -1063,6 +1063,8 @@ function outHopHtml(){
   if(!o||!o.ll)return `<div class="ohbox"><div class="ohh">🛣 시외 다음 목적지 <small>거리·이동 손실</small></div>`
     +`<div class="ohfoot">바로 위 <b>📍 내 위치</b>를 누르거나 <b>시외 거점</b>을 고르면, 그 자리에서 서울·경기 주요 거점(부천역·김포공항·서울 강남 등)까지 거리·이동 시간·빈차 손실 추정과 내 시외 기록을 여기서 보여 줘요.</div></div>`;
   const rate=hrRate(),list=outHopList(o.ll);
+  const note=o.fromCalc?(o.out?(o.src==='내 위치'?'📍 지금 내 위치 기준이에요 — 여기서 어디로 갈지 거리와 손실을 보고 정하세요.':`<b>${o.src}</b>에 있다고 보고 계산했어요 · 내 위치 기준으로 보려면 위 <b>📍 내 위치</b>를 누르세요.`):'내 위치가 인천 안이에요 — 시외로 나갈 때만 보면 돼요.')
+    :(o.out?'인천 밖이에요 — 여기서 어디로 갈지 거리와 손실을 보고 정하세요.':'인천 안이에요 — 시외로 나갈 때만 보면 돼요.');
   const rows=list.map(x=>{
     const loss=Math.round(x.min/60*rate/100)*100;                 // 100원 단위로 반올림한 추정 금액
     const r=hubRecStat(x.n);
@@ -1074,7 +1076,7 @@ function outHopHtml(){
   }).join('');
   return `<div class="ohbox">`
     +`<div class="ohh">🛣 시외 다음 목적지 <small>${o.src||'지금 자리'}에서 가까운 곳 · 거리·이동 손실</small></div>`
-    +`<div class="ohnote">${o.out?'인천 밖이에요 — 여기서 어디로 갈지 거리와 손실을 보고 정하세요.':'인천 안이에요 — 시외로 나갈 때만 보면 돼요.'}</div>`
+    +`<div class="ohnote">${note}</div>`
     +rows
     +`<div class="ohfoot">손실 = 이동 시간 동안 빈차로 달리며 못 버는 돈(시간당 ${won(rate)} 기준) 추정이에요. 색 = 내 시외 기록 성사율(2건 이상). 거리는 직선거리×1.3(도로 환산)·평균속도 ${r1(spdF())}km/h 기준이라 바다·다리 건너편은 실제 도로가 더 멀 수 있어요.</div></div>`;
 }
