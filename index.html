@@ -116,6 +116,8 @@
   .active .bt{display:flex;gap:6px;flex-wrap:wrap}
   .active button{flex:1;min-width:90px;padding:10px;border:0;border-radius:8px;font-size:14px;font-weight:700;background:var(--ac);color:#111}
   .active button.g{background:var(--g)}.active button.r{background:var(--r);color:#fff}.active button.x{background:#3a2f1a;color:var(--sub);font-weight:400;flex:0 0 auto}
+  /* 대기 바: 기록 버튼은 🙋 출발 하나만 크게, 길안내 링크는 작은 보조 버튼으로 */
+  .active .bt .navb{flex:0 0 auto;min-width:0;padding:10px 11px;font-size:13px;font-weight:700;background:#13301f;color:#8ff0b8;border:1px solid #2b6a45}
   .cards{margin-top:10px;display:flex;flex-direction:column;gap:8px}
   .rc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
   .rc .t{font-size:15px;font-weight:700}.rc .t b{color:var(--g)}
@@ -262,7 +264,11 @@
   .arfoot{font-size:10.5px;color:var(--sub);margin-top:8px;line-height:1.45}
   /* 🎯 다음 추천 권역 3곳 — '여기서 시작' 화면과 같은 결: 권역은 한 줄, 그 안 스팟은 수요색 칩 한 줄 */
   .arrs{display:flex;flex-direction:column;gap:5px;margin-top:7px}
-  .arr{display:grid;grid-template-columns:19px minmax(0,1fr) auto;column-gap:6px;align-items:center;width:100%;text-align:left;padding:7px 9px;border:1px solid var(--line);border-left:4px solid #2f4b66;border-radius:10px;background:#101a24;color:var(--tx);font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .arr{display:grid;grid-template-columns:19px minmax(0,1fr) auto auto;column-gap:6px;align-items:center;width:100%;text-align:left;padding:7px 9px;border:1px solid var(--line);border-left:4px solid #2f4b66;border-radius:10px;background:#101a24;color:var(--tx);font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .arr:active{filter:brightness(1.12)}
+  /* 권역 줄 오른쪽 '출발' — 누르면 그 권역 1순위 스팟으로 바로 출발 (권역 줄 탭은 스팟 펼치기) */
+  .arr .arib{flex:0 0 auto;margin-left:2px;padding:6px 10px;border:0;border-radius:8px;background:var(--ac);color:#241a00;font-family:inherit;font-size:12.5px;font-weight:800;line-height:1.2;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+  .arr .arib:active{filter:brightness(.9)}
   .arr.sp-hot{border-left-color:#ff5a5f;background:#1c1216}
   .arr.sp-warm{border-left-color:#ff9f43;background:#1c1710}
   .arr.sp-mid{border-left-color:#4da6ff}
@@ -556,7 +562,7 @@
   </details>
   <details class="allsp" id="allsp" ontoggle="allOpen=this.open"><summary>📍 전체 지역·스팟에서 선택해 출발</summary><div id="allspBody"></div></details>
   <details class="allsp" id="nfc" ontoggle="if(this.open)nfcRender()"><summary>🏷 NFC 스티커 주소 (탭 한 번으로 기록)</summary><div class="mf" id="nfcBody"></div></details>
-  <p class="note">※ 처음 들어있는 루트·소요시간은 실제 콜 통계가 아니라 일반적인 추정치입니다(새벽 도로 기준 대략치). 지역별 수요(지도 스팟 점 색)의 초기값은 인천교통정보센터 「택시 승차 집중지역 TOP 50」(2026.08.05 평일 기준, 1시간 단위 실차 건수)을 반영했습니다. "출발"을 눌러 기록하면 내 실제 평균 시간이 쌓여 지도와 카드에 자동으로 반영되고, 같은 지역·시간대 기록이 3건 이상이면 수요 추정도 내 실적 쪽으로 보정됩니다. 스팟 버튼 색은 지금 시간대·요일·비·내 기록을 반영한 그 스팟의 기대 수요예요(🔴 강추 · 🟠 추천 · 🔵 보통 · ⚫ 한산). 요일은 자동으로 반영해요(일~수 한산 · 목 보통 · 금·토 불금·토). 지도는 인터넷이 연결돼 있으면 실제 도로 지도(Esri 다크)로 보여 주고, 맨 위 <b>📍 내 위치에서 가까운 스팟 찾기</b>를 누르면 가까운 지역 목록과 함께 지도가 내 위치로 옮겨 가 파란 점·정확도 링으로 지금 계신 곳을 보여 줘요. 손님을 내리면 <b>다음 추천 권역 3곳</b>이 한 줄씩 뜨고(권역 이름·대표 스팟·지금 수요 등급·이동 시간), 권역을 누르면 그 권역의 세부 스팟이 <b>여기서 시작</b> 화면과 같은 색 버튼으로 한 줄에 펼쳐져요. 권역과 스팟 버튼 색이 지금 수요 등급(🔴 강추 · 🟠 추천 · 🔵 보통 · ⚫ 한산)이라 어디가 뜨거운지 바로 보이고, <b>스팟을 누르면</b> 네이버지도 안내와 타이머가 함께 시작돼요. 인천 밖(시외)에 손님을 내리면 <b>🧭 시외 출발</b> 상자가 저절로 펼쳐지고, 그 안 <b>🧭 시외 이동 손해</b>가 탭 두 개로 나뉘어 보여요 — <b>📍 내 위치 → 시외 스팟</b>은 내가 지금 있는 자리(📍 내 위치)에서 부천역·김포공항·서울 강남 같은 시외 거점까지 빈차로 달려갈 때의 거리·이동 시간·빈차 손해를, <b>🛣 거점 → 다음 목적지</b>는 지금 있는 시외 거점(또는 위에서 고른 거점)에서 다른 시외 거점까지를 보여 줘요(인천 안에서는 접혀 있어요). 15개 권역은 이름표(구월·부평·송도…)로 늘 보이고, 87개 세부 스팟은 지도 위에 <b>점</b>으로 찍혀요. 점 색이 지금 수요(🔴 강추 · 🟠 추천 · 🔵 보통 · ⚫ 한산)이고, 뜨거운 곳일수록 점이 크고 진하게 나와요. 점을 누르면 그 스팟의 수요·대기 한도와 <b>▶ 여기로 출발</b> 버튼 하나가 뜨고(누르면 타이머와 함께 네이버지도 안내가 열려요), 지역 이름표를 누르면 그 지역이 출발 지역으로 잡혀 그 지역 스팟 점에 노란 테두리가 생기며 이동 루트도 같이 떠요. 지도를 확대(13 이상)하면 스팟 점 옆에 이름표도 함께 보여서 하나하나 고르기 쉬워요. 버튼은 두 개예요 — <b>🙋 출발(손님 태움)</b>과 <b>📍 도착(하차)</b>. 손님이 타면 <b>🙋 출발</b>을 눌러요. 그 순간의 위치로 <b>태운 자리</b>(가장 가까운 스팟·동네 이름)가 자동으로 기록되고, 초록색 <b>🙋 손님 탐 중</b> 바가 뜹니다. 손님을 내리면 <b>📍 도착</b>을 눌러요 — 그때까지가 <b>손님 탐</b>이고, 그 순간부터 다음 손님을 태울 때까지가 <b>손님 대기</b>로 자동으로 이어져요(스팟으로 달려간 시간도 대기예요). 도착을 놓쳐도 앞 기록 하차에서 이어 붙여 대기가 메워지고, 통계는 근무 시간에서 손님 탐을 뺀 나머지를 손님 대기로 보여 줘요. 인터넷이 없어 지도를 못 불러오면 예전 배치도로 자동으로 바뀝니다(이때도 스팟·지역은 눌러서 쓸 수 있어요).</p>
+  <p class="note">※ 처음 들어있는 루트·소요시간은 실제 콜 통계가 아니라 일반적인 추정치입니다(새벽 도로 기준 대략치). 지역별 수요(지도 스팟 점 색)의 초기값은 인천교통정보센터 「택시 승차 집중지역 TOP 50」(2026.08.05 평일 기준, 1시간 단위 실차 건수)을 반영했습니다. "출발"을 눌러 기록하면 내 실제 평균 시간이 쌓여 지도와 카드에 자동으로 반영되고, 같은 지역·시간대 기록이 3건 이상이면 수요 추정도 내 실적 쪽으로 보정됩니다. 스팟 버튼 색은 지금 시간대·요일·비·내 기록을 반영한 그 스팟의 기대 수요예요(🔴 강추 · 🟠 추천 · 🔵 보통 · ⚫ 한산). 요일은 자동으로 반영해요(일~수 한산 · 목 보통 · 금·토 불금·토). 지도는 인터넷이 연결돼 있으면 실제 도로 지도(Esri 다크)로 보여 주고, 맨 위 <b>📍 내 위치에서 가까운 스팟 찾기</b>를 누르면 가까운 지역 목록과 함께 지도가 내 위치로 옮겨 가 파란 점·정확도 링으로 지금 계신 곳을 보여 줘요. 손님을 내리면 <b>다음 추천 권역 3곳</b>이 한 줄씩 뜨고(권역 이름·대표 스팟·지금 수요 등급·이동 시간), 권역을 누르면 그 권역의 세부 스팟이 <b>여기서 시작</b> 화면과 같은 색 버튼으로 한 줄에 펼쳐져요. 권역과 스팟 버튼 색이 지금 수요 등급(🔴 강추 · 🟠 추천 · 🔵 보통 · ⚫ 한산)이라 어디가 뜨거운지 바로 보이고, <b>스팟을 누르면</b> 네이버지도 안내와 타이머가 함께 시작돼요. 권역 줄 오른쪽 <b>출발</b> 버튼을 누르면 그 권역 1순위 스팟으로 바로 출발해요. 인천 밖(시외)에 손님을 내리면 <b>🧭 시외 출발</b> 상자가 저절로 펼쳐지고, 그 안 <b>🧭 시외 이동 손해</b>가 탭 두 개로 나뉘어 보여요 — <b>📍 내 위치 → 시외 스팟</b>은 내가 지금 있는 자리(📍 내 위치)에서 부천역·김포공항·서울 강남 같은 시외 거점까지 빈차로 달려갈 때의 거리·이동 시간·빈차 손해를, <b>🛣 거점 → 다음 목적지</b>는 지금 있는 시외 거점(또는 위에서 고른 거점)에서 다른 시외 거점까지를 보여 줘요(인천 안에서는 접혀 있어요). 15개 권역은 이름표(구월·부평·송도…)로 늘 보이고, 87개 세부 스팟은 지도 위에 <b>점</b>으로 찍혀요. 점 색이 지금 수요(🔴 강추 · 🟠 추천 · 🔵 보통 · ⚫ 한산)이고, 뜨거운 곳일수록 점이 크고 진하게 나와요. 점을 누르면 그 스팟의 수요·대기 한도와 <b>▶ 여기로 출발</b> 버튼 하나가 뜨고(누르면 타이머와 함께 네이버지도 안내가 열려요), 지역 이름표를 누르면 그 지역이 출발 지역으로 잡혀 그 지역 스팟 점에 노란 테두리가 생기며 이동 루트도 같이 떠요. 지도를 확대(13 이상)하면 스팟 점 옆에 이름표도 함께 보여서 하나하나 고르기 쉬워요. 버튼은 두 개예요 — <b>🙋 출발(손님 태움)</b>과 <b>📍 도착(하차)</b>. 손님이 타면 <b>🙋 출발</b>을 눌러요. 그 순간의 위치로 <b>태운 자리</b>(가장 가까운 스팟·동네 이름)가 자동으로 기록되고, 초록색 <b>🙋 손님 탐 중</b> 바가 뜹니다. 손님을 내리면 <b>📍 도착</b>을 눌러요 — 그때까지가 <b>손님 탐</b>이고, 그 순간부터 다음 손님을 태울 때까지가 <b>손님 대기</b>로 자동으로 이어져요(스팟으로 달려간 시간도 대기예요). 도착을 놓쳐도 앞 기록 하차에서 이어 붙여 대기가 메워지고, 통계는 근무 시간에서 손님 탐을 뺀 나머지를 손님 대기로 보여 줘요. 인터넷이 없어 지도를 못 불러오면 예전 배치도로 자동으로 바뀝니다(이때도 스팟·지역은 눌러서 쓸 수 있어요).</p>
 </div>
 
 <div id="viewStats" style="display:none"></div>
@@ -967,11 +973,14 @@ function nextAreaRecs(fr,frSpot,na){
 function areaRowHtml(a,i){
   const t=tierOf(a.d),n=N[a.k];
   const track=(a.d>=5?'🔥':'')+TIER_TXT[t];
-  return `<button type="button" class="arr ${t}${i===NRAREA?' sel':''}" onclick="nrArea(${i})" aria-pressed="${i===NRAREA?'true':'false'}">`
+  // 줄 자체(권역 선택)와 오른쪽 '출발' 버튼은 클릭 영역을 분리해요 (<button> 안에 <button>을 넣지 않음)
+  return `<div class="arr ${t}${i===NRAREA?' sel':''}" role="button" tabindex="0" onclick="nrArea(${i})"`
+    +` onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();nrArea(${i})}" aria-pressed="${i===NRAREA?'true':'false'}">`
     +`<span class="arn">${i+1}</span>`
     +`<span class="arnm"><b>${n.n}</b><em>${a.top.sp}</em></span>`
     +`<span class="arrt"><span class="art ${t}">${track}</span><span class="arm">${a.mins}분</span></span>`
-    +`</button>`;
+    +`<button type="button" class="arib" title="${n.n} ${a.top.sp}으로 바로 출발" onclick="event.stopPropagation();startSpotTrip('${jsq(a.top.k)}','${jsq(a.top.sp)}',${a.top.mins})">출발</button>`
+    +`</div>`;
 }
 // 그 권역의 세부 스팟 전부 — 지금 수요 등급 색 칩 (누르면 바로 출발)
 function areaChipsHtml(a){
@@ -1004,7 +1013,7 @@ function cardsHtml(){
     +`<div class="arleg">권역·스팟 <b>색</b> = 지금 수요 <i class="lg hot"></i>🔴 강추 <i class="lg warm"></i>🟠 추천 <i class="lg mid"></i>🔵 보통 <i class="lg low"></i>⚫ 한산</div>`
     +`<div class="arrs">`+areas.map((a,i)=>areaRowHtml(a,i)).join('')+`</div>`
     +`<div class="sprow arrsp">`+areaChipsHtml(sel)+`</div>`
-    +`<div class="arfoot"><b>${N[sel.k].n}</b> 세부 스팟 ${sel.spots.length}곳 · 권역을 누르면 그 권역 스팟으로 바뀌고, 스팟을 누르면 바로 출발해요</div></div>`;
+    +`<div class="arfoot"><b>${N[sel.k].n}</b> 세부 스팟 ${sel.spots.length}곳 · 권역을 누르면 그 권역 스팟으로 바뀌고, 오른쪽 <b>출발</b>이나 스팟을 누르면 바로 출발해요</div></div>`;
 }
 // 고른 스팟을 지도에 강조: 지금 자리 → 스팟 노란 점선 + 노란 링 + 이름표
 function nrHighlight(){
@@ -2924,7 +2933,7 @@ function renderActive(){
   const here=a.from?((N[a.from]?N[a.from].n:a.from)+(a.fromSpot?'('+a.fromSpot+')':'')):'';
   const tt=goal?`⏳ 손님 대기 · 목표 ${goal}`:`⏳ 손님 대기${here?' · '+here+' 부근':''}`;
   const sub=goal?'목표로 달리는 시간도 손님 대기예요':'카드에서 스팟을 누르면 목표로 잠혀요';
-  el.innerHTML=`<div class="active"><div class="tt">${tt}${a.est?` <small>(${sub} · 예상 약 ${a.est}분)`:` <small>${sub}</small>`}</div><div class="tm" id="tick">${mmss(Date.now()-(a.t0||Date.now()))}</div><div class="hold" id="tcost"></div><div class="hold" id="holdMsg"></div><div class="bt">${a.toSpot?`<a class="navb" href="${navUrl(a.toSpot,a.to==='out')}">🧭 네이버지도</a>`:''}<button class="g" onclick="caught('ride',false)">🙋 출발 (손님 태움)</button>${goal?`<button class="r" onclick="skipNext()">못 잡음 ▶</button>`:''}<button class="x" onclick="cancelTrip()">취소</button></div></div>`;
+  el.innerHTML=`<div class="active"><div class="tt">${tt}${a.est?` <small>(${sub} · 예상 약 ${a.est}분)`:` <small>${sub}</small>`}</div><div class="tm" id="tick">${mmss(Date.now()-(a.t0||Date.now()))}</div><div class="hold" id="tcost"></div><div class="hold" id="holdMsg"></div><div class="bt">${a.toSpot?`<a class="navb" href="${navUrl(a.toSpot,a.to==='out')}">🧭 네이버지도</a>`:''}<button class="g" onclick="caught('ride',false)">🙋 출발</button></div></div>`;
 }
 let _wl=null;
 async function wakeSync(){try{const need=!!(st.active||st.board);if(need&&!_wl&&!document.hidden&&navigator.wakeLock){_wl=await navigator.wakeLock.request('screen');_wl.addEventListener('release',()=>{_wl=null})}else if(!need&&_wl){_wl.release();_wl=null}}catch(e){_wl=null}}
