@@ -444,6 +444,23 @@
   .cxnavs.one{grid-template-columns:1fr}
   .cxnavs .cxnav{margin:0;padding:11px 6px;font-size:14px}
   .cxnavs .cxmiss{display:flex;align-items:center;justify-content:center;text-align:center;padding:9px 8px;border:1px dashed var(--line);border-radius:10px;font-size:11.5px;line-height:1.35;color:var(--sub)}
+  /* 🚕 거점 주변 대기 스팟 · 🛣 서울 순찰 루트 */
+  .hsp,.prtn{background:#101a24;border:1px solid var(--line);border-radius:12px;padding:10px 11px;margin:0 0 8px}
+  .hsh,.prh{font-size:12.5px;font-weight:700;color:var(--tx);line-height:1.35}
+  .hsh small,.prh small{display:block;font-size:10.5px;color:var(--sub);font-weight:400;letter-spacing:0;margin-top:1px}
+  .hsc{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+  .hchip{display:flex;flex-direction:column;gap:2px;min-width:0;padding:8px 9px;border:1px solid var(--line);background:#0e1620;border-radius:9px;color:var(--tx);font-size:12.5px;font-weight:700;line-height:1.25;text-align:left;font-family:inherit}
+  .hchip span{line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}
+  .hchip small{font-size:10px;font-weight:500;color:var(--sub);letter-spacing:0;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+  .hchip.on{background:#16301f;border-color:var(--g);color:var(--g);box-shadow:0 0 0 2px rgba(76,208,138,.35)}
+  .hchip.on small{color:var(--g);opacity:.88}
+  .hsn{font-size:10.5px;color:var(--sub);line-height:1.45;margin-top:6px}
+  .hsn b{color:var(--tx)}
+  @media (max-width:380px){.hsc{grid-template-columns:1fr}}
+  .prg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+  .prb{display:flex;flex-direction:column;gap:2px;min-width:0;padding:9px;border:1px solid #2f4b66;background:#142230;border-radius:9px;color:#dce8f4;font-size:12.5px;font-weight:700;line-height:1.25;text-decoration:none}
+  .prb small{font-size:10px;font-weight:500;color:#8fb3d9;letter-spacing:0;line-height:1.3}
+  .prb:active{background:#1c3145}
   .mfx{display:flex;align-items:baseline;gap:6px;font-size:13px;margin-top:2px}
   .mfx b{font-weight:700}
   .mfx small{font-size:10.5px;color:var(--sub);font-weight:400}
@@ -539,6 +556,7 @@
     <div class="cxrng"><span>기준 시간대</span><div class="seg" id="cxRngBar"><button type="button" class="segbtn" id="cxRngNight" onclick="cxRng('night')">🌙 밤 18~24</button><button type="button" class="segbtn" id="cxRngDawn" onclick="cxRng('dawn')">🌌 새벽 00~06</button></div></div>
   </div>
   <div id="cxRes"></div>
+  <div id="cxSpots"></div>
   <div id="cxNow"></div>
   <div class="mf" style="margin-top:8px">
     <div class="mfx"><b>🔧 목적지·거리 직접 고치기</b> <small>바꾸면 위 결론이 바로 다시 계산돼요</small></div>
@@ -554,6 +572,7 @@
         <div style="font-size:11px;color:var(--sub);margin-top:4px">22~04시 심야할증(23~02시 40%, 그 외 20%) · 시계외 30% — 인천시 중형택시 현행 요금이에요. 두 할증이 겹치면 더해져요(23시 시외 = 40%+30% = 70%, 22시·03시 = 20%+30% = 50%). 요금표는 대략값이라 실제 미터기와 다르면 위 값을 맞춰 주세요. 거리는 직선거리×1.3 (도로 환산)이에요.</div>
       </details>
     </div>
+  <div id="cxPatrol"></div>
 </div>
 
 <div id="viewCal" style="display:none">
@@ -1347,7 +1366,7 @@ function renderNear(){
   const far=near[0].d>GEO_AREA_KM;   // 콜 집계와 같은 기준(권역 중심 8km 밖) = 시외
   el.innerHTML=`<div class="now" style="margin-top:0"><div class="nwh">📍 내 위치에서 가까운 지역 <small>${far?'인천 밖으로 보여요 · ':''}직선거리 기준</small></div>`+near.map(x=>{
     let best=null;N[x.k].spots.forEach((s,j)=>{const d=spotScore(x.k,s);if(!best||d>best.d)best={s,j,d}});
-    return `<div class="ni"><div><b>${N[x.k].n}</b> <span class="sub">${r1(x.d)}km · 약 ${Math.round(x.d*2.1)}분</span><div class="sub" style="margin:2px 0 0">추천 스팟: <span class="spb ${tierOf(best.d)}" style="padding:2px 8px">${best.s}</span></div></div><a class="navb" style="flex:0 0 auto;width:auto;padding:8px 12px;margin:0" href="${navUrl(best.s)}" onclick="startNear('${x.k}',${best.j});return navCheck()">🧭 안내</a></div>`}).join('')+`<div class="sub" style="font-size:11px;margin-top:6px">※ 스팟별 좌표가 없어 지역 중심 기준이에요. 바다·다리 건너편은 실제 도로 거리가 더 멀 수 있어요.</div></div>`;
+    return `<div class="ni"><div><b>${N[x.k].n}</b> <span class="sub">${r1(x.d)}km · 약 ${Math.round(x.d*2.1)}분</span><div class="sub" style="margin:2px 0 0">추천 스팟: <span class="spb ${tierOf(best.d)}" style="padding:2px 8px">${best.s}</span></div></div><button type="button" class="navb" style="flex:0 0 auto;width:auto;padding:8px 12px;margin:0" onclick="startNear('${x.k}',${best.j})">여기서 출발</button></div>`}).join('')+`<div class="sub" style="font-size:11px;margin-top:6px">※ 스팟별 좌표가 없어 지역 중심 기준이에요. 바다·다리 건너편은 실제 도로 거리가 더 멀 수 있어요.</div></div>`;
 }
 
 // ---- 실제 도로 지도 (Leaflet 1.9.4 + Esri 다크 그레이 지도) ----
@@ -1838,6 +1857,226 @@ function hubBy(v){
   const n=hubNorm(s);
   return HUBS.find(h=>hubNorm(h[0])===n)||null;
 }
+// ---- 🚕 시외 거점 주변 대기 스팟 (실제 야간 승차·백콜 수요가 많은 곳) ----
+//  이름 · 위도 · 경도 · 한 줄 특징 — 이름은 네이버지도 목적지(dname)로 그대로 쓰여요
+const HUB_SPOTS={
+ '서울 강남':[
+  ['강남역 10번출구',37.498634,127.027025,'클럽·먹자골목 입구'],
+  ['신논현역 교보사거리',37.504499,127.024603,'교보타워 사거리'],
+  ['역삼역 먹자골목',37.501657,127.036296,'역삼 골목 회식'],
+ ],
+ '서울 역삼·선릉':[
+  ['선릉역 5번출구',37.504382,127.04774,'선릉 먹자골목 쪽'],
+  ['역삼역 GFC',37.500822,127.03696,'역삼 금융가'],
+  ['언주역 사거리',37.506367,127.034523,'언주역 6번출구'],
+ ],
+ '서울 잠실':[
+  ['잠실역 롯데월드타워',37.512554,127.102679,'타워·몰 앞'],
+  ['잠실새내역 먹자골목',37.511295,127.086739,'새내역 1번출구'],
+  ['방이 먹자골목',37.50882,127.126466,'방이역 골목'],
+ ],
+ '서울 고속터미널':[
+  ['고속터미널 경부선',37.506222,127.004994,'경부선 하차장'],
+  ['고속터미널 호남선',37.50385,127.005347,'호남선 하차장'],
+  ['신반포역 먹자골목',37.503601,126.996418,'신반포 상권'],
+ ],
+ '서울 사당':[
+  ['사당역 4번출구',37.475119,126.981479,'과천·수원 방면 환승'],
+  ['사당역 14번출구',37.476689,126.982388,'방배 먹자골목'],
+  ['이수역 먹자골목',37.482355,126.981979,'이수역 골목'],
+ ],
+ '서울 여의도':[
+  ['여의도역 4번출구',37.52205,126.924542,'IFC몰 쪽'],
+  ['여의나루역',37.526853,126.932529,'한강공원·유람선'],
+  ['국회의사당역 3번출구',37.52785,126.91861,'국회 앞 대로'],
+ ],
+ '서울 영등포':[
+  ['영등포역 먹자골목',37.516123,126.906874,'역 앞 먹자골목'],
+  ['타임스퀘어 앞',37.517209,126.904037,'쇼핑몰 정문'],
+  ['당산역 사거리',37.534844,126.902635,'당산 사거리'],
+ ],
+ '서울 목동·오목교':[
+  ['오목교역 먹자골목',37.524113,126.875703,'오목교 7번출구'],
+  ['오목교역 3번출구',37.524713,126.876106,'학원가 쪽'],
+  ['목동역 사거리',37.52593,126.86542,'목동 사거리'],
+ ],
+ '서울 홍대·마포':[
+  ['홍대입구역 9번출구',37.55604,126.922922,'클럽거리 입구'],
+  ['합정역 먹자골목',37.551038,126.915743,'합정 골목'],
+  ['상수역 사거리',37.547882,126.923157,'상수 사거리'],
+ ],
+ '서울 신촌·이대':[
+  ['신촌역 2번출구',37.560136,126.942646,'신촌역 광장'],
+  ['이대역 사거리',37.556864,126.946813,'이대 골목'],
+  ['신촌역 4번출구',37.555455,126.937286,'연세로 입구'],
+ ],
+ '서울역':[
+  ['서울역 1번출구',37.555049,126.9717,'역 광장·KTX'],
+  ['서울역 15번출구',37.553457,126.969278,'공항철도 쪽'],
+  ['남대문시장',37.55767,126.97656,'시장 입구'],
+ ],
+ '서울 구로·가산':[
+  ['구로디지털단지역 5번출구',37.48571,126.901357,'역 앞 사거리'],
+  ['가산디지털단지역',37.480819,126.881636,'가산 IT단지'],
+  ['대림역',37.493438,126.894933,'대림 상권'],
+ ],
+ '서울 강서·마곡':[
+  ['마곡역 2번출구',37.560216,126.825647,'마곡지구 중심'],
+  ['마곡나루역',37.566851,126.825571,'마곡나루 상권'],
+  ['발산역 먹자골목',37.558643,126.837391,'발산 골목'],
+ ],
+ '김포공항':[
+  ['김포공항역 1번출구(국내선)',37.56152,126.800873,'국내선 청사 쪽'],
+  ['김포공항역 3번출구(국제선)',37.562574,126.801822,'국제선 청사 쪽'],
+  ['롯데몰 김포공항',37.562409,126.802967,'롯데몰 정문'],
+ ],
+ '김포 풍무·사우':[
+  ['풍무역',37.61212,126.73261,'풍무역 상권'],
+  ['사우역(김포시청)',37.621277,126.716892,'시청·사우 상권'],
+  ['홈플러스 김포점',37.60996,126.723731,'홈플러스 앞'],
+ ],
+ '김포 장기·운양':[
+  ['장기역 2번출구',37.644278,126.668454,'장기역 상가'],
+  ['운양역',37.653809,126.683938,'운양역 광장'],
+  ['홈플러스 장기점',37.644289,126.666446,'홈플러스 앞'],
+ ],
+ '김포 구래·마산':[
+  ['구래역 1번출구',37.645348,126.62819,'구래 상권 중심'],
+  ['구래역 3번출구',37.645512,126.629743,'구래 먹자골목'],
+  ['마산역',37.64071,126.643075,'마산역 앞'],
+  ['양촌역',37.641683,126.614593,'양촌역 앞'],
+ ],
+ '부천 상동·중동':[
+  ['상동역 먹자골목',37.505602,126.753709,'상동역 1번출구'],
+  ['부천시청역 로데오',37.504439,126.763642,'시청역 상권'],
+  ['신중동역 먹자상가',37.50344,126.775533,'신중동 상가'],
+ ],
+ '부천역':[
+  ['부천역 북부광장',37.484821,126.78286,'만남의 광장'],
+  ['부천역 남부광장',37.483381,126.78231,'남부광장·버스'],
+  ['부천대학교 먹자골목',37.489425,126.778718,'부천대 앞'],
+ ],
+ '부천 송내역':[
+  ['송내역 1번출구',37.487383,126.753183,'역 광장·환승'],
+  ['송내역 3번출구',37.487817,126.753858,'먹자골목 쪽'],
+  ['부개역',37.488327,126.740153,'부개역 상권'],
+ ],
+ '부천 옥길·범박':[
+  ['스타필드시티 부천',37.461444,126.813935,'쇼핑몰 정문'],
+  ['옥길동 중심상가',37.468289,126.825404,'옥길지구 상가'],
+  ['범박사거리',37.473398,126.808926,'범박동 사거리'],
+ ],
+ '광명 KTX':[
+  ['광명역 KTX',37.41638,126.884698,'KTX 하차장'],
+  ['광명역복합터미널',37.418536,126.886089,'시외버스 터미널'],
+  ['AK플라자 광명점',37.418547,126.882775,'AK플라자 앞'],
+ ],
+ '광명 철산':[
+  ['철산역 4번출구',37.476394,126.868411,'철산 상업지구'],
+  ['철산역 1번출구',37.476106,126.868624,'철산역 광장'],
+  ['가산디지털단지역 8번출구',37.479826,126.881136,'가산 IT단지'],
+ ],
+ '시흥 은계·신천':[
+  ['신천역 3번출구',37.439088,126.786811,'은계지구 입구'],
+  ['신천역 1번출구',37.439954,126.787294,'버스환승 쪽'],
+  ['시흥대야역',37.449619,126.792761,'대야역 상권'],
+ ],
+ '시흥 배곧':[
+  ['배곧생명공원',37.371607,126.722564,'생명공원 입구'],
+  ['서울대 시흥캠퍼스',37.366122,126.720412,'캠퍼스 정문'],
+  ['오이도역',37.361925,126.738494,'4호선 종점'],
+ ],
+ '시흥 정왕·시화':[
+  ['시흥종합버스터미널',37.342622,126.735811,'터미널 하차장'],
+  ['한국공학대학교',37.340277,126.733334,'학교 정문'],
+  ['정왕역',37.351271,126.741116,'정왕역 광장'],
+  ['시화공단',37.349386,126.710885,'공단 교대 수요'],
+ ],
+ '안산 중앙':[
+  ['안산중앙역 1번출구',37.316186,126.838811,'중앙역 상권'],
+  ['안산중앙역 2번출구',37.315788,126.839007,'역 앞 사거리'],
+  ['안산문화광장',37.310468,126.829915,'문화광장'],
+  ['고잔역',37.316765,126.823421,'고잔역 상권'],
+ ],
+ '안양 평촌':[
+  ['평촌역 2번출구',37.39442,126.963637,'평촌역 학원가'],
+  ['범계역 2번출구',37.39021,126.951834,'범계 로데오'],
+  ['범계역 8번출구',37.389845,126.949671,'범계 먹자골목'],
+ ],
+ '수원역':[
+  ['수원역 4번출구',37.267478,126.999925,'AK플라자 쪽'],
+  ['수원역환승센터',37.265618,126.9987,'버스 환승센터'],
+  ['남문로데오시장',37.274761,127.015529,'남문 로데오'],
+ ],
+ '판교':[
+  ['판교역 1번출구',37.395352,127.111493,'테크노밸리 쪽'],
+  ['현대백화점 판교점',37.3928,127.111991,'백화점 정문'],
+  ['유스페이스1',37.400564,127.106656,'오피스 야근 수요'],
+ ],
+ '고양 화정·원당':[
+  ['화정역 4번출구',37.634753,126.833056,'화정 로데오'],
+  ['원당역',37.652701,126.843309,'원당역 상권'],
+  ['세이브존 화정점',37.63432,126.831342,'세이브존 앞'],
+ ],
+ '일산 킨텍스':[
+  ['킨텍스 제1전시장',37.669158,126.745596,'전시장 정문'],
+  ['킨텍스역 1번출구',37.665601,126.747951,'GTX-A 킨텍스역'],
+  ['라페스타 먹자골목',37.661091,126.768285,'라페스타 상권'],
+  ['웨스턴돔',37.655163,126.772504,'클럽·먹자 상권'],
+ ],
+ '파주 운정':[
+  ['운정중앙역 1번출구',37.716478,126.728283,'GTX-A 운정중앙'],
+  ['야당역',37.713784,126.761638,'운정3동 상권'],
+  ['홈플러스 운정점',37.729578,126.736744,'홈플러스 앞'],
+ ],
+};
+
+// ---- 🚕 시외 거점 주변 대기 스팟: 거점을 고르면 그 주변에서 실제로 손님을 태우는 자리를 칩으로 ----
+//  칩을 누르면 맨 위 결론 카드의 🚕 백콜 대기 안내(빈차 원정은 🧭 안내)가 그 스팟 이름·좌표로 바로 바뀌어요.
+const HUB_SPOTS_N={};Object.keys(HUB_SPOTS).forEach(k=>{HUB_SPOTS_N[hubNorm(k)]=HUB_SPOTS[k]});
+function hubSpotList(h){return h?(HUB_SPOTS_N[hubNorm(h[0])]||null):null}
+// 지금 카드가 기준으로 삼는 거점: 드롭다운에서 고른 거점 → (📍 내 위치가 인천 밖이면) 자동으로 잡은 가장 가까운 시외 거점
+function cxHubNow(){
+  const el=document.getElementById('cxHub');
+  const picked=el?hubBy(el.value):null;
+  if(picked)return picked;
+  const c=st.calc||{};
+  return c.hubAuto?hubBy(c.hubAuto):null;
+}
+// 내 위치가 인천 밖일 때 가장 가까운 시외 거점 (15km 안에서만 자동으로 잡아요)
+function cxHubNear(ll){
+  let b=null,bd=15;
+  HUBS.forEach(h=>{const d=havc(ll[0],ll[1],h[1],h[2]);if(d<bd){bd=d;b=h}});
+  return b;
+}
+// 스팟 거리 기준 자리: 거점 3km 안에 있으면 📍 내 위치, 아니면 거점 좌표
+function cxSpotRef(h){
+  if(myPos&&Date.now()-myPos.at<=HOP_MY_TTL&&havc(myPos.lat,myPos.lng,h[1],h[2])<=3)return {ll:[myPos.lat,myPos.lng],src:'📍 내 위치'};
+  return {ll:[h[1],h[2]],src:h[0]};
+}
+// 고른 스팟 — 거점이 바뀌면 자동으로 풀려요
+function cxSpotSel(h){
+  const s=st.calc&&st.calc.sp;if(!h||!s)return null;
+  if(hubNorm(s.hub)!==hubNorm(h[0]))return null;
+  const list=hubSpotList(h);if(!list||!(s.i>=0&&s.i<list.length))return null;
+  return {i:s.i,sp:list[s.i]};
+}
+function cxSpotPick(i){
+  const h=cxHubNow();if(!h)return;
+  const c=st.calc=st.calc||{},cur=cxSpotSel(h);
+  c.sp=(cur&&cur.i===i)?null:{hub:h[0],i:i};   // 다시 누르면 해제 → 거점 기본 좌표로
+  save();cxCalc(true);
+}
+function cxSpotHtml(h){
+  const list=hubSpotList(h);if(!h||!list||!list.length)return '';
+  const sel=cxSpotSel(h),ref=cxSpotRef(h),go=cxCalcMode()==='go';
+  return `<div class="hsp"><div class="hsh">🚕 <b>${h[0]}</b> 주변 대기 스팟<small>칩을 누르면 맨 위 ${go?'🧭 안내':'🚕 백콜 대기 안내'}가 그 스팟으로 바뀌어요</small></div><div class="hsc">`+
+    list.map((s,i)=>{
+      const km=havc(ref.ll[0],ref.ll[1],s[1],s[2])*1.25,mn=Math.max(1,Math.round(km/20*60)),on=sel&&sel.i===i;
+      return `<button type="button" class="hchip${on?' on':''}" onclick="cxSpotPick(${i})"><span>${on?'✔ ':''}${s[0]}</span><small>${r1(km)}km · 약 ${mn}분 · ${s[3]}</small></button>`;
+    }).join('')+`</div><div class="hsn">${sel?`✔ <b>${sel.sp[0]}</b> 선택됨 — 위 안내 버튼이 이 스팟으로 바뀌었어요 (다시 누르면 해제)`:`${ref.src} 기준 거리 · 스팟을 고르면 그 좌표로 바로 안내해요`}</div></div>`;
+}
+
 function havc(a,b,c,d){const R=6371,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b),h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 // 인천시 중형택시 현행 요금: 기본 4,800원(1.6km) · 135m당 100원(≒741원/km) · 시계외 30% (시계외 할증은 시외 콜에만 — estFare 참고)
 const FARE_DEF={base:4800,baseKm:1.6,per:741,out:true};
@@ -1858,14 +2097,20 @@ function cxNavCard(go,hubNm,selK){
   if(go){
     let h=hubNm?hubBy(hubNm):null;
     if(!h){const me=hopMyPos();if(me&&me.ll){const l=hopNearList(me.ll)[0];if(l)h=hubBy(l.n)}}
-    return h?`<div class="cxnavs one">`+btn(h[0],[h[1],h[2]],'🧭 '+h[0]+' 안내','빈차 원정 목적지 · 네이버지도')+`</div>`:'';
+    if(!h)return '';
+    const s=cxSpotSel(h);   // 거점 주변 대기 스팟을 골랐으면 그 스팟으로 바로 안내
+    return `<div class="cxnavs one">`+(s
+      ?btn(s.sp[0],[s.sp[1],s.sp[2]],'🧭 '+s.sp[0]+' 안내',h[0]+' · 빈차 원정 목적지 · 네이버지도')
+      :btn(h[0],[h[1],h[2]],'🧭 '+h[0]+' 안내','빈차 원정 목적지 · 네이버지도'))+`</div>`;
   }
   // 복귀지 = 가까운 인천 지역에서 고른 곳, 안 골랐으면 내 위치에서 가장 가까운 곳
   const k=(selK&&N[selK]&&LL[selK])?selK:((cxNearList()[0]||{}).k);
   const back=(k&&N[k]&&LL[k])?btn('인천 '+N[k].n,LL[k],'↩️ 바로 복귀 안내',N[k].n+'까지 · 네이버지도')
     :`<div class="cxmiss">↩️ 바로 복귀<br>아래 <b>📍 내 위치</b>를 누르면 가까운 복귀지를 잡아요</div>`;
   const h=hubNm?hubBy(hubNm):null;
-  const wait=h?btn(h[0],[h[1],h[2]],'🚕 백콜 대기 안내',h[0]+'까지 · 네이버지도')
+  const s=h?cxSpotSel(h):null;   // 고른 스팟이 있으면 거점 대신 그 스팟(이름·좌표)으로 안내
+  const wait=h?(s?btn(s.sp[0],[s.sp[1],s.sp[2]],'🚕 백콜 대기 안내',s.sp[0]+'까지 · 네이버지도')
+      :btn(h[0],[h[1],h[2]],'🚕 백콜 대기 안내',h[0]+'까지 · 네이버지도'))
     :`<div class="cxmiss">🚕 백콜 대기<br><b>시외 거점</b>을 먼저 골라 주세요</div>`;
   return `<div class="cxnavs">`+back+wait+`</div>`;
 }
@@ -1915,6 +2160,9 @@ function cxNearHtml(){
 function cxHubPick(){
   const h=hubBy(document.getElementById('cxHub').value);
   if(!h)return;
+  st.calc=st.calc||{};
+  if(st.calc.hubAuto){st.calc.hubAuto='';save()}   // 직접 고른 거점이 📍 내 위치 자동 거점보다 우선
+  if(st.calc.sp&&hubNorm(st.calc.sp.hub)!==hubNorm(h[0])){st.calc.sp=null;save()}
   cxSetRef([h[1],h[2]]);
 }
 function cxGps(){
@@ -1925,9 +2173,15 @@ function cxGps(){
   navigator.geolocation.getCurrentPosition(pos=>{
     document.getElementById('cxHub').value='';
     myPos={lat:pos.coords.latitude,lng:pos.coords.longitude,acc:(pos.coords&&pos.coords.accuracy)||0,at:Date.now()};  // 🧭 내 위치 → 시외 스팟 기준
+    // 인천 밖(시외)이면 가장 가까운 시외 거점을 자동으로 같이 잡아 주변 대기 스팟까지 보여 줘요
+    const c=st.calc=st.calc||{};
+    const outside=areaOfPos(pos.coords.latitude,pos.coords.longitude).k==='out';
+    const nh=outside?cxHubNear([pos.coords.latitude,pos.coords.longitude]):null;
+    c.hubAuto=nh?nh[0]:'';c.sp=null;save();
     cxSetRef([pos.coords.latitude,pos.coords.longitude]);
     const l=cxNearList();
-    if(l.length){toast(`가장 가까운 인천: ${N[l[0].k].n} (${r1(l[0].km)}km)`);const card=document.getElementById('cxRes');if(card)try{card.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
+    if(nh){toast(`시외예요 — 가까운 거점 ${nh[0]} 주변 스팟을 잡았어요`);const card=document.getElementById('cxRes');if(card)try{card.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
+    else if(l.length){toast(`가장 가까운 인천: ${N[l[0].k].n} (${r1(l[0].km)}km)`);const card=document.getElementById('cxRes');if(card)try{card.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
   },err=>msg('위치를 가져오지 못했어요'+(err&&err.code===1?' (위치 권한이 꺼져 있거나 이 화면에서 차단됐어요)':'')+'. 위 "시외 거점"을 고르거나 거리를 직접 입력해 주세요.'),{enableHighAccuracy:false,timeout:10000,maximumAge:60000});
 }
 function cxFare(){
@@ -1954,6 +2208,8 @@ function cxHubInit(){
     const h=hubBy(hv);
     if(h){sel.value=h[0];if(c.hub!==h[0]){c.hub=h[0];save()}}else{sel.value='';c.hub='';save()}
   }
+  if(sel.value&&c.hubAuto){c.hubAuto='';save()}   // 고른 거점이 있으면 📍 내 위치 자동 거점은 비워요
+  if(c.sp&&!cxSpotSel(cxHubNow())){c.sp=null;save()}   // 저장된 스팟이 지금 거점에 없으면 풀어요
   if(c.km)document.getElementById('cxKm').value=c.km;
   document.getElementById('cxNear').innerHTML=cxNearHtml();
 }
@@ -2093,6 +2349,7 @@ function calAutoLoad(){calSync(true);calFillFromJson()}
 function cxInit(){
   st.calc=st.calc||{};
   cxHubInit();
+  const pEl=document.getElementById('cxPatrol');if(pEl)pEl.innerHTML=patrolHtml();   // 🛣 서울 순찰 루트 4개
   cxModePaint();cxRngPaint();
   if(st.calc.cb!=null&&st.calc.cb!=='')document.getElementById('cxCb').value=st.calc.cb;
   // 거점만 골라 두고 콜 요금이 비어 있으면 그 거점 기준으로 거리·요금을 채워 맨 위 결론이 바로 뜨게 해요
@@ -2152,9 +2409,9 @@ function cxCalc(noSave){
   const spd=spdF();
   const drive=km>0?km/spd*60:35;   // 거리가 비어 있으면 서울 기준 약 35분
   const tGo=pre?0:drive,tBack=go?drive:(km>0?km/spd*60:null);
-  const hubV=document.getElementById('cxHub').value;
-  const hubSel=hubBy(hubV);
-  const hubNm=hubSel?hubSel[0]:null;
+  const hubNow=cxHubNow();                      // 드롭다운에서 고른 거점 → 📍 내 위치가 인천 밖이면 자동으로 잡힌 가장 가까운 거점
+  const hubNm=hubNow?hubNow[0]:null;
+  const hubPicked=!!(document.getElementById('cxHub').value);
   const navBtn=cxNavCard(go,hubNm,(st.calc&&st.calc.sel)||'');
   const _nd=now.t,_hr=_nd.getHours(),_mn=_nd.getMinutes();   // 요일·시각 팁도 기준 시점(now.t)으로
   let tip='';
@@ -2203,7 +2460,7 @@ function cxCalc(noSave){
     h+=`<div class="verdict" style="background:${bg};border-color:${col};margin-bottom:10px"><div class="cxk">🤔 지금 기다릴까 vs 바로 복귀<span>${rngO.ico} ${rngO.n} · ${dateLbl}</span></div><div style="font-size:20px;font-weight:800;margin:3px 0 2px;color:${col}">${v}</div><div style="font-size:12.5px">${why}</div>${cmp}${navBtn}${tip?`<small style="color:#ffd166">💡 ${tip}</small>`:''}<small>1분 기다릴 때마다 인천에서 벌 ${won(pm)}을 포기하는 셈이에요</small></div>`;
   }else{
     const me=hopMyPos();
-    const who=hubNm?`고른 거점 <b>${hubNm}</b>`:(me?`<b>${me.src}</b>`:'아직 내 위치·거점을 몰라요');
+    const who=hubNm?`${hubPicked?'고른':'가까운'} 거점 <b>${hubNm}</b>`:(me?`<b>${me.src}</b>`:'아직 내 위치·거점을 몰라요');
     h+=`<div class="verdict" style="background:#1b2735;border-color:var(--line)"><div class="cxk">${go?'🚗 인천에서 빈차 원정, 갈까 말까':'🤔 지금 기다릴까 vs 바로 복귀'}<span>${rngO.ico} ${rngO.n} · ${dateLbl}</span></div><div style="font-size:19px;font-weight:800;margin:3px 0 2px;color:#d6e2ee">${go?'시외 거점만 고르면 돼요':'내 위치만 잡으면 돼요'}</div><div style="font-size:12.5px">${go?'아래 <b>시외 거점</b>을 고르면 그 거점까지 바로 안내하고, 갈지 말지도 그 자리에서 계산해요. 내 자리에서 가장 가까운 거점을 잡으려면 옆의 <b>📍 내 위치</b>를 누르세요.':'아래 <b>시외 거점</b>을 고르거나 옆의 <b>📍 내 위치</b>를 누르면 가장 가까운 인천 복귀지까지 거리·백콜 요금으로 기다릴지 복귀할지 바로 판정해요.'}</div><div style="font-size:12px;color:var(--sub);line-height:1.45;margin-top:6px">위치를 못 쓰면 <b>아래 '시외 거점'</b>을 고르면 그 거점 기준으로 바로 판정해요.</div><small>지금 기준: ${who} · ${INC_D[RN.d]}요일 ${rngO.n} 인천 영업 기대 ${won(B)}/시간으로 따져요</small></div>`;
   }
   // 대기시간별 본전선 그래프 — 'go' 모드는 이동·복귀 시간만큼 기회비용이 이미 깔린 상태에서 시작해요
@@ -2233,6 +2490,7 @@ function cxCalc(noSave){
     ?`<div style="font-size:12px;color:var(--sub);margin-top:6px">가로축은 시외에 도착한 뒤 기다리는 시간이에요. 갔다 와야 하니 시작부터 왕복 ${Math.round(opp)}분치 인천 벌이(${won(pm*opp)})가 깔려 있고, 파란 선이 노란 콜 요금보다 아래인 동안만 이득이에요. <span style="color:#7bd88f">초록</span> = 기다려도 이득, <span style="color:#ff8a8a">빨강</span> = 손해 구간.</div>`
     :`<div style="font-size:12px;color:var(--sub);margin-top:6px">파란 선(인천에서 그 시간 동안 벌 돈)이 노란 선(콜 요금)을 넘는 순간부터 기다릴수록 손해예요. ${cb>0?'<span style="color:#7bd88f">초록</span> = 대기 이득, <span style="color:#ff8a8a">빨강</span> = 손해 구간.':'콜 요금을 넣으면 손해가 되는 시점이 표시돼요.'}</div>`;
   const resEl=document.getElementById('cxRes');if(resEl)resEl.innerHTML=h;
+  const spEl=document.getElementById('cxSpots');if(spEl)spEl.innerHTML=cxSpotHtml(hubNow);   // 거점 주변 대기 스팟 칩
   const chEl=document.getElementById('cxChart');if(chEl)chEl.innerHTML=ch;
 }
 setInterval(()=>{if(view!=='out')return;const a=document.activeElement;if(!(a&&/INPUT|SELECT/.test(a.tagName)))cxCalc(true)},30000);
@@ -2258,6 +2516,32 @@ function renderAreaPanel(){
     (stage?`<div class="pbar" style="margin-top:8px"><div><b>${stage}</b> <small>(${N[from].n} 안 · 약 5분)</small><br><small>이 스팟으로 길안내를 열어요</small></div><a class="navb" href="${navUrl(stage)}" onclick="return navCheck()">🧭 네이버지도 안내</a></div>`:'')+`</div>`;
 }
 const NAV_APP='taxi.route.map';
+// ---- 🛣 서울 순찰 루트 (네이버지도 경유 안내) ----
+//  네이버지도 내비게이션은 경유지(v1~v5)와 목적지(dlat·dlng·dname)를 한 번에 받아요.
+//  이름은 encodeURIComponent로 감싸고, appname은 navUrlAt()과 같은 값을 써서 같은 앱으로 열리게 해요.
+const PATROLS=[
+ {n:'테헤란로 코스',path:'강남 → 역삼 → 선릉 → 삼성 → 잠실새내',
+  pts:[['강남역',37.4979,127.0276],['역삼역',37.5006,127.0365],['선릉역',37.5045,127.0489],['삼성역',37.5088,127.0631],['잠실새내역',37.5117,127.0861]]},
+ {n:'홍대→종로·명동→강남',path:'홍대입구 → 신촌 → 종각 → 명동 → 신논현 → 강남',
+  pts:[['홍대입구역',37.5568,126.9237],['신촌역',37.5551,126.9369],['종각역',37.5702,126.9831],['을지로2가(명동)',37.5660,126.9873],['신논현역',37.5045,127.0250],['강남역',37.4979,127.0276]]},
+ {n:'잠실→건대→성수·왕십리',path:'잠실새내 → 방이 → 건대입구 → 성수 → 왕십리',
+  pts:[['잠실새내역',37.5117,127.0861],['방이먹자골목',37.5142,127.1097],['건대입구역',37.5404,127.0692],['성수역',37.5446,127.0560],['왕십리역',37.5612,127.0378]]},
+ {n:'성수·왕십리→압구정→홍대·영등포',path:'왕십리 → 청담 → 압구정 → 홍대입구 → 영등포',
+  pts:[['왕십리역',37.5612,127.0378],['청담역',37.5236,127.0474],['압구정역',37.5270,127.0285],['홍대입구역',37.5568,126.9237],['영등포역',37.5159,126.9078]]}
+];
+function patrolUrl(pts){
+  const enc=encodeURIComponent,d=pts[pts.length-1];
+  const v=pts.slice(0,-1).map((p,i)=>`v${i+1}lat=${p[1]}&v${i+1}lng=${p[2]}&v${i+1}name=${enc(p[0])}`).join('&');
+  const path=`navigation?${v}&dlat=${d[1]}&dlng=${d[2]}&dname=${enc(d[0])}&appname=${NAV_APP}`;
+  if(/Android/i.test(navigator.userAgent))return `intent://${path}#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;end`;
+  return `nmap://${path}`;
+}
+function patrolHtml(){
+  return `<div class="prtn"><div class="prh">🛣 서울 순찰 루트 <small>네이버지도 경유 안내 — 누르면 경유지 순서대로 길안내가 한 번에 열려요</small></div><div class="prg">`+
+    PATROLS.map(p=>`<a class="prb" href="${patrolUrl(p.pts)}" onclick="return navCheck()"><span>${p.n}</span><small>${p.path}</small></a>`).join('')+
+    `</div></div>`;
+}
+
 // 좌표로 네이버지도 내비게이션(자동차 길안내) 바로 열기
 function navUrlAt(name,ll){
   const dn=encodeURIComponent(name||'목적지'),app=NAV_APP,lat=ll[0],lng=ll[1];
