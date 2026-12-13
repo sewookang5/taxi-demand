@@ -2103,7 +2103,7 @@ function cxWhereHtml(){
     let nb=null,bd=1e9;HUBS.forEach(h=>{const d=havc(L.ll[0],L.ll[1],h[1],h[2]);if(d<bd){bd=d;nb=h}});
     const near=nb?(bd<1?`${nb[0]} 부근`:`${nb[0]} ${r1(bd)}km`):'';
     const picked=!!(document.getElementById('cxHub')||{}).value;
-    return `<div class="cxw out">📍 <b>지금 시외</b>${near?` · ${near}`:''} <small>${t} 확인 — ${picked?'고른 거점':'가까운 거점을 자동으로'} 기준으로 기다릴까 vs 인천 복귀를 판정해요</small></div>`;
+    return `<div class="cxw out">📍 <b>지금 시외</b>${near?` · ${near}`:''} <small>${t} 확인 — ${picked?'고른 거점':'가까운 거점 자동'} 기준으로 기다릴까 vs 인천 복귀 판정해요</small></div>`;
   }
   const nm=(L.a&&L.a.k!=='out'&&N[L.a.k])?N[L.a.k].n:'인천';
   return `<div class="cxw in">📍 <b>지금 인천 · ${nm} 부근</b> <small>${t} 확인 — 거점 갈까 vs 인천 영업으로 판정해요</small></div>`;
