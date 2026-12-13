@@ -499,7 +499,6 @@
   .btn2.addlog{background:#16301f;border-color:#2f7a52;color:#c8f7dd;font-weight:700;margin-top:0;margin-bottom:10px;padding:13px 10px;font-size:14px}
   /* ===== 📅 달력 탭: 택시 근무 달력은 섀도 루트(#viewCal) 안에서 그려 지도 화면 CSS와 완전히 분리 ===== */
   #viewCal{display:block}
-  body.ed-open{overflow:hidden}          /* 고치기 창이 열리면 뒤 화면 스크롤 잠금 */
   /* 탭 3개가 좁은 폭에서도 한 줄에 들어가게 */
   .tabs button{white-space:nowrap;font-size:13.5px;padding:10px 2px}
 
@@ -547,7 +546,7 @@
       <div style="display:flex;align-items:center;gap:6px;margin-top:8px"><span style="font-size:11px;color:var(--sub);flex:0 0 auto">기준 시간대</span><div class="seg" id="cxRngBar" style="margin:0;flex:1"><button type="button" class="segbtn" id="cxRngNight" onclick="cxRng('night')">🌙 밤 18~24</button><button type="button" class="segbtn" id="cxRngDawn" onclick="cxRng('dawn')">🌌 새벽 00~06</button></div></div>
       <div id="cxNow"></div>
       <label>시외 거점</label>
-      <div class="mfrow"><div style="flex:2"><select id="cxHub" onchange="cxHubPick()"></select></div><div><button type="button" class="mfnear" style="margin:0;padding:10px" onclick="cxGps()">📍 내 위치</button></div></div>
+      <div class="mfrow"><div style="flex:2"><select id="cxHub" onchange="cxHubPick()"></select></div><div><button type="button" class="mfnear" style="margin:0;padding:10px" onclick="cxGps()">📍 내 위치</button><a class="navb" id="cxHubNav" style="display:none;padding:9px 8px;font-size:12.5px;min-width:0" href="#" onclick="return navCheck()">🧭 고른 거점 안내</a></div></div>
       <div class="mfrow"><div><label>가까운 인천 지역까지 거리 (km)</label><input id="cxKm" type="number" step="0.1" inputmode="decimal" placeholder="자동 계산" oninput="cxKmManual()"></div><div><label>예상 콜 요금 (만원)</label><input id="cxCb" type="number" step="0.1" inputmode="decimal" placeholder="자동 계산" oninput="cxCalc()"></div></div>
       <div id="cxNear"></div>
       <div id="outHop"></div>
@@ -600,30 +599,7 @@
 }.late .ck{ flex: none; width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--late); display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: var(--bg); }.late .tx{ display: flex; flex-direction: column; min-width: 0; }.late b{ font-size: 15px; }.late small{ font-size: 12px; color: var(--ink-2); }.late[aria-pressed="true"]{ background: var(--late-bg); border-color: var(--late); }.late[aria-pressed="true"] .ck{ background: var(--late); }.late[aria-pressed="true"] .ck::after{ content: "✓"; }.late:disabled{ opacity: 0.55; cursor: not-allowed; }.lc{ display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: var(--late-bg); color: var(--late); font-size: 14px; }.lc p{ margin: 0; font-weight: 500; }.lc div{ display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }.lc button{ min-height: 44px; border-radius: 10px; border: 1.5px solid var(--late); background: var(--surface); font-size: 14px; font-weight: 700; cursor: pointer; color: var(--late); }.msg{ margin: 0; font-size: 14px; color: var(--ink-2); }.bulk summary{ cursor: pointer; font-size: 14px; color: var(--ink-2); min-height: 36px; display: flex; align-items: center; }.bulk-b{ display: flex; flex-direction: column; gap: 6px; padding-top: 6px; }.bulk-b button{ min-height: 44px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface-2); font-size: 14px; font-weight: 500; cursor: pointer; text-align: left; padding: 0 12px; }.msg:empty{ display: none; }.pay{ background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }.pay-rows{ display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--ink-2); }.pay-rows div{ display: flex; justify-content: space-between; gap: 12px; }.pay-rows b{ font-family: var(--font-num); font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; text-align: right; }.bk{ display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }.bk button{ min-height: 56px; padding: 6px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface-2); font-size: 15px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }.bk button small{ font-size: 12px; font-weight: 400; color: var(--ink-2); }.status{ margin: 0; min-height: 20px; font-size: 12px; color: var(--ink-2); text-align: center; }@media (min-width: 560px){.cell{ min-height: 88px; padding: 6px 8px; }.dn{ font-size: 14px; }.cv{ font-size: 18px; }.cell.off .cv,.cell.work .cv{ font-size: 13px; }.chip{ font-size: 11px; }
 }@media (max-width: 380px){.cv{ font-size: 13.5px; }.sum-n{ font-size: 32px; }
 }.times{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }.tf{ display: flex; flex-direction: column; gap: 4px; min-width: 0; }.tf label{ font-size: 13px; color: var(--ink-2); }.tf label small{ font-size: 11px; }.tp{ display: flex; align-items: center; gap: 4px; }.tp .sw{ flex: 1; min-width: 0; }.tp select{ width: 100%; min-height: 52px; font-size: 20px; padding-right: 22px; }.tp .co{ font-family: var(--font-num); font-weight: 600; color: var(--ink-2); }.tp select:disabled{ opacity: 0.5; cursor: not-allowed; }.tq{ min-height: 44px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface-2); font-size: 14px; font-weight: 500; cursor: pointer; }.tq:disabled{ opacity: 0.5; cursor: not-allowed; }#timeInfo{ font-weight: 500; color: var(--ink); }@media (max-width: 380px){.hr{ font-size: 9px; } }#shifts{ display: flex; flex-direction: column; gap: 8px; }.shift{ display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; }.shift-h{ display: flex; align-items: center; justify-content: space-between; }.shift-h b{ font-size: 13px; color: var(--ink-2); }.sinfo{ margin: 0; font-size: 13px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }.sinfo:empty{ display: none; }.rm{ min-height: 32px; padding: 0 10px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface-2); font-size: 13px; cursor: pointer; }.tl{ display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 12px; background: var(--surface-2); }.tl-bar{ position: relative; height: 14px; border-radius: 7px; background: var(--line); overflow: hidden; }.tl-seg,.tl-spill{ position: absolute; top: 0; bottom: 0; border-radius: 7px; }.tl-seg{ background: var(--ink); }.tl-spill{ background: repeating-linear-gradient(45deg, var(--late) 0 4px, var(--late-bg) 4px 8px); }.tl-ticks{ display: flex; justify-content: space-between; font-family: var(--font-num); font-size: 11px; color: var(--ink-2); font-variant-numeric: tabular-nums; }.tl-txt{ font-size: 14px; font-weight: 500; line-height: 1.5; white-space: pre-line; }.wage{ display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); }.wage-l{ font-size: 13px; color: var(--ink-2); }.wage-n{ font-family: var(--font-num); font-weight: 600; font-size: 26px; line-height: 1.15; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }.wage-s{ grid-column: 1 / -1; font-size: 13px; color: var(--ink-2); }.wage.ok{ background: var(--late-bg); color: var(--late); }.wage.ok .wage-l,.wage.ok .wage-s{ color: inherit; }.wage.none .wage-n{ color: var(--ink-2); font-size: 22px; }.rp{ background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }.rp h2{ margin: 0; font-size: 16px; font-weight: 700; }.rp-grid{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }.rp-c{ background: var(--surface-2); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }.rp-l{ font-size: 12px; color: var(--ink-2); }.rp-n{ font-family: var(--font-num); font-weight: 600; font-size: 20px; line-height: 1.25; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }.rp-s{ font-size: 11px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; word-break: keep-all; }@media (max-width: 380px){.rp-n{ font-size: 17px; } }.fc{ border-radius: 12px; background: var(--surface-2); padding: 12px 14px; display: flex; flex-direction: column; gap: 5px; }.fc-l{ font-size: 12px; color: var(--ink-2); }.fc-d{ font-size: 21px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }.fc-m{ font-size: 12px; color: var(--ink-2); line-height: 1.45; word-break: keep-all; }.fc-bar{ position: relative; height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; margin-top: 3px; }.fc-bar i{ position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--ink); }.fc-n{ font-family: var(--font-num); font-size: 12px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; word-break: keep-all; }.fc.hit{ background: var(--over-bg); }.fc.hit .fc-d,.fc.hit .fc-l,.fc.hit .fc-m,.fc.hit .fc-n{ color: var(--over); }.fc.hit .fc-bar i{ background: var(--over); }.fc.warn{ background: var(--under-bg); }.fc.warn .fc-d,.fc.warn .fc-l,.fc.warn .fc-m,.fc.warn .fc-n{ color: var(--under); }.fc.warn .fc-bar i{ background: var(--under); }.tbl{ width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }.tbl th{ padding: 0 0 4px; font-size: 11px; font-weight: 500; color: var(--ink-2); text-align: right; }.tbl th:first-child,.tbl td:first-child{ text-align: left; }.tbl td{ padding: 5px 0; border-top: 1px solid var(--line); text-align: right; font-family: var(--font-num); font-weight: 600; white-space: nowrap; }.tbl tbody tr:first-child td{ border-top: 0; }.tbl td:first-child{ font-family: var(--font-body); font-weight: 700; }.tbl .hi{ color: var(--over); }.tbl .mute{ color: var(--ink-2); font-weight: 500; }.tbl .sun{ color: var(--sun); }.tbl .sat{ color: var(--sat); }.rp-hint{ margin: 0; font-size: 11px; color: var(--ink-2); line-height: 1.5; word-break: keep-all; }.rp-hint:empty{ display: none; }.tbl + .tbl{ margin-top: 4px; }.tbl.wk{ table-layout: fixed; font-size: 12px; }.tbl.wk th:nth-child(1), .tbl.wk td:nth-child(1){ width: 12%; }.tbl.wk th:nth-child(2), .tbl.wk td:nth-child(2){ width: 22%; }.tbl.wk td:nth-child(2) span{ font-size: 11.5px; }.tbl.wk thead th{ vertical-align: bottom; text-align: center; }.tbl.wk th, .tbl.wk td{ padding-left: 0; padding-right: 0; }.tbl.wk th{ font-size: 10.5px; line-height: 1.35; }.tbl.wk td:first-child{ padding-left: 2px; }.tbl.wk td:last-child, .tbl.wk th:last-child{ padding-right: 2px; }.tbl.wk tr.tot td{ border-top: 1.5px solid var(--ink-2); font-weight: 700; }.tbl.wk td .mute{ font-size: 11px; }.tbl.wk th.ng small{ display: block; font-size: 9.5px; font-weight: 500; color: var(--ink-2); line-height: 1.2; }.tbl.wk td .hravg{ display: block; font-size: 10.5px; font-weight: 600; line-height: 1.3; color: var(--ink-2); letter-spacing: -0.03em; }.cmp{ display: flex; flex-direction: column; gap: 8px; }.cr{ display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 10px 12px; text-align: left; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); cursor: pointer; -webkit-tap-highlight-color: transparent; }.cr:active{ background: var(--off); }.cr.cur{ border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: var(--surface); }.cr-h{ display: flex; align-items: center; gap: 6px; }.cr-m{ font-family: var(--font-num); font-weight: 700; font-size: 14px; letter-spacing: -0.01em; }.cr-b{ font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: var(--ink); color: var(--bg); }.cr-g1,.cr-g2{ display: grid; gap: 6px; }.cr-g1{ grid-template-columns: repeat(3, 1fr); }.cr-g2{ grid-template-columns: repeat(4, 1fr); }.cr-g1 span,.cr-g2 span{ display: flex; flex-direction: column; gap: 1px; min-width: 0; }.cr-g1 i,.cr-g2 i{ font-style: normal; font-size: 10px; color: var(--ink-2); }.cr-g1 b,.cr-g2 b{ font-family: var(--font-num); font-weight: 600; font-size: 12px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }.cr-g2 b.over{ color: var(--over); }.cr-g2 b.under{ color: var(--under); }@media (max-width: 350px){.cr-g2{ grid-template-columns: repeat(2, 1fr); }.cr{ padding: 10px; }
-}.panel-h{ display: flex; align-items: center; justify-content: space-between; gap: 8px; }.panel-h h2{ flex: 1; min-width: 0; }.pen{
-  flex: none; min-height: 40px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--line);
-  background: var(--surface-2); color: var(--ink); font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap;
-}.pen:active{ background: var(--off); }.ed{ position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; justify-content: center; }.ed-bg{ position: absolute; inset: 0; background: rgba(6, 12, 18, 0.5); }.ed-panel{
-  position: relative; width: 100%; max-width: 640px; max-height: 92vh; overflow: hidden;
-  display: flex; flex-direction: column; gap: 0; padding: 0;
-  border-radius: 20px 20px 0 0; border-top: 1px solid var(--line); background: var(--bg); color: var(--ink);
-  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.25);
-}.ed-body{
-  flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
-  display: flex; flex-direction: column; gap: 10px; padding: 2px 16px 12px;
-}.ed-top{ padding: 14px 16px 8px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }.ed-ttl{ display: flex; flex-direction: column; gap: 2px; min-width: 0; }.ed-ttl b{ font-size: 17px; font-weight: 700; line-height: 1.3; }.ed-ttl small{ font-size: 12px; color: var(--ink-2); }.ed-x{ flex: none; width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font-size: 15px; cursor: pointer; }.ed-seg{ display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }.ed-seg button{ min-height: 44px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); font-size: 15px; font-weight: 600; cursor: pointer; }.ed-seg button[aria-pressed="true"]{ background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 700; }.ed-note{ margin: 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.45; word-break: keep-all; }.ed-rows{ display: flex; flex-direction: column; gap: 8px; }.erow{ display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }.erow-h{ display: flex; align-items: center; justify-content: space-between; gap: 8px; }.erow-h b{ font-size: 13px; color: var(--ink-2); }.et{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }.et label,.es label{ display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink-2); min-width: 0; }.et input{
-  width: 100%; min-height: 52px; padding: 4px 6px; border-radius: 12px; border: 1.5px solid var(--line);
-  background: var(--surface-2); color: var(--ink); font-family: var(--font-num); font-size: 21px; font-weight: 600;
-  text-align: center; font-variant-numeric: tabular-nums;
-}.et input::placeholder{ color: var(--ink-2); opacity: 0.5; font-size: 17px; }.es{ display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 6px; }.es input{
-  width: 100%; min-height: 48px; padding: 6px 10px; border-radius: 12px; border: 1.5px solid var(--line);
-  background: var(--surface-2); color: var(--ink); font-family: var(--font-num); font-size: 19px; font-weight: 600;
-  text-align: right; font-variant-numeric: tabular-nums;
-}.es span{ padding-bottom: 14px; font-size: 13px; color: var(--ink-2); }.erin{ margin: 0; font-family: var(--font-num); font-size: 12.5px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; line-height: 1.45; word-break: keep-all; }.erin:empty{ display: none; }.ed-add{ min-height: 46px; border-radius: 12px; border: 1.5px dashed var(--ink-2); background: transparent; color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; }.ed-add:disabled{ opacity: 0.45; cursor: not-allowed; }.ed-hint{ margin: 0; font-size: 12px; color: var(--ink-2); line-height: 1.5; word-break: keep-all; }.ed-hint b{ color: var(--ink); }.ed-sum{ display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 10px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font-size: 13px; color: var(--ink-2); }.ed-sum b{ font-family: var(--font-num); font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }.ed-msg{ margin: 0; font-size: 13px; font-weight: 700; color: var(--under); }.ed-msg:empty{ display: none; }.ed-foot{
-  flex: none; display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px;
-  padding: 10px 16px calc(14px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--line); background: var(--surface);
-}.ed-foot button{ min-height: 54px; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; }.ed-cancel{ border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); }.ed-save{ border: 1.5px solid var(--ink); background: var(--ink); color: var(--bg); }.toast{
+}.panel-h{ display: flex; align-items: center; justify-content: space-between; gap: 8px; }.panel-h h2{ flex: 1; min-width: 0; }.toast{
   position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
   z-index: 90; max-width: 88vw; padding: 10px 16px; border-radius: 999px; background: var(--ink); color: var(--bg);
   font-size: 14px; font-weight: 600; line-height: 1.35; text-align: center; opacity: 0; pointer-events: none;
@@ -704,13 +680,11 @@
       <li>칸 안 작은 숫자는 근무 시간대 (0–24시)</li>
       <li>숫자는 사납금 대비 만원</li>
     </ul>
-    <p class="rp-hint">날짜 칸을 길게 누르면 그날 출근·퇴근 시각과 매출을 바로 고칠 수 있어요. 날짜를 누른 뒤 아래 <b>✏️ 기록 고치기</b> 버튼을 눌러도 돼요.</p>
   </section>
 
   <section class="panel" aria-labelledby="c-pTitle">
     <div class="panel-h">
       <h2 id="c-pTitle">날짜를 눌러 주세요</h2>
-      <button type="button" class="pen" id="c-editBtn">✏️ 기록 고치기</button>
     </div>
     <div class="seg" role="group" aria-label="이 날의 구분">
       <button type="button" data-t="w" aria-pressed="false">출근</button>
@@ -838,34 +812,6 @@
   <p class="status" id="c-status" role="status">불러오는 중…</p>
 </main>
 
-<div class="ed" id="c-edSheet" hidden>
-  <div class="ed-bg" id="c-edBg"></div>
-  <div class="ed-panel" role="dialog" aria-modal="true" aria-labelledby="c-edTitle">
-    <div class="ed-top">
-      <div class="ed-ttl">
-        <b id="c-edTitle">기록 고치기</b>
-        <small id="c-edSub"></small>
-      </div>
-      <button type="button" class="ed-x" id="c-edClose" aria-label="닫기">✕</button>
-    </div>
-    <div class="ed-body">
-      <div class="ed-seg" role="group" aria-label="이 날의 구분">
-        <button type="button" data-et="w" aria-pressed="false">출근일</button>
-        <button type="button" data-et="o" aria-pressed="false">휴무일</button>
-      </div>
-      <p class="ed-note" id="c-edTypeNote"></p>
-      <div class="ed-rows" id="c-edRows"></div>
-      <button type="button" class="ed-add" id="c-edAdd">＋ 근무 회차 추가</button>
-      <p class="ed-hint">시각은 <b>19:00</b>처럼 넣거나 <b>1900</b>처럼 넣어도 돼요. 퇴근이 출근보다 이르면 다음 날로 넘어가요 (예: 19:00 → 04:00은 다음 날 04:00). 시·분을 골라 넣으려면 이 창을 닫고 날짜 칸에서 하면 돼요.</p>
-      <div class="ed-sum" id="c-edSum"></div>
-      <p class="ed-msg" id="c-edMsg" role="status"></p>
-    </div>
-    <div class="ed-foot">
-      <button type="button" class="ed-cancel" id="c-edCancel">취소</button>
-      <button type="button" class="ed-save" id="c-edSave">저장</button>
-    </div>
-  </div>
-</div>
 <div class="toast" id="c-toast" role="status"></div></template>
 </div>
 
@@ -1481,7 +1427,8 @@ function outHopHtml(){
       const atHub=!!(hb&&lead&&lead.km<0.3);   // 고른 거점 자리에 지금 서 있으면 0km 숫자 대신 그 사실을 적어요
       body=`<div class="ohnote">기준: <b>${me.src}</b> · 이 자리에서 시외 스팟까지 <b>빈차로</b> 달릴 때의 손해예요.</div>`
         +(lead?`<div class="ohlead"><div class="ohlb">${me.src} → <b>${lead.n}</b> <small>${hb?'(고른 거점)':'(가장 가까운 시외 스팟)'}</small></div>`
-          +`<div class="ohlv">${atHub?'지금 이 거점에 있어요 · 이동 손해 없음':`${lead.km}km · 약 ${lead.min}분 · 빈차 이동 손해 <b style="color:#ffd166">≈${won(lead.loss)}</b> <small>(추정)</small>`}</div></div>`:'')
+          +`<div class="ohlv">${atHub?'지금 이 거점에 있어요 · 이동 손해 없음':`${lead.km}km · 약 ${lead.min}분 · 빈차 이동 손해 <b style="color:#ffd166">≈${won(lead.loss)}</b> <small>(추정)</small>`}</div>`
+          +hubNavBtn(lead.n,';margin-top:6px')+`</div>`:'')
         +`<div class="ohbar"><button type="button" class="mfnear ohgps" onclick="hopGps()">📍 내 위치 다시 잡기</button><span class="ohsp">거점을 누르면 위 '시외 거점'으로 골라져요</span></div>`
         +list.map(x=>hopRow(x,sel,true)).join('');
     }
@@ -1494,7 +1441,8 @@ function outHopHtml(){
       const list=hopNextList(src.ll,src.real?null:src.src),lead=list[0]||null;
       body=`<div class="ohnote">${src.real?'지금 있는 자리':'고른 거점 <b>'+src.src+'</b>'}에서 <b>다음 시외 목적지</b>까지 거리·이동 시간·빈차 손해예요.</div>`
         +(lead?`<div class="ohlead"><div class="ohlb">${src.src} → <b>${lead.n}</b> <small>(가장 가까운 다음 후보)</small></div>`
-          +`<div class="ohlv">${lead.km}km · 약 ${lead.min}분 · 빈차 이동 손해 <b style="color:#ffd166">≈${won(lead.loss)}</b> <small>(추정)</small></div></div>`:'')
+          +`<div class="ohlv">${lead.km}km · 약 ${lead.min}분 · 빈차 이동 손해 <b style="color:#ffd166">≈${won(lead.loss)}</b> <small>(추정)</small></div>`
+          +hubNavBtn(lead.n,';margin-top:6px')+`</div>`:'')
         +list.map(x=>hopRow(x,sel,true)).join('');
     }
   }
@@ -2169,6 +2117,18 @@ function cxFpGet(){
   }
   return {base:f.base>0?f.base:FARE_DEF.base,baseKm:f.baseKm>0?f.baseKm:FARE_DEF.baseKm,per:f.per>0?f.per:FARE_DEF.per,out:f.out!==false};
 }
+// 🧭 시외 거점으로 바로 길안내 (경로 탭과 같은 네이버지도 내비게이션 주소를 씀)
+function hubNavBtn(nm,extra){
+  const h=hubBy(nm);if(!h)return '';
+  return `<a class="navb" style="padding:8px 12px;font-size:12.5px;min-width:0${extra||''}" href="${navUrlAt(h[0],[h[1],h[2]])}" onclick="return navCheck()">🧭 ${h[0]} 안내</a>`;
+}
+// 고른 시외 거점 줄에 붙는 🧭 안내 버튼을 지금 선택값에 맞춰요
+function cxHubNavUpdate(){
+  const a=document.getElementById('cxHubNav'),s=document.getElementById('cxHub');if(!a||!s)return;
+  const h=hubBy(s.value);
+  if(h){a.href=navUrlAt(h[0],[h[1],h[2]]);a.textContent='🧭 '+h[0]+' 안내';a.style.display=''}
+  else{a.style.display='none';a.removeAttribute('href');a.textContent='🧭 고른 거점 안내'}
+}
 function cxFpSave(){st.calc=st.calc||{};st.calc.fp={base:parseFloat(document.getElementById('fpBase').value)||0,baseKm:parseFloat(document.getElementById('fpBaseKm').value)||0,per:parseFloat(document.getElementById('fpPer').value)||0,out:document.getElementById('fpOut').checked,v:2};save();cxFare()}
 function cxNearList(){
   const ref=st.calc&&st.calc.ref,spd=spdF();
@@ -2233,10 +2193,12 @@ function cxNearHtml(){
   const sel=st.calc.sel;
   return `<div class="now" style="margin:6px 0"><div class="nwh">🏙 가까운 인천 지역 <small>누르면 그 지역까지로 요금 계산 · 도로 환산 · ${spdF()}km/h</small></div>`+l.map(x=>{
     const c=cxFareFor(x.km);
-    return `<div class="ni" style="${x.k===sel?'background:#16301f;border-radius:8px;padding:8px':''}" onclick="cxSelArea('${x.k}')"><div><b>${x.k===sel?'✔ ':''}${N[x.k].n}</b> <span class="sub">${r1(x.km)}km · 약 ${Math.round(x.min)}분</span><div class="sub" style="margin:2px 0 0">예상 백콜 ${won(c.fare)}</div></div></div>`}).join('')+`</div>`;
+    return `<div class="ni" style="${x.k===sel?'background:#16301f;border-radius:8px;padding:8px':''}" onclick="cxSelArea('${x.k}')"><div><b>${x.k===sel?'✔ ':''}${N[x.k].n}</b> <span class="sub">${r1(x.km)}km · 약 ${Math.round(x.min)}분</span><div class="sub" style="margin:2px 0 0">예상 백콜 ${won(c.fare)}</div></div>`
+      +`<a class="navb" style="flex:0 0 auto;width:auto;padding:8px 10px;margin:0;font-size:12.5px;min-width:0" href="${navUrlAt(N[x.k].n,LL[x.k])}" onclick="event.stopPropagation();return navCheck()">🧭 안내</a></div>`}).join('')+`</div>`;
 }
 function cxHubPick(){
   const h=hubBy(document.getElementById('cxHub').value);
+  cxHubNavUpdate();
   if(!h)return;
   cxSetRef([h[1],h[2]]);
 }
@@ -2259,6 +2221,7 @@ function cxFare(){
   st.calc=st.calc||{};st.calc.km=document.getElementById('cxKm').value;st.calc.hub=document.getElementById('cxHub').value;
   document.getElementById('cxNear').innerHTML=cxNearHtml();
   renderOutHop();                                   // 위에서 고른 시외 거점·내 위치 기준으로 🧭 시외 이동 손해도 같이 갱신
+  cxHubNavUpdate();
   if(!(km>0)){nt.textContent='';return}
   const c=cxFareFor(km),f=c.f;
   document.getElementById('cxCb').value=(c.fare/10000).toFixed(2).replace(/0$/,'');
@@ -2280,6 +2243,7 @@ function cxHubInit(){
   }
   if(c.km)document.getElementById('cxKm').value=c.km;
   document.getElementById('cxNear').innerHTML=cxNearHtml();
+  cxHubNavUpdate();
 }
 // ---- 근무 달력 백업(taxi-cal)으로 요일·시간대별 인천 시간당 수입 자동 기입 ----
 function calAnalyze(d){
@@ -4125,7 +4089,6 @@ render();
   /* ---------- events ---------- */
   $('grid').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('.cell') : null;
-    if (lpFlew) { lpFlew = false; return; }   /* 길게 눌러서 고치기를 열었으면 선택은 건너뛰어요 */
     if (b) select(+b.dataset.d);
   });
   ROOT.querySelector('.seg').addEventListener('click', function (e) {
@@ -4336,294 +4299,6 @@ render();
   $('yearSel').addEventListener('change', function () { year = +$('yearSel').value; render(false); });
   $('monthSel').addEventListener('change', function () { month = +$('monthSel').value; render(false); });
   $('todayBtn').addEventListener('click', function () { year = tY; month = tM; render(false); });
-
-  /* ---------- 날짜 기록 고치기 (달력 길게 누르기 / ✏️ 기록 고치기) ---------- */
-  /* 시각 간은 어느 화면에서든 도는 숫자 입력 (1900 → 19:00). 시·분 고르기는 아래 날짜 칸에서도 돼요 */
-  var TIME_ATTR = 'type="text" inputmode="numeric" placeholder="19:00" autocomplete="off" maxlength="6"';
-  var edDay = null, edOrig = null, edT = 'w', edList = [];
-
-  /* "19:00" / "1900" / "19" / "26:30" → 자정 기준 분 (못 읽으면 null) */
-  function parseT(raw) {
-    var s = String(raw == null ? '' : raw).trim().replace(/[^0-9:]/g, '');
-    if (!s) return null;
-    var h, m;
-    if (s.indexOf(':') >= 0) {
-      var p = s.split(':');
-      h = parseInt(p[0], 10); m = parseInt(p[1], 10);
-      if (!isFinite(h)) h = 0;
-      if (!isFinite(m)) m = 0;
-    } else if (s.length <= 2) { h = +s; m = 0; }
-    else if (s.length === 3) { h = +s.slice(0, 1); m = +s.slice(1); }
-    else { h = +s.slice(0, s.length - 2); m = +s.slice(-2); }
-    if (m >= 60) { h += Math.floor(m / 60); m = m % 60; }
-    if (!isFinite(h) || !isFinite(m) || h < 0 || h > 30) return null;
-    return h * 60 + m;
-  }
-  /* 분 → 입력칸에 넣을 "HH:MM" (자정을 넘긴 값은 시계 시각으로 돌려 넣고, 넘긴 날은 아래 계산이 다시 붙여요) */
-  function tVal(min) {
-    if (min == null) return '';
-    min = Math.round(min);
-    if (min >= 1440 && min % 1440 === 0) return '24:00';   /* 딱 자정은 24:00으로 (00:00과 헷갈리지 않게) */
-    var v = ((min % 1440) + 1440) % 1440;
-    return pad(Math.floor(v / 60)) + ':' + pad(v % 60);
-  }
-  function edNum(raw) {
-    var s = String(raw == null ? '' : raw).replace(/[^0-9]/g, '');
-    if (s === '') return null;
-    return Math.min(99999999, Math.round(+s) || 0);
-  }
-  function edHasWork(list) {
-    for (var i = 0; i < list.length; i++) if (list[i].st != null || list[i].s != null) return true;
-    return false;
-  }
-
-  /* 화면에 입력된 값 그대로 읽기 (퇴근이 출근보다 이르면 다음 날로) */
-  function edRead() {
-    var rows = $('edRows').children, out = [];
-    for (var i = 0; i < rows.length; i++) {
-      var r = rows[i];
-      var st = parseT(r.querySelector('.edst').value), e0 = parseT(r.querySelector('.eden').value);
-      out.push({
-        st: st,
-        en: (st != null && e0 != null) ? (e0 > st ? e0 : e0 + 1440) : null,
-        rawEnd: e0,
-        s: edNum(r.querySelector('.edss').value)
-      });
-    }
-    return out;
-  }
-
-  function edRow(x, i) {
-    var row = document.createElement('div');
-    row.className = 'erow';
-    row.innerHTML =
-      '<div class="erow-h"><b>' + (i + 1) + '회차</b>' +
-        '<button type="button" class="rm edrm" aria-label="' + (i + 1) + '회차 지우기">지우기</button></div>' +
-      '<div class="et">' +
-        '<label>출근 시각<input class="edst" ' + TIME_ATTR + ' aria-label="' + (i + 1) + '회차 출근 시각"></label>' +
-        '<label>퇴근 시각<input class="eden" ' + TIME_ATTR + ' aria-label="' + (i + 1) + '회차 퇴근 시각"></label>' +
-      '</div>' +
-      '<div class="es">' +
-        '<label>매출<input class="edss" type="number" inputmode="numeric" min="0" step="1000" placeholder="예: 172500" aria-label="' + (i + 1) + '회차 매출"></label>' +
-        '<span>원</span>' +
-      '</div>' +
-      '<p class="erin"></p>';
-    row.querySelector('.edst').value = tVal(x.st);
-    row.querySelector('.eden').value = tVal(x.en);
-    row.querySelector('.edss').value = (x.s == null) ? '' : x.s;
-    return row;
-  }
-
-  /* 회차마다 계산된 시간 + 아래쪽 하루 합계 */
-  function edSum() {
-    var rows = $('edRows').children, tot = 0, sales = 0, nT = 0, nS = 0;
-    for (var i = 0; i < rows.length; i++) {
-      var r = rows[i];
-      var st = parseT(r.querySelector('.edst').value), e0 = parseT(r.querySelector('.eden').value);
-      var sv = edNum(r.querySelector('.edss').value), parts = [];
-      if (st != null && e0 != null) {
-        var en = e0 > st ? e0 : e0 + 1440;
-        tot += en - st; nT++;
-        parts.push('출근 ' + tClock(st) + ' ~ ' + endText(en));
-        parts.push(fmtDur(en - st));
-      } else if (st != null) {
-        parts.push('출근 ' + tClock(st));
-        parts.push('퇴근 시각을 넣으면 근무시간이 나와요');
-      } else if (e0 != null) {
-        parts.push('출근 시각을 넣어 주세요');
-      }
-      if (sv != null) { sales += sv; nS++; parts.push('매출 ' + won(sv) + '원'); }
-      r.querySelector('.erin').textContent = parts.join(' · ');
-    }
-    var box = $('edSum');
-    if (!nT && !nS) { box.innerHTML = '<span>아직 넣은 기록이 없어요.</span>'; return; }
-    var q = edT === 'o' ? OFF_QUOTA : quota, html = '';
-    if (nT) html += '<span>근무 <b>' + fmtDur(tot) + '</b></span>';
-    if (nS) {
-      html += '<span>매출 <b>' + won(sales) + '원</b></span>';
-      html += '<span>사납금 ' + won(q) + '원 대비 <b>' + signWon(sales - q) + '</b></span>';
-    }
-    box.innerHTML = html;
-  }
-
-  function edTypeUI() {
-    var bs = ROOT.querySelectorAll('.ed-seg button');
-    for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', bs[i].dataset.et === edT ? 'true' : 'false');
-    var working = edHasWork(edRead());
-    $('edTypeNote').textContent = edT === 'o'
-      ? (working
-        ? '휴무일 근무로 넣어요. 사납금은 ' + won(OFF_QUOTA) + '원으로 계산돼요.'
-        : '휴무일이에요. 근무를 넣으면 휴무일 근무(사납금 ' + won(OFF_QUOTA) + '원)로 남아요.')
-      : '출근일이에요. 사납금 ' + won(quota) + '원 기준으로 계산되고 기본급 ' + won(base) + '원이 붙어요.';
-    edSum();
-  }
-
-  function edRender() {
-    var w = new Date(edDay.y, edDay.m - 1, edDay.d).getDay();
-    $('edTitle').textContent = edDay.m + '월 ' + edDay.d + '일 (' + WD[w] + ') 기록 고치기';
-    var e = edOrig, stat = !e ? '아직 기록 없음' : (isWorked(e) ? (e.t === 'o' ? '휴무일 근무' : '출근일') : '휴무일');
-    $('edSub').textContent = '지금: ' + stat + (e && e.s != null ? ' · 매출 ' + won(e.s) + '원' : '') + (e && hasTimes(e) ? ' · ' + fmtDur(durMin(e) || 0) : '');
-    var box = $('edRows');
-    box.textContent = '';
-    for (var i = 0; i < edList.length; i++) box.appendChild(edRow(edList[i], i));
-    $('edAdd').disabled = edList.length >= 5;
-    $('edMsg').textContent = '';
-    edTypeUI();
-  }
-
-  function openEdit(d) {
-    var y = year, m = month, k = mk(y, m);
-    var go = function () {
-      var e = monthEntry(y, m, d);
-      edDay = { y: y, m: m, d: d };
-      edOrig = e ? JSON.parse(JSON.stringify(e)) : null;
-      edT = (e && e.t === 'o') ? 'o' : 'w';
-      edList = [];
-      if (e && isWorked(e) && Array.isArray(e.tm)) {
-        for (var i = 0; i < e.tm.length && i < 5; i++) edList.push({ st: e.tm[i].st, en: e.tm[i].en, s: e.tm[i].s });
-      }
-      if (!edList.length) edList.push({ st: null, en: null, s: null });
-      if (d !== sel) select(d);
-      edRender();
-      $('edSheet').hidden = false;
-      document.body.classList.add('ed-open');
-    };
-    if (cache[k]) go();
-    else fetchMonth(k).then(go).catch(function () { toast('기록을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.'); });
-  }
-
-  function closeEd() {
-    $('edSheet').hidden = true;
-    document.body.classList.remove('ed-open');
-    edDay = null; edOrig = null; edList = [];
-  }
-
-  /* 저장: 지금 쓰는 저장소(localStorage 또는 계정)에 같은 형식 그대로 써요 */
-  function edSave() {
-    if (!edDay) return;
-    var list = edRead(), i;
-    for (i = 0; i < list.length; i++) {
-      if (list[i].st == null && list[i].rawEnd != null) {
-        var m1 = (i + 1) + '회차는 퇴근 시각만 있어요. 출근 시각도 넣어 주세요.';
-        $('edMsg').textContent = m1;
-        try { $('edMsg').scrollIntoView({ block: 'nearest' }); } catch (e2) {}
-        return;
-      }
-    }
-    var tm = [];
-    for (i = 0; i < list.length; i++) {
-      var x = list[i];
-      if (x.st == null && x.s == null) continue;   /* 비어 있는 회차는 버려요 */
-      tm.push({ st: x.st, en: x.st == null ? null : x.en, s: x.s });
-    }
-    var od = edDay, orig = edOrig, ent;
-    var keepL = (orig && orig.t === edT && orig.l) ? 1 : 0;
-    if (edT === 'o') {
-      var anyTime = false, anySale = false;
-      for (i = 0; i < tm.length; i++) { if (tm[i].st != null) anyTime = true; if (tm[i].s != null) anySale = true; }
-      if (anyTime || anySale) {
-        ent = { t: 'o', s: null, tm: tm, l: keepL, x: 1 };
-        ent.s = totalSales(ent);
-      } else {
-        ent = { t: 'o', s: null, l: keepL };
-      }
-      if (orig && orig.a) ent.a = 1;   /* 자동 휴무 표시를 그대로 둬요 (앞날 새벽운행을 풀 때 같이 풀리라고) */
-    } else {
-      ent = { t: 'w', s: null, tm: tm.length ? tm : [{ st: null, en: null, s: null }], l: keepL };
-      ent.s = totalSales(ent);
-    }
-    closeEd();
-    editAt(od.y, od.m, od.d, function (dd, n) { dd[n] = ent; });
-    if (orig && orig.l && edT !== orig.t) removeAutoOff(od.y, od.m, od.d + 1);
-    select(od.d);
-    toast(od.d + '일 기록을 저장했어요.');
-  }
-
-  var toastTimer = null;
-  function toast(text) {
-    var el = $('toast');
-    if (!el) return;
-    el.textContent = text;
-    el.classList.add('on');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove('on'); }, 2800);
-  }
-
-  $('editBtn').addEventListener('click', function () { openEdit(sel); });
-  $('edClose').addEventListener('click', closeEd);
-  $('edCancel').addEventListener('click', closeEd);
-  $('edBg').addEventListener('click', closeEd);
-  $('edSave').addEventListener('click', edSave);
-  $('edAdd').addEventListener('click', function () {
-    edList = edRead();
-    if (edList.length >= 5) return;
-    edList.push({ st: null, en: null, s: null });
-    edRender();
-  });
-  $('edRows').addEventListener('click', function (ev) {
-    if (!ev.target.closest) return;
-    var rm = ev.target.closest('.edrm');
-    if (!rm) return;
-    edList = edRead();
-    var rowEl = rm.closest('.erow');
-    var i = Array.prototype.indexOf.call($('edRows').children, rowEl);
-    if (i >= 0) edList.splice(i, 1);
-    if (!edList.length) edList.push({ st: null, en: null, s: null });
-    edRender();
-  });
-  $('edRows').addEventListener('input', function (ev) {
-    if (ev.target.classList && ev.target.classList.contains('edss')) edTypeUI();
-  });
-  $('edRows').addEventListener('change', function (ev) {
-    var c = ev.target.classList;
-    if (!c) return;
-    if (c.contains('edst') || c.contains('eden')) {
-      ev.target.value = tVal(parseT(ev.target.value));   /* "1900" → "19:00" */
-      edTypeUI();
-    }
-  });
-  /* 읽을 수 없는 값은 비우고, 입력칸을 비우면 빈 값 그대로 둬요 */
-  $('edRows').addEventListener('focusout', function (ev) {
-    var c = ev.target.classList;
-    if (c && (c.contains('edst') || c.contains('eden')) && ev.target.value.trim() !== '' && parseT(ev.target.value) == null) {
-      ev.target.value = '';
-      edTypeUI();
-    }
-  });
-  ROOT.querySelector('.ed-seg').addEventListener('click', function (ev) {
-    if (!ev.target.closest) return;
-    var b = ev.target.closest('button');
-    if (!b) return;
-    edList = edRead();
-    edT = b.dataset.et === 'o' ? 'o' : 'w';
-    edTypeUI();
-  });
-  document.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Escape' && !$('edSheet').hidden) closeEd();
-  });
-
-  /* 달력 날짜 길게 누르기(0.5초) → 그날 기록 고치기 */
-  var lpTimer = null, lpStart = null, lpFlew = false;
-  function lpClear() { clearTimeout(lpTimer); lpTimer = null; lpStart = null; }
-  $('grid').addEventListener('pointerdown', function (ev) {
-    var b = ev.target.closest ? ev.target.closest('.cell') : null;
-    if (!b) return;
-    lpFlew = false;
-    lpStart = { x: ev.clientX, y: ev.clientY, d: +b.dataset.d };
-    clearTimeout(lpTimer);
-    lpTimer = setTimeout(function () {
-      var d = lpStart && lpStart.d;
-      lpTimer = null; lpStart = null;
-      if (d) { lpFlew = true; openEdit(d); }
-    }, 500);
-  });
-  $('grid').addEventListener('pointermove', function (ev) {
-    if (!lpStart) return;
-    if (Math.abs(ev.clientX - lpStart.x) > 10 || Math.abs(ev.clientY - lpStart.y) > 10) lpClear();
-  });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) {
-    $('grid').addEventListener(t, function () { lpClear(); });
-  });
 
   render(false);
 
