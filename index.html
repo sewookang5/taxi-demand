@@ -386,7 +386,7 @@
   .rhead b{color:var(--tx)}
   .ctl button.rain.on{border-color:#6db7ff;color:#6db7ff}
   .now{margin-bottom:6px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:4px 6px}
-  .nwh{font-size:11px;font-weight:700;margin-bottom:3px;display:flex;align-items:center;gap:4px}
+  .nwh{font-size:11px;font-weight:700;margin-bottom:3px;display:flex;align-items:center;gap:4px;word-break:keep-all}
   .nwh .rf{margin-left:auto;border:1px solid var(--line);background:#101a24;color:var(--tx);border-radius:10px;padding:2px 7px;font-size:10px}.nwh small{color:var(--sub);font-weight:400;font-size:9px;margin-left:2px}
   .nwg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
   .nwi{background:#101a24;border-radius:6px;padding:3px 5px;display:flex;flex-direction:column;gap:0;min-width:0}
@@ -455,7 +455,33 @@
   .btn2{margin-top:12px;width:100%;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:10px;font-size:13px}
   .verdict{background:#16301f;border:1px solid var(--g);border-radius:12px;padding:12px;margin-bottom:12px;font-size:14px;line-height:1.6}
   .verdict small{display:block;color:var(--sub);font-size:11px;margin-top:4px}
-  .cxsrc{font-size:11px;color:var(--sub);margin:-8px 0 12px 2px;line-height:1.45}
+  .cxsrc{font-size:11px;color:var(--sub);margin:2px 0 8px 2px;line-height:1.45}
+  /* ===== 🧭 시외 탭: 맨 위 상황 전환 + 결론 카드 ===== */
+  .cxhead{display:flex;flex-direction:column;gap:6px;margin:2px 0 8px}
+  .cxhead .seg{display:flex;gap:6px;margin:0}
+  .cxhead .segbtn{flex:1;padding:10px 5px;border:1px solid var(--line);background:#101a24;color:var(--sub);border-radius:9px;font-size:12px;font-weight:700;line-height:1.3;font-family:inherit}
+  .cxhead .segbtn.on{background:#16301f;border-color:var(--g);color:var(--g);font-weight:800}
+  .cxhead .segbtn small{display:block;font-size:10.5px;font-weight:500;margin-top:2px;color:var(--sub);letter-spacing:0}
+  .cxhead .segbtn.on small{color:var(--g);opacity:.9}
+  .cxhead .prelbl{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--tx);margin:0;padding:8px 9px;background:#101a24;border:1px solid var(--line);border-radius:8px}
+  .cxhead .prelbl input{width:auto;padding:0;margin:0;flex:0 0 auto}
+  .cxrng{display:flex;align-items:center;gap:6px}
+  .cxrng>span{font-size:11px;color:var(--sub);flex:0 0 auto}
+  .cxrng .seg{margin:0;flex:1}
+  #cxRes .verdict{margin-bottom:6px;padding:13px}
+  .cxk{font-size:11px;color:var(--sub);font-weight:700}
+  .cxk span{font-weight:600;color:#8fb3d9;margin-left:5px}
+  .cxnav{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;margin:9px 0 0;padding:12px 10px;font-size:15px;line-height:1.25;border-radius:10px;flex:none;min-width:0}
+  .cxnav small{font-size:11px;font-weight:700;color:#04381d;opacity:.88}
+  .cxjudge{width:100%;margin:9px 0 0;padding:13px 10px;border:1px solid var(--g);background:#16301f;color:var(--g);border-radius:10px;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer}
+  .cxwait{font-size:12px;color:var(--sub);line-height:1.45;margin-top:6px}
+  .mfx{display:flex;align-items:baseline;gap:6px;font-size:13px;margin-top:2px}
+  .mfx b{font-weight:700}
+  .mfx small{font-size:10.5px;color:var(--sub);font-weight:400}
+  #cxNow .verdict{margin-top:2px!important;padding:9px 11px;font-size:12.5px}
+  #cxNow .verdict b{font-size:14px}
+  #cxNow .verdict small{margin-top:2px}
+  #cxChart{margin-top:12px}
   .mf .seg{display:flex;gap:6px;margin:8px 0 0}
   .mf .segbtn{flex:1;padding:9px 6px;border:1px solid var(--line);background:#101a24;color:var(--sub);border-radius:9px;font-size:12px;font-weight:600;line-height:1.35}
   .mf .segbtn.on{background:#16301f;border-color:var(--g);color:var(--g);font-weight:800}
@@ -537,26 +563,28 @@
 </div>
 
 <div id="viewOut" style="display:none">
-  <p class="hint">🧭 시외로 나갈까요? <b>📍 내 위치 → 시외 스팟</b>은 지금 자리에서 빈차로 달려갈 때의 손해, <b>🛣 거점 → 다음 목적지</b>는 시외 거점에서 다른 거점으로 갈 때를 따져요. 인천 영업 기대수입은 <b>달력 탭에 넣은 내 요일·시간대별 실측 단가</b>로 자동 계산해요.</p>
-    <div class="mf">
-      <div style="font-size:14px;font-weight:700">🧮 기대값 계산 <small style="font-weight:400;color:var(--sub)">· 갈지 말지 정하기</small></div>
-      <div class="hn" style="font-size:11px;color:var(--sub)">시외에서 콜을 기다리는 동안 인천에서 영업했다면 벌었을 돈이에요. 달력 탭의 <b>요일별 밤(18~24시)·새벽(00~06시) 실측 단가</b>로 골라 둔 시간대의 기대수입을 자동 계산해요.</div>
-      <div class="seg" id="cxModeBar"><button type="button" class="segbtn" id="cxModeBack" onclick="cxMode('back')">이미 시외 도착 (대기 vs 복귀)</button><button type="button" class="segbtn" id="cxModeGo" onclick="cxMode('go')">인천에서 빈차 원정 (갈까 말까)</button></div>
-      <label class="prelbl" id="cxPreWrap" style="display:none"><input type="checkbox" id="cxPre" onchange="cxPre(this.checked)"> 00시 출근 전 미리 출발 (가는 이동시간 제외)</label>
-      <div style="display:flex;align-items:center;gap:6px;margin-top:8px"><span style="font-size:11px;color:var(--sub);flex:0 0 auto">기준 시간대</span><div class="seg" id="cxRngBar" style="margin:0;flex:1"><button type="button" class="segbtn" id="cxRngNight" onclick="cxRng('night')">🌙 밤 18~24</button><button type="button" class="segbtn" id="cxRngDawn" onclick="cxRng('dawn')">🌌 새벽 00~06</button></div></div>
-      <div id="cxNow"></div>
-      <label>시외 거점</label>
+  <p class="hint" style="margin:0 0 8px">🧭 <b>갈지 말지</b>부터 위에서 정해요 — 아래에서 거점·거리를 바꾸면 결론이 바로 다시 계산돼요.</p>
+  <div class="cxhead">
+    <div class="seg" id="cxModeBar"><button type="button" class="segbtn" id="cxModeBack" onclick="cxMode('back')">🚕 손님 태우고 시외<small>복귀 vs 거점</small></button><button type="button" class="segbtn" id="cxModeGo" onclick="cxMode('go')">🚗 인천에서 빈차 원정<small>갈까 말까</small></button></div>
+    <label class="prelbl" id="cxPreWrap" style="display:none"><input type="checkbox" id="cxPre" onchange="cxPre(this.checked)"> 00시 출근 전 미리 출발 (가는 이동시간 제외)</label>
+    <div class="cxrng"><span>기준 시간대</span><div class="seg" id="cxRngBar"><button type="button" class="segbtn" id="cxRngNight" onclick="cxRng('night')">🌙 밤 18~24</button><button type="button" class="segbtn" id="cxRngDawn" onclick="cxRng('dawn')">🌌 새벽 00~06</button></div></div>
+  </div>
+  <div id="cxRes"></div>
+  <div id="cxNow"></div>
+  <div class="mf" style="margin-top:8px">
+    <div class="mfx"><b>🔧 목적지·거리 직접 고치기</b> <small>바꾸면 위 결론이 바로 다시 계산돼요</small></div>
+    <label>시외 거점</label>
       <div class="mfrow"><div style="flex:2"><select id="cxHub" onchange="cxHubPick()"></select></div><div><button type="button" class="mfnear" style="margin:0;padding:10px" onclick="cxGps()">📍 내 위치</button><a class="navb" id="cxHubNav" style="display:none;padding:9px 8px;font-size:12.5px;min-width:0" href="#" onclick="return navCheck()">🧭 고른 거점 안내</a></div></div>
       <div class="mfrow"><div><label>가까운 인천 지역까지 거리 (km)</label><input id="cxKm" type="number" step="0.1" inputmode="decimal" placeholder="자동 계산" oninput="cxKmManual()"></div><div><label>예상 콜 요금 (만원)</label><input id="cxCb" type="number" step="0.1" inputmode="decimal" placeholder="자동 계산" oninput="cxCalc()"></div></div>
       <div id="cxNear"></div>
       <div id="outHop"></div>
       <div id="cxFnote" style="font-size:11px;color:var(--sub);margin-bottom:4px"></div>
+      <div id="cxChart"></div>
       <details><summary style="font-size:12px;color:var(--sub)">⚙️ 요금 계산 기준 (직접 수정 가능)</summary>
         <div class="mfrow" style="margin-top:6px"><div><label>기본요금 (원)</label><input id="fpBase" type="number" inputmode="numeric" oninput="cxFpSave()"></div><div><label>기본거리 (km)</label><input id="fpBaseKm" type="number" step="0.1" inputmode="decimal" oninput="cxFpSave()"></div><div><label>km당 (원)</label><input id="fpPer" type="number" inputmode="numeric" oninput="cxFpSave()"></div></div>
         <label style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="fpOut" onchange="cxFpSave()"> 시계외 할증 30% 적용</label>
         <div style="font-size:11px;color:var(--sub);margin-top:4px">22~04시 심야할증(23~02시 40%, 그 외 20%) · 시계외 30% — 인천시 중형택시 현행 요금이에요. 두 할증이 겹치면 더해져요(23시 시외 = 40%+30% = 70%, 22시·03시 = 20%+30% = 50%). 요금표는 대략값이라 실제 미터기와 다르면 위 값을 맞춰 주세요. 거리는 직선거리×1.3 (도로 환산)이에요.</div>
       </details>
-      <div id="cxRes"></div>
     </div>
 </div>
 
@@ -2129,6 +2157,44 @@ function cxHubNavUpdate(){
   if(h){a.href=navUrlAt(h[0],[h[1],h[2]]);a.textContent='🧭 '+h[0]+' 안내';a.style.display=''}
   else{a.style.display='none';a.removeAttribute('href');a.textContent='🧭 고른 거점 안내'}
 }
+// 결론 카드 안에 크게 붙는 네이버지도 안내 버튼 — 고른 목적지(원정) 또는 결론이 가리키는 복귀지(복귀) 하나만
+function cxNavCard(go,hubNm,selK){
+  const one=(nm,ll,label,sub)=>ll?`<a class="navb cxnav" href="${navUrlAt(nm,ll)}" onclick="return navCheck()"><span>🧭 ${label}</span>${sub?`<small>${sub}</small>`:''}</a>`:'';
+  if(go){
+    let h=hubNm?hubBy(hubNm):null;
+    if(!h){const me=hopMyPos();if(me&&me.ll){const l=hopNearList(me.ll)[0];if(l)h=hubBy(l.n)}}
+    return h?one(h[0],[h[1],h[2]],h[0]+' 안내','빈차 원정 목적지 · 네이버지도'):'';
+  }
+  if(selK&&N[selK]&&LL[selK])return one('인천 '+N[selK].n,LL[selK],'인천 '+N[selK].n+' 복귀 안내','가장 가까운 복귀지 · 네이버지도');
+  const h=hubNm?hubBy(hubNm):null;
+  return h?one(h[0],[h[1],h[2]],h[0]+' 안내','고른 시외 거점 · 네이버지도'):'';
+}
+// 결론 카드의 '📍 내 위치로 바로 판정' — 위치를 잡고 바로 판정해요(빈차 원정 모드면 가장 가까운 시외 스팟을 목적지로)
+function cxAutoJudge(){
+  const say=t=>{try{toast(t)}catch(e){}};
+  if(!navigator.geolocation){say('이 화면에서는 위치를 쓸 수 없어요 — 아래에서 시외 거점을 골라 주세요');return}
+  say('📡 내 위치 확인 중… (위치 권한 팝업이 뜨면 허용해 주세요)');
+  navigator.geolocation.getCurrentPosition(p=>{
+    const ll=[p.coords.latitude,p.coords.longitude];
+    myPos={lat:ll[0],lng:ll[1],acc:(p.coords&&p.coords.accuracy)||0,at:Date.now()};
+    let picked='';
+    if(cxCalcMode()==='go'){const l=hopNearList(ll);if(l[0]&&hubBy(l[0].n))picked=l[0].n}
+    const sel=document.getElementById('cxHub');
+    if(picked){if(sel)sel.value=picked;cxHubPick()}
+    else{if(sel)sel.value='';cxSetRef(ll)}
+    const l2=cxNearList();
+    say(picked?`📍 ${picked} 기준으로 판정했어요`:(l2.length?`📍 내 위치로 판정했어요 · 복귀지 ${N[l2[0].k].n}`:'📍 내 위치로 판정했어요'));
+    const c=document.getElementById('cxRes');if(c)try{c.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}
+  },err=>say('📍 위치를 가져오지 못했어요'+(err&&err.code===1?' (아이폰 설정 > Safari > 위치에서 허용해 주세요)':'')+' — 아래에서 시외 거점을 골라 주세요'),{enableHighAccuracy:false,timeout:10000,maximumAge:60000});
+}
+// 결론이 비어 있을 때만 최근 📍 내 위치(20분)로 바로 판정해 둬요 — 아무것도 안 골랐어도 첫 화면에 결론이 보이게
+function cxMaybeAuto(){
+  const cbEl=document.getElementById('cxCb'),hubEl=document.getElementById('cxHub');
+  if(!cbEl||cbEl.value)return;
+  if(hubEl&&hubEl.value)return;
+  if(st.calc&&st.calc.ref)return;
+  if(myPos&&Date.now()-myPos.at<=HOP_MY_TTL)cxSetRef([myPos.lat,myPos.lng]);
+}
 function cxFpSave(){st.calc=st.calc||{};st.calc.fp={base:parseFloat(document.getElementById('fpBase').value)||0,baseKm:parseFloat(document.getElementById('fpBaseKm').value)||0,per:parseFloat(document.getElementById('fpPer').value)||0,out:document.getElementById('fpOut').checked,v:2};save();cxFare()}
 function cxNearList(){
   const ref=st.calc&&st.calc.ref,spd=spdF();
@@ -2212,7 +2278,7 @@ function cxGps(){
     myPos={lat:pos.coords.latitude,lng:pos.coords.longitude,acc:(pos.coords&&pos.coords.accuracy)||0,at:Date.now()};  // 🧭 내 위치 → 시외 스팟 기준
     cxSetRef([pos.coords.latitude,pos.coords.longitude]);
     const l=cxNearList();
-    if(l.length){toast(`가장 가까운 인천: ${N[l[0].k].n} (${r1(l[0].km)}km)`);box.scrollIntoView({behavior:'smooth',block:'center'})}
+    if(l.length){toast(`가장 가까운 인천: ${N[l[0].k].n} (${r1(l[0].km)}km)`);const card=document.getElementById('cxRes');if(card)try{card.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
   },err=>msg('위치를 가져오지 못했어요'+(err&&err.code===1?' (위치 권한이 꺼져 있거나 이 화면에서 차단됐어요)':'')+'. 위 "시외 거점"을 고르거나 거리를 직접 입력해 주세요.'),{enableHighAccuracy:false,timeout:10000,maximumAge:60000});
 }
 function cxFare(){
@@ -2382,6 +2448,10 @@ function cxInit(){
   cxHubInit();
   cxModePaint();cxRngPaint();
   if(st.calc.cb!=null&&st.calc.cb!=='')document.getElementById('cxCb').value=st.calc.cb;
+  // 거점만 골라 두고 콜 요금이 비어 있으면 그 거점 기준으로 거리·요금을 채워 맨 위 결론이 바로 뜨게 해요
+  const hv=document.getElementById('cxHub').value;
+  if(hv&&!document.getElementById('cxCb').value){const h=hubBy(hv);if(h)cxSetRef([h[1],h[2]])}
+  cxMaybeAuto();
   cxCalc(true);
   calAutoLoad();   // 근무 달력에 넣은 기록을 열 때마다 조용히 받아 반영해요
 }
@@ -2439,6 +2509,7 @@ function cxCalc(noSave){
   const hubV=document.getElementById('cxHub').value;
   const hubSel=hubBy(hubV);
   const hubNm=hubSel?hubSel[0]:null;
+  const navBtn=cxNavCard(go,hubNm,(st.calc&&st.calc.sel)||'');
   const normS=s=>String(s==null?'':s).replace(/[\s·]/g,'');
   const outLogs=(st.log||[]).filter(l=>l.from==='out');
   // 예전 기록(출발지에 거점)과 새 기록(도착지에 거점) 둘 다 그 거점 기록으로 세요
@@ -2476,7 +2547,7 @@ function cxCalc(noSave){
     if((mins0>=23*60+20||mins0<=40)&&(dw===4||dw===5||dw===6))gtip='막차 직후 피크·회식 많은 요일이라 원정이 유리해요';
     else if((mins0>=90&&mins0<=330)||dw===0||dw===1)gtip='피크가 지난 한산한 시간·요일이라 빈차 원정 리스크가 커요';
     const cmp=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px"><div style="background:#0e1620;border-radius:8px;padding:7px 8px;font-size:11.5px;line-height:1.45"><span style="color:var(--sub)">인천에서 계속 영업</span><br><b>약 ${Math.round(tGo+tBack+20)}분</b> <span style="color:var(--sub)">기대수입 ${won(pm*(tGo+tBack+20))}</span></div><div style="background:#0e1620;border-radius:8px;padding:7px 8px;font-size:11.5px;line-height:1.45"><span style="color:var(--sub)">빈차 원정 성사 시</span><br><b style="color:${col}">+${won(cb)}</b> <span style="color:var(--sub)">이동 ${Math.round(tGo)}분 + 최대 대기 ${mxf>0?mxf:0}분</span></div></div>`;
-    h+=`<div class="verdict" style="background:${bg};border-color:${col};margin-bottom:10px"><div style="font-size:11px;color:var(--sub);font-weight:700">🚕 인천에서 빈차 원정, 갈까 말까</div><div style="font-size:19px;font-weight:800;margin:3px 0 2px;color:${col}">${v}</div><div style="font-size:12.5px">${why}</div>${cmp}<small>편도 ${Math.round(drive)}분 기준 · 가는 길 ${pre?'미리 출발해서 0분':'포함 '+Math.round(tGo)+'분'} · 복귀 빈차 ${Math.round(tBack)}분 · 왕복 ${Math.round(tGo+tBack)}분 기회비용 ${won(pm*(tGo+tBack))}</small>${nOut>=2?`<small>📊 ${scopeLbl} ${nOut}건 기준 · 성사율 ${pct(okOut,nOut)}${avgWait!=null?' · 평균 대기 '+r1(avgWait)+'분':''}</small>`:`<small>아직 내 시외 대기 기록이 2건 미만이라 일반 기준으로 판정했어요 — 기록이 쌓이면 내 성사율·평균 대기로 바뀌어요</small>`}${gtip?`<small style="color:#ffd166">💡 ${gtip}</small>`:''}<small>1분 더 기다릴 때마다 인천에서 벌 ${won(pm)}을 포기하는 셈이에요</small></div>`;
+    h+=`<div class="verdict" style="background:${bg};border-color:${col};margin-bottom:10px"><div class="cxk">🚕 인천에서 빈차 원정, 갈까 말까<span>${rngO.ico} ${rngO.n} · ${dateLbl}</span></div><div style="font-size:20px;font-weight:800;margin:3px 0 2px;color:${col}">${v}</div><div style="font-size:12.5px">${why}</div>${cmp}${navBtn}<small>편도 ${Math.round(drive)}분 기준 · 가는 길 ${pre?'미리 출발해서 0분':'포함 '+Math.round(tGo)+'분'} · 복귀 빈차 ${Math.round(tBack)}분 · 왕복 ${Math.round(tGo+tBack)}분 기회비용 ${won(pm*(tGo+tBack))}</small>${nOut>=2?`<small>📊 ${scopeLbl} ${nOut}건 기준 · 성사율 ${pct(okOut,nOut)}${avgWait!=null?' · 평균 대기 '+r1(avgWait)+'분':''}</small>`:`<small>아직 내 시외 대기 기록이 2건 미만이라 일반 기준으로 판정했어요 — 기록이 쌓이면 내 성사율·평균 대기로 바뀌어요</small>`}${gtip?`<small style="color:#ffd166">💡 ${gtip}</small>`:''}<small>1분 더 기다릴 때마다 인천에서 벌 ${won(pm)}을 포기하는 셈이에요</small></div>`;
   }else if(cb>0){
     const mx=cb/pm,dl=new Date(Date.now()+mx*60000),cut=hhmm(dl.getTime()),mxf=Math.floor(mx);
     let v,col,bg,why;
@@ -2508,11 +2579,11 @@ function cxCalc(noSave){
     const cmp=tBack!=null
       ?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px"><div style="background:#0e1620;border-radius:8px;padding:7px 8px;font-size:11.5px;line-height:1.45"><span style="color:var(--sub)">바로 복귀</span><br><b>약 ${Math.round(tBack)}분</b> <span style="color:var(--sub)">(기회비용 ${won(tBack*pm)})</span></div><div style="background:#0e1620;border-radius:8px;padding:7px 8px;font-size:11.5px;line-height:1.45"><span style="color:var(--sub)">백콜 성사 시</span><br><b style="color:${col}">+${won(cb)}</b> <span style="color:var(--sub)">(대기 ${mxf}분 이내면 이득)</span></div></div>`
       :`<div style="background:#0e1620;border-radius:8px;padding:7px 8px;font-size:11.5px;margin-top:8px">가까운 인천 지역까지 <b>거리(km)</b>를 넣으면 복귀 시간·기회비용까지 같이 비교해 드려요.</div>`;
-    h+=`<div class="verdict" style="background:${bg};border-color:${col};margin-bottom:10px"><div style="font-size:11px;color:var(--sub);font-weight:700">🤔 지금 기다릴까 vs 바로 복귀</div><div style="font-size:19px;font-weight:800;margin:3px 0 2px;color:${col}">${v}</div><div style="font-size:12.5px">${why}</div>${cmp}${nOut>=2?`<small>📊 ${scopeLbl} ${nOut}건 기준 · 성사율 ${pct(okOut,nOut)}${avgWait!=null?' · 평균 대기 '+r1(avgWait)+'분':''}</small>`:`<small>아직 내 시외 대기 기록이 2건 미만이라 일반 기준으로 판정했어요 — 기록이 쌓이면 내 성사율·평균 대기로 바뀌어요</small>`}${tip?`<small style="color:#ffd166">💡 ${tip}</small>`:''}<small>1분 기다릴 때마다 인천에서 벌 ${won(pm)}을 포기하는 셈이에요</small></div>`;
-  }else if(go){
-    h+=`<div class="verdict" style="background:#1b2735;border-color:var(--line);margin-bottom:10px"><div style="font-size:11px;color:var(--sub);font-weight:700">🚕 인천에서 빈차 원정, 갈까 말까</div><div style="margin-top:4px;font-size:13px">위에서 <b>시외 거점</b>을 고르거나 <b>예상 콜 요금</b>을 넣으면 <b>원정 갈지 말지</b> 판정을 바로 보여드려요.</div><small>왕복 이동시간을 빼고 대기 여유가 40분 이상이면 추천, 10분 미만이면 비추천이에요.</small></div>`;
+    h+=`<div class="verdict" style="background:${bg};border-color:${col};margin-bottom:10px"><div class="cxk">🤔 지금 기다릴까 vs 바로 복귀<span>${rngO.ico} ${rngO.n} · ${dateLbl}</span></div><div style="font-size:20px;font-weight:800;margin:3px 0 2px;color:${col}">${v}</div><div style="font-size:12.5px">${why}</div>${cmp}${navBtn}${nOut>=2?`<small>📊 ${scopeLbl} ${nOut}건 기준 · 성사율 ${pct(okOut,nOut)}${avgWait!=null?' · 평균 대기 '+r1(avgWait)+'분':''}</small>`:`<small>아직 내 시외 대기 기록이 2건 미만이라 일반 기준으로 판정했어요 — 기록이 쌓이면 내 성사율·평균 대기로 바뀌어요</small>`}${tip?`<small style="color:#ffd166">💡 ${tip}</small>`:''}<small>1분 기다릴 때마다 인천에서 벌 ${won(pm)}을 포기하는 셈이에요</small></div>`;
   }else{
-    h+=`<div class="verdict" style="background:#1b2735;border-color:var(--line);margin-bottom:10px"><div style="font-size:11px;color:var(--sub);font-weight:700">🤔 지금 기다릴까 vs 바로 복귀</div><div style="margin-top:4px;font-size:13px">위에서 <b>시외 거점</b>을 고르거나 <b>예상 콜 요금</b>을 넣으면 <b>대기 vs 복귀</b> 판정을 바로 보여드려요.</div><small>시외 기록이 2건 이상 쌓이면 내 성사율·평균 대기까지 반영해 판정해요.</small></div>`;
+    const me=hopMyPos();
+    const who=hubNm?`고른 거점 <b>${hubNm}</b>`:(me?`<b>${me.src}</b>`:'아직 내 위치·거점을 몰라요');
+    h+=`<div class="verdict" style="background:#1b2735;border-color:var(--line)"><div class="cxk">${go?'🚗 인천에서 빈차 원정, 갈까 말까':'🤔 지금 기다릴까 vs 바로 복귀'}<span>${rngO.ico} ${rngO.n} · ${dateLbl}</span></div><div style="font-size:19px;font-weight:800;margin:3px 0 2px;color:#d6e2ee">📍 위치부터 잡아 주세요</div><div style="font-size:12.5px">${go?'내 위치를 잡으면 지금 자리에서 가장 가까운 시외 스팟을 목적지로 잡아 갈지 말지 바로 판정해요.':'내 위치를 잡으면 가장 가까운 인천 복귀지까지 거리·백콜 요금으로 기다릴지 복귀할지 바로 판정해요.'}</div><button type="button" class="cxjudge" onclick="cxAutoJudge()">📍 내 위치로 바로 판정</button><div class="cxwait">위치를 못 쓰면 <b>아래 '시외 거점'</b>을 고르면 그 거점 기준으로 바로 판정해요.</div><small>지금 기준: ${who} · ${INC_D[RN.d]}요일 ${rngO.n} 인천 영업 기대 ${won(B)}/시간으로 따져요</small></div>`;
   }
   // 대기시간별 본전선 그래프 — 'go' 모드는 이동·복귀 시간만큼 기회비용이 이미 깔린 상태에서 시작해요
   const opp=go?tGo+tBack:0;
@@ -2536,11 +2607,12 @@ function cxCalc(noSave){
   g+=`<line x1="${L}" y1="${H-Bm}" x2="${W-R}" y2="${H-Bm}" stroke="#9fb0c0"/><text x="${L-4}" y="${H-Bm+3}" font-size="9" fill="#9fb0c0" text-anchor="end">0</text><text x="${L-4}" y="${T+8}" font-size="9" fill="#9fb0c0" text-anchor="end">${Math.round(yMax/1000)}천</text>`;
   if(cb>0&&mxWait>0&&mxWait<tMax)g+=`<circle cx="${X(mxWait)}" cy="${Y(cb)}" r="6" fill="#fff" stroke="#000"/><text x="${X(mxWait)}" y="${H-Bm-6}" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">${Math.floor(mxWait)}분</text>`;
   g+=`</svg>`;
-  h+=`<div style="margin-top:10px;font-size:13px;font-weight:700">⏱ 콜 대기 시간별 손익</div>`+g;
-  h+=go
+  let ch=`<div style="font-size:13px;font-weight:700;margin-bottom:4px">⏱ 콜 대기 시간별 손익</div>`+g;
+  ch+=go
     ?`<div style="font-size:12px;color:var(--sub);margin-top:6px">가로축은 시외에 도착한 뒤 기다리는 시간이에요. 갔다 와야 하니 시작부터 왕복 ${Math.round(opp)}분치 인천 벌이(${won(pm*opp)})가 깔려 있고, 파란 선이 노란 콜 요금보다 아래인 동안만 이득이에요. <span style="color:#7bd88f">초록</span> = 기다려도 이득, <span style="color:#ff8a8a">빨강</span> = 손해 구간.</div>`
     :`<div style="font-size:12px;color:var(--sub);margin-top:6px">파란 선(인천에서 그 시간 동안 벌 돈)이 노란 선(콜 요금)을 넘는 순간부터 기다릴수록 손해예요. ${cb>0?'<span style="color:#7bd88f">초록</span> = 대기 이득, <span style="color:#ff8a8a">빨강</span> = 손해 구간.':'콜 요금을 넣으면 손해가 되는 시점이 표시돼요.'}</div>`;
-  document.getElementById('cxRes').innerHTML=h;
+  const resEl=document.getElementById('cxRes');if(resEl)resEl.innerHTML=h;
+  const chEl=document.getElementById('cxChart');if(chEl)chEl.innerHTML=ch;
 }
 setInterval(()=>{if(view!=='out')return;const a=document.activeElement;if(!(a&&/INPUT|SELECT/.test(a.tagName)))cxCalc(true)},30000);
 // ---- 스팟 추천 색: 4단계 ----
@@ -2616,6 +2688,7 @@ function setView(v){
     if(lmap&&lmap.invalidateSize)setTimeout(()=>{try{lmap.invalidateSize()}catch(e){}},80);
     calSync(true);      // 달력에 넣은 매출·시간을 수요 지도 기대값에 다시 반영
   }else if(view==='out'){
+    try{cxMaybeAuto()}catch(e){}   // 최근 📍 내 위치가 있고 아직 아무것도 안 골랐으면 그 자리로 바로 판정
     renderOutHop();cxCalc(true);
   }
 }
