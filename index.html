@@ -460,6 +460,22 @@
   .hsn{font-size:11.5px;color:var(--g);line-height:1.45;margin-top:7px;background:#16301f;border:1px solid var(--g);border-radius:8px;padding:6px 8px}
   .hsn b{color:var(--g)}
   .hsn span{color:#9ff0bf;opacity:.8;margin-left:2px}
+  /* ===== 🧭 시외: 🏙 가까운 인천 지역 | 🚕 주변 대기 스팟 반반(50:50) 배치 ===== */
+  .cxhalf{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}
+  .cxhalf>div{min-width:0}
+  .cxhalf .now,.cxhalf .hsp{margin:0;height:100%;padding:8px 9px;border-radius:11px}
+  .cxhalf .nwh,.cxhalf .hsh{display:block;font-size:12px;line-height:1.3;margin:0;word-break:keep-all}
+  .cxhalf .nwh small,.cxhalf .hsh small{display:block;font-size:10px;line-height:1.3;font-weight:400;letter-spacing:0;margin:2px 0 0;color:var(--sub);word-break:keep-all;overflow-wrap:anywhere}
+  .cxhalf .ni{margin-top:6px;padding:6px 0;gap:4px;font-size:12px;line-height:1.35}
+  .cxhalf .ni>div{min-width:0;font-size:12px}
+  .cxhalf .ni b{font-size:12.5px;word-break:keep-all}
+  .cxhalf .ni .sub{display:block;margin:1px 0 0;font-size:10.5px;line-height:1.3;font-variant-numeric:tabular-nums}
+  .cxhalf .hsc{gap:5px;margin-top:7px}
+  .cxhalf .hchip{display:inline-block;max-width:100%;padding:5px 8px;font-size:11.5px;line-height:1.3;border-radius:13px;word-break:keep-all;overflow-wrap:anywhere}
+  .cxhalf .hchip small{font-size:9px;margin-left:1px}
+  #cxSpotNote:empty{display:none}
+  #cxSpotNote .hsn{margin-top:0;font-size:11.5px;line-height:1.4}
+  #cxSpotNote .hsn b{word-break:keep-all}
   .prg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
   .prb{display:flex;flex-direction:column;gap:2px;min-width:0;padding:9px;border:1px solid #2f4b66;background:#142230;border-radius:9px;color:#dce8f4;font-size:12.5px;font-weight:700;line-height:1.25;text-decoration:none}
   .prb small{font-size:10px;font-weight:500;color:#8fb3d9;letter-spacing:0;line-height:1.3}
@@ -557,7 +573,8 @@
   <div class="mf" style="margin-top:0">
     <div class="mfx"><b>📍 내 위치 · 시외 거점</b> <small>내 위치로 인천/시외를 스스로 판단해요</small></div>
     <div class="mfrow"><div><button type="button" class="mfnear" style="margin:0;padding:11px 12px;min-width:108px" onclick="cxGps()">📍 내 위치</button></div><div style="flex:2"><select id="cxHub" onchange="cxHubPick()"></select></div></div>
-    <div id="cxSpots"></div>
+    <div class="cxhalf"><div id="cxNear"></div><div id="cxSpots"></div></div>
+    <div id="cxSpotNote"></div>
     <div id="cxSum"></div>
     <div id="cxWhere"></div>
     <label class="prelbl" id="cxPreWrap" style="display:none"><input type="checkbox" id="cxPre" onchange="cxPre(this.checked)"> 00시 출근 전 미리 출발 (가는 이동시간 제외)</label>
@@ -573,7 +590,6 @@
   </div>
   <div id="cxRes"></div>
   <div id="cxNow"></div>
-  <div id="cxNear"></div>
   <div id="cxChart"></div>
   <div id="cxPatrol"></div>
 </div>
@@ -2121,16 +2137,23 @@ function cxSumHtml(go,km,cb,B){
   return `<div class="cxsum"><span>📍 시외 자리${tgt?` · 🚕 ${tgt}`:''} → ↩️ ${bk?N[bk.k].n:'인천 복귀지'}</span><b>${bk?`${r1(bk.km)}km · 약 ${Math.round(bk.min)}분`:'거리 미정'}</b><small>예상 백콜 ${cb>0?won(cb):'미정'}</small></div>`;
 }
 function cxSpotHtml(h){
-  const list=hubSpotList(h);if(!h||!list||!list.length)return '';
+  if(!h)return `<div class="hsp"><div class="hsh">🚕 주변 대기 스팟<small>시외 거점을 고르면 그 주변 대기 스팟이 떠요</small></div></div>`;
+  const list=hubSpotList(h);if(!list||!list.length)return '';
   const sel=cxSpotSel(h),ref=cxSpotRef(h),go=cxCalcMode()==='go';
-  // 인천 경로 탭의 .spb 스팟 칩처럼 이름 + (거리)만 한 줄로 — 고른 스팟의 특징은 아래 한 줄에
-  const kmOf=s=>havc(ref.ll[0],ref.ll[1],s[1],s[2])*1.25,minOf=s=>Math.max(1,Math.round(kmOf(s)/20*60));
-  return `<div class="hsp"><div class="hsh">🚕 <b>${h[0]}</b> 주변 대기 스팟<small>스팟을 누르면 아래 결론 카드의 ${go?'🧭 안내':'🚕 백콜 대기 안내'}가 그 스팟으로 바뀌어요 · ${ref.src} 기준 거리</small></div><div class="hsc">`+
+  // 인천 경로 탭의 .spb 스팟 칩처럼 이름 + (거리)만 한 줄로 — 고른 스팟의 특징은 반반 박스 아래 한 줄에
+  const kmOf=s=>havc(ref.ll[0],ref.ll[1],s[1],s[2])*1.25;
+  return `<div class="hsp"><div class="hsh">🚕 <b>${h[0]}</b> 주변 대기 스팟<small>누르면 결론 카드 ${go?'🧭 안내':'🚕 백콜 안내'}가 그 스팟으로 · ${ref.src}</small></div><div class="hsc">`+
     list.map((s,i)=>{
       const on=sel&&sel.i===i;
       return `<button type="button" class="hchip${on?' on':''}" onclick="cxSpotPick(${i})">${on?'✔ ':''}${s[0]}<small>(${r1(kmOf(s))}km)</small></button>`;
-    }).join('')+`</div>`+
-    (sel?`<div class="hsn">✓ <b>${sel.sp[0]}</b> · 약 ${minOf(sel.sp)}분 · ${sel.sp[3]} — 아래 안내 버튼이 이 스팟으로 바뀌었어요 <span>다시 누르면 해제</span></div>`:'')+`</div>`;
+    }).join('')+`</div></div>`;
+}
+// 고른 스팟의 한 줄 특징 — 반반 박스 바로 아래(전체 폭)에 보여 줘요
+function cxSpotNoteHtml(h){
+  const list=hubSpotList(h);if(!h||!list||!list.length)return '';
+  const sel=cxSpotSel(h);if(!sel)return '';
+  const ref=cxSpotRef(h),km=havc(ref.ll[0],ref.ll[1],sel.sp[1],sel.sp[2])*1.25,min=Math.max(1,Math.round(km/20*60));
+  return `<div class="hsn">✓ <b>${sel.sp[0]}</b> · 약 ${min}분 · ${sel.sp[3]} <span>— 안내도 이 스팟으로 · 다시 누르면 해제</span></div>`;
 }
 
 function havc(a,b,c,d){const R=6371,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b),h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
@@ -2205,11 +2228,12 @@ function cxSelArea(k){
 function cxKmManual(){st.calc=st.calc||{};st.calc.ref=null;st.calc.sel=null;cxFare()}
 function cxNearHtml(){
   const l=cxNearList();
-  if(!l.length)return '<div style="font-size:11px;color:var(--sub);margin:4px 0">거점을 고르거나 "📍 내 위치"를 누르면 가까운 인천 지역과 그곳까지의 백콜 요금을 계산해요.</div>';
+  const head='<div class="nwh">🏙 가까운 인천 지역 <small>누르면 복귀 기준·요금 변경 · '+spdF()+'km/h</small></div>';
+  if(!l.length)return `<div class="now">${head}<div style="font-size:10.5px;color:var(--sub);margin-top:4px;line-height:1.35">거점을 고르거나 <b>📍 내 위치</b>를 누르면 가까운 인천 지역이 떠요.</div></div>`;
   const sel=st.calc.sel;
-  return `<div class="now" style="margin:6px 0"><div class="nwh">🏙 가까운 인천 지역 <small>누르면 그 지역까지로 요금 계산 · 도로 환산 · ${spdF()}km/h</small></div>`+l.map(x=>{
+  return `<div class="now">${head}`+l.map(x=>{
     const c=cxFareFor(x.km);
-    return `<div class="ni" style="${x.k===sel?'background:#16301f;border-radius:8px;padding:8px':''}" onclick="cxSelArea('${x.k}')"><div><b>${x.k===sel?'✔ ':''}${N[x.k].n}</b> <span class="sub">${r1(x.km)}km · 약 ${Math.round(x.min)}분</span><div class="sub" style="margin:2px 0 0">예상 백콜 ${won(c.fare)}</div></div>`
+    return `<div class="ni" style="${x.k===sel?'background:#16301f;border-radius:8px;padding:7px 6px':''}" onclick="cxSelArea('${x.k}')"><div><b>${x.k===sel?'✔ ':''}${N[x.k].n}</b> <span class="sub">${r1(x.km)}km · 약 ${Math.round(x.min)}분</span><div class="sub" style="margin:1px 0 0">예상 백콜 ${won(c.fare)}</div></div>`
       +`</div>`}).join('')+`</div>`;
 }
 function cxHubPick(){
@@ -2540,7 +2564,8 @@ function cxCalc(noSave){
     ?`<div style="font-size:12px;color:var(--sub);margin-top:6px">가로축은 시외에 도착한 뒤 기다리는 시간이에요. 갔다 와야 하니 시작부터 왕복 ${Math.round(opp)}분치 인천 벌이(${won(pm*opp)})가 깔려 있고, 파란 선이 노란 콜 요금보다 아래인 동안만 이득이에요. <span style="color:#7bd88f">초록</span> = 기다려도 이득, <span style="color:#ff8a8a">빨강</span> = 손해 구간.</div>`
     :`<div style="font-size:12px;color:var(--sub);margin-top:6px">파란 선(인천에서 그 시간 동안 벌 돈)이 노란 선(콜 요금)을 넘는 순간부터 기다릴수록 손해예요. ${cb>0?'<span style="color:#7bd88f">초록</span> = 대기 이득, <span style="color:#ff8a8a">빨강</span> = 손해 구간.':'콜 요금을 넣으면 손해가 되는 시점이 표시돼요.'}</div>`;
   const resEl=document.getElementById('cxRes');if(resEl)resEl.innerHTML=h;
-  const spEl=document.getElementById('cxSpots');if(spEl)spEl.innerHTML=cxSpotHtml(hubNow);   // 거점 주변 대기 스팟 칩
+  const spEl=document.getElementById('cxSpots');if(spEl)spEl.innerHTML=cxSpotHtml(hubNow);   // 거점 주변 대기 스팟 칩(오른쪽 칸)
+  const snEl=document.getElementById('cxSpotNote');if(snEl)snEl.innerHTML=cxSpotNoteHtml(hubNow);   // 고른 스팟 특징 한 줄(반반 박스 아래)
   const wEl=document.getElementById('cxWhere');if(wEl)wEl.innerHTML=cxWhereHtml();          // 📍 내 위치 상태(인천/시외)
   const sEl=document.getElementById('cxSum');if(sEl)sEl.innerHTML=cxSumHtml(go,km,cb,B);    // 거리·요금 한 줄
   cxModePaint();                                                                            // '미리 출발'은 인천에서 나갈 때만
