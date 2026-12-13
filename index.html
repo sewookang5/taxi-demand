@@ -925,11 +925,12 @@ function nextSpotRecs(fr,frSpot,n,noCap){
 function startSpotTrip(k,sp,min){
   if(!k||!N[k]||k==='out'){toast('이동할 지역을 찾지 못했어요');return}
   const a=st.active;
-  if(a&&!st.board){                                  // 손님 대기 중: 목표 스팟만 바꿔요 (대기 시각은 그대로)
+  if(a&&!st.board){                                  // 손님 대기 중: 목표 스팟을 잡고 '이동 출발'로 봐요 (손님 대기 시각 t0 는 그대로)
     a.to=k;a.toSpot=sp||null;a.est=(min||spotMins(recOrigin(a.from,a.fromSpot),sp)||estMin(a.from,k)||null);
     if(!a.from)a.from=k;
+    a.goAt=Date.now();a.warned=false;               // 대기 한도 카운트·팝업은 이 이동 출발 순간부터 (통계 대기는 t0 그대로)
     save();render();
-    toast('🎯 목표 '+N[k].n+(sp?'('+sp+')':'')+' · 손님 대기 계속');
+    toast('🎯 '+N[k].n+(sp?'('+sp+')':'')+'로 이동 시작 · 대기 한도 카운트 시작');
     navForTrip(a);
     return;
   }
@@ -1252,11 +1253,19 @@ function updateHold(){
   const m=(Date.now()-(a.t0||Date.now()))/60000;
   if(tc)tc.innerHTML=`💸 손님 대기 ${dur(m)} 환산 <b>약 ${won(m*hrRate()/60)}</b> <small>(시간당 ${won(hrRate())} · ${hrLossSrc()}${multTag()} 기준)</small>`;
   if(!el)return;
-  if(!a.to){el.className='hold';el.innerHTML='🎯 아래 카드에서 스팟을 고르고 출발을 누르면 목표로 잡혀요 (목표를 정하면 대기 한도를 알려 드려요)';return}
-  const h=holdLimit(a.to,a.toSpot),remain=h.m*60000-(Date.now()-(a.t0||Date.now()));
+  if(!a.to){
+    // 스팟을 고르지 않은 채(도착 직후·골목에서 대기)는 카운트도 팝업도 없어요
+    el.className='hold';
+    el.innerHTML='🎯 아래 카드에서 스팟을 고르고 <b>출발</b>을 누르면 그때부터 대기 한도 카운트가 시작돼요';
+    return;
+  }
+  // 대기 한도 카운트는 '이동 출발'을 누른 순간(goAt)부터. 통계의 손님 대기(t0=하차 시각)는 그대로예요.
+  // 예전에 저장된 진행 기록(goAt 없음)은 지금처럼 t0 부터 세요.
+  const goAt=a.goAt||a.t0||Date.now();
+  const h=holdLimit(a.to,a.toSpot),remain=h.m*60000-(Date.now()-goAt);
   const ar=nextAreaRecs(a.to,a.toSpot,2)[0];          // 다음 추천 권역 → 그 안 1순위 스팟
   const ntTxt=ar?`<b>${N[ar.k].n}</b> → ${ar.top.sp} (약 ${ar.top.mins}분)`:'',ntSp=ar?ar.top.sp:null,ntK=ar?ar.k:null;
-  if(remain>0){el.className='hold';el.innerHTML=`손님 대기 한도 <b>${h.m}분</b> · 남은 시간 <b>${mmss(remain)}</b> <small>(${h.src})</small>`}
+  if(remain>0){el.className='hold';el.innerHTML=`손님 대기 한도 <b>${h.m}분</b> · 남은 시간 <b>${mmss(remain)}</b> <small>(이동 출발 후 · ${h.src})</small>`}
   else{
     el.className='hold over';
     el.innerHTML=`⚠️ 한도 <b>${h.m}분</b> 초과 (+${mmss(-remain)})${ntSp?`<br>다음 추천 권역: ${ntTxt}`:''}`;
@@ -2540,6 +2549,7 @@ function startTrip(to,min,rid){allOpen=false;
   const at=st.active;
   if(at&&!st.board){                                  // 이미 손님 대기 중이면 새 기록을 만들지 않고 목표만 바꿔요
     at.to=to;at.toSpot=selTo[to]||at.toSpot||null;at.est=min||estMin(at.from,to)||at.est||null;
+    at.goAt=Date.now();at.warned=false;              // 이 이동 출발 순간부터 대기 한도 카운트·팝업
     save();render();scrollTop();navForTrip(at);return;
   }
   if(at){ask('진행 중인 기록이 있어요. 취소하고 새로 시작할까요?',()=>{st.active=null;save();startTrip(to,min,rid)});return}
@@ -2607,13 +2617,14 @@ function rideEnd(){
   return e;
 }
 // 빈차 손님 대기 시작: 지금 자리(30초 안에 받은 GPS → 없으면 방금 내린 자리)부터 시간이 흘러요.
-// 목표 스팟은 나중에 카드에서 누르면 그때 붙고, 대기 시작 시각은 그대로예요.
+// 목표 스팟은 나중에 카드에서 누르면 그때 붙고, 대기 시작 시각(t0)은 그대로예요.
+// 화면의 대기 한도 카운트·팝업은 목표를 잡고 '이동 출발'을 누른 순간(goAt)부터 따로 세요.
 function startEmptyWait(e){
   if(st.active)return st.active;
   const now=Date.now(),g=freshPos(),at=g?areaOfPos(g.lat,g.lng):null;
   const k=(at&&at.k&&at.k!=='out')?at.k:(e?(cntK(e)||e.to||null):(from||null));
   const sp=(at&&at.sp)||null;
-  st.active={from:k,fromSpot:sp,to:null,toSpot:null,t0:now,t1:null,est:null,src:'wait'};
+  st.active={from:k,fromSpot:sp,to:null,toSpot:null,t0:now,t1:null,est:null,src:'wait',goAt:null};
   save();
   return st.active;
 }
