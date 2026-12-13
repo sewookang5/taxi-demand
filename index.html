@@ -810,7 +810,7 @@
       </thead>
       <tbody id="c-wdBody"></tbody>
     </table>
-    <p class="rp-hint">저장된 <b>모든 달</b>의 기록을 요일별로 합산했어요(아래 '월별 비교'는 달마다 따로예요). 일평균은 그 요일에 매출을 입력한 날 기준이고, 옆의 <b>시간당</b>은 그 요일 전체의 총매출 ÷ 총근무시간(06~18시 포함)이에요. 🌙 밤·🌌 새벽 칸은 자정을 넘긴 운행을 그 시각의 실제 날짜 요일로 담아요.</p>
+    <p class="rp-hint">저장된 <b>모든 달</b><span id="c-wdMonths"></span>의 기록을 요일별로 합산했어요(아래 '월별 비교'는 달마다 따로예요). 일평균은 그 요일에 매출을 입력한 날 기준이고, 옆의 <b>시간당</b>은 그 요일 전체의 총매출 ÷ 총근무시간(06~18시 포함)이에요. 🌙 밤·🌌 새벽 칸은 자정을 넘긴 운행을 그 시각의 실제 날짜 요일로 담아요.</p>
   </section>
 
   <section class="rp" aria-labelledby="c-cmpT">
@@ -3739,11 +3739,13 @@ render();
       for (var c in cache) if (!autoK[c]) all[c] = cache[c];   /* 화면에 있는 최신 값이 우선 (자동으로 채운 달은 빼요) */
       var order = [1, 2, 3, 4, 5, 6, 0], acc = [];
       for (var i = 0; i < 7; i++) acc.push({ n: 0, sales: 0, yM: 0, yS: 0, dM: 0, dS: 0, hS: 0, hM: 0 });
+      var used = [];
       for (var mk2 in all) {
         if (!/^\d{4}-\d{2}$/.test(mk2)) continue;
         var mo2 = all[mk2];
         if (!mo2 || !mo2.d) continue;
         var yy = +mk2.slice(0, 4), mm = +mk2.slice(5, 7), ds = mo2.d;
+        used.push(mk2);
         for (var k in ds) {
           var e = ds[k];
           if (!isWorked(e)) continue;
@@ -3788,6 +3790,14 @@ render();
         if (!(hS > 0 && hM > 0)) return '<td><span class="mute">—</span></td>';
         return '<td>' + won(hS / (hM / 60)) + '</td>';
       }
+      /* 어느 달까지 합산했는지 안내문에 붙여요 — 예: (11월·12월) */
+      used.sort();
+      var yr = {}, lbl = [];
+      for (var u = 0; u < used.length; u++) yr[used[u].slice(0, 4)] = 1;
+      var multiY = Object.keys(yr).length > 1;
+      for (var u2 = 0; u2 < used.length; u2++) lbl.push((multiY ? used[u2].slice(0, 4) + '년 ' : '') + (+used[u2].slice(5, 7)) + '월');
+      var mdEl = $('wdMonths');
+      if (mdEl) mdEl.textContent = lbl.length ? ' (' + lbl.join('·') + ')' : '';
       tb.textContent = '';
       for (var q = 0; q < 7; q++) {
         var dw = order[q], aa = acc[dw];
