@@ -2035,7 +2035,7 @@ const HUB_SPOTS={
 };
 
 // ---- 🚕 시외 거점 주변 대기 스팟: 거점을 고르면 그 주변에서 실제로 손님을 태우는 자리를 칩으로 ----
-//  칩을 누르면 맨 위 결론 카드의 🚕 백콜 대기 안내(빈차 원정은 🧭 안내)가 그 스팟 이름·좌표로 바로 바뀌어요.
+//  칩을 누르면 아래 결론 카드의 🚕 백콜 대기 안내(인천에서 나갈 때는 🧭 안내)가 그 스팟 이름·좌표로 바로 바뀌어요.
 const HUB_SPOTS_N={};Object.keys(HUB_SPOTS).forEach(k=>{HUB_SPOTS_N[hubNorm(k)]=HUB_SPOTS[k]});
 function hubSpotList(h){return h?(HUB_SPOTS_N[hubNorm(h[0])]||null):null}
 // 지금 카드가 기준으로 삼는 거점: 드롭다운에서 고른 거점 → (📍 내 위치가 인천 밖이면) 가장 가까운 시외 거점
@@ -2146,8 +2146,8 @@ function cxFpGet(){
   return {base:f.base>0?f.base:FARE_DEF.base,baseKm:f.baseKm>0?f.baseKm:FARE_DEF.baseKm,per:f.per>0?f.per:FARE_DEF.per,out:f.out!==false};
 }
 // 결론 카드 안의 네이버지도 안내 — 🧭 안내 버튼은 이 카드 안에만 둬요
-//  · 🚕 손님 태우고 시외(복귀 vs 거점): [↩️ 바로 복귀 → 내 위치에서 가장 가까운 인천 복귀지] [🚕 백콜 대기 → 고른 시외 거점] 두 개
-//  · 🚗 인천에서 빈차 원정: 고른 시외 거점(안 골랐으면 내 자리에서 가장 가까운 거점) 하나
+//  · 📍 내 위치가 시외(back): [↩️ 바로 복귀 → 가장 가까운 인천 복귀지] [🚕 백콜 대기 → 거점·고른 스팟] 두 개
+//  · 📍 내 위치가 인천(go): [🧭 시외 거점 안내 → 거점·고른 스팟] 하나 (인천 영업이 나으면 muted=참고용)
 function cxNavCard(go,hubNm,selK,muted){
   const btn=(nm,ll,label,sub)=>ll?`<a class="navb cxnav${muted?' ref':''}" href="${navUrlAt(nm,ll)}" onclick="return navCheck()"><span>${label}</span>${sub?`<small>${sub}</small>`:''}</a>`:'';
   if(go){
