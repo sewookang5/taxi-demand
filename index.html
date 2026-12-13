@@ -172,22 +172,26 @@
   .nr-sel{background:none;border:0}
   .nr-sel .nrsl{position:absolute;left:0;top:0;transform:translate(-50%,-50%);background:#ffc933;color:#241a00;font-size:10px;font-weight:700;white-space:nowrap;border-radius:999px;padding:2px 7px;box-shadow:0 1px 5px rgba(0,0,0,.55)}
   .nrg{width:100%;padding:11px;border:0;border-radius:9px;background:var(--g);color:#07210f;font-weight:700;font-size:14px;font-family:inherit}
-  /* 통계: 👍 붐업 · 👎 붐다운 지역·스팟 */
-  .boom{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin:0 0 10px}
-  .boom .bh{font-size:12.5px;font-weight:700;margin-bottom:6px;line-height:1.35}
-  .boom .bh small{display:block;color:var(--sub);font-weight:400;font-size:10.5px;margin-top:1px}
-  .bcols{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .bc{background:#101a24;border:1px solid var(--line);border-radius:9px;padding:6px 7px;min-width:0}
-  .bc.up{border-color:#2f5f42}.bc.dn{border-color:#5b2f34}
-  .bc .bct{font-size:11.5px;font-weight:700;margin-bottom:4px}
-  .bc.up .bct{color:#7fe0a8}.bc.dn .bct{color:#ff9a9f}
-  .bc .bct small{display:block;font-size:9.5px;font-weight:400;color:var(--sub);margin-top:1px}
-  .brw{display:flex;align-items:baseline;justify-content:space-between;gap:4px;font-size:11px;line-height:1.35;padding:2px 0;border-top:1px solid #1b2733}
-  .brw:first-of-type{border-top:0}
-  .brw b{font-weight:600;color:var(--tx);min-width:0;overflow:hidden;text-overflow:ellipsis}
-  .brw span{white-space:nowrap;font-size:10px;color:var(--sub)}
-  .brw span.u{color:#9ff0bf}.brw span.d{color:#ffb3b7}
-  .bem{font-size:10.5px;color:var(--sub);padding:2px 0}
+  /* 통계: 📅 오늘 요일 카드 — 붐업·붐다운 카드가 있던 자리. 카드 안 요일 칩(월~일)으로 그 요일 값을 봐요 */
+  .tcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px 10px;margin:0 0 10px}
+  .tch{font-size:12px;font-weight:700;color:var(--sub);line-height:1.35}
+  .tch small{font-weight:400;font-size:10.5px;margin-left:4px}
+  .tcd{font-size:23px;font-weight:800;letter-spacing:-.5px;line-height:1.22;margin:2px 0 0}
+  .tcd b{color:var(--ac)}
+  .tdow{display:flex;gap:4px;margin:7px 0 1px}
+  .dchip{flex:1 1 0;min-width:0;padding:7px 0 6px;border:1px solid var(--line);background:#101a24;color:var(--sub);border-radius:8px;font-size:13px;font-weight:800;font-family:inherit;line-height:1.15;-webkit-tap-highlight-color:transparent}
+  .dchip.on{background:#2b2410;border-color:var(--ac);color:#ffe08a}
+  .dchip.today{color:var(--ac)}
+  .dchip.today:after{content:'';display:block;width:4px;height:4px;border-radius:50%;background:var(--ac);margin:2px auto 0}
+  .dreg{font-size:15px;font-weight:700;line-height:1.45;margin-top:7px;word-break:keep-all}
+  .dreg b{font-weight:800}
+  .dreg .db{color:#a9bccf;font-weight:600;font-size:13px}
+  .dreg .tsep{color:#5b6b7c;font-weight:400}
+  .dmon{font-size:17px;font-weight:800;color:var(--ac);line-height:1.35;margin-top:5px;letter-spacing:-.2px}
+  .dmon .dsep{color:var(--sub);font-weight:400}
+  .dmon .dneed{color:#d9a63c;font-size:13px;font-weight:700}
+  .dnote{font-size:10.5px;color:var(--sub);margin-top:5px;line-height:1.4}
+  .dnote .ref{color:#d9a63c;font-weight:700}
   .wtop{border:1px dashed var(--line);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--sub);margin:-2px 0 10px;line-height:1.45}
   .wtop b{color:var(--tx)}
   /* 통계 ①: 대기 손실 ↔ 운행 수입 (같은 인천 평균 잣대) */
@@ -2512,6 +2516,8 @@ function minLabel(f,x){
 }
 
 function setView(v){
+  // 통계 탭을 다시 열 때는 요일 칩을 '오늘'로 되돌려요 (칩으로 고른 요일은 그 화면을 보는 동안만, 저장하지 않음)
+  if(v==='stats'&&view!=='stats')todayDow=null;
   view=v;render();
   // 통계 탭에서 돌아올 때 지도 크기를 다시 계산해 줌(숨겨진 동안 크기를 몰라서 생기는 빈칸 방지)
   if(v==='route'&&lmap&&lmap.invalidateSize)setTimeout(()=>{try{lmap.invalidateSize()}catch(e){}},80);
@@ -3398,28 +3404,36 @@ function lossBox(L,T,slName){
     +`<div class="wcf">같은 잣대로: 손님 대기 ${dur(T.wsum)} = <b style="color:var(--r)">${won(T.wloss)}</b> 손실 · 손님 탐 ${T.rn?dur(T.rsum)+' = <b style="color:var(--g)">'+won(T.rmoney)+'</b>':'-'} 수입 (평균속도 ${spd}km/h 기준)</div></div>`;
   return h;
 }
-function hotBox(L,slotLbl){
-  const p=placeAgg(L);
-  if(!p.length)return '';
-  // 반 폭 칸이라 이름 잘림을 줄임: 첫 줄은 스팟(없으면 지역), 둘째 줄에 지역·평균 대기
-  const labShort=x=>x.k==='out'?(x.sp||'시외'):(x.sp||(N[x.k]?N[x.k].n:x.k));
-  const labFull=x=>x.k==='out'?'🛣 '+(x.sp||'시외'):(N[x.k]?N[x.k].n:x.k)+(x.sp?' · '+x.sp:'');
-  const areaOf2=x=>x.sp?(x.k==='out'?'시외':(N[x.k]?N[x.k].n:x.k)):'';
-  const sub2=x=>{const a=areaOf2(x),w=x.wn?'평균 '+r1(x.w/x.wn)+'분':'';return [a,w].filter(Boolean).join(' · ')};
-  const upS=x=>x.ok/(x.n+1),dnS=x=>(x.n-x.ok)/(x.n+1);   // 건수가 적은 곳이 한두 건으로 1위를 차지하지 않게
-  const up=p.filter(x=>x.ok>0).sort((a,b)=>upS(b)-upS(a)||b.ok-a.ok||b.n-a.n).slice(0,3);
-  const dn=p.filter(x=>x.n-x.ok>0).sort((a,b)=>dnS(b)-dnS(a)||(b.n-b.ok)-(a.n-a.ok)).slice(0,3);
-  const row=(x,cls)=>`<div class="brw"><b>${labShort(x)}</b><span class="${cls}">👍${x.ok} 👎${x.n-x.ok}</span></div>`
-    +(sub2(x)?`<div class="brw2">${sub2(x)}</div>`:'');
-  const loss=p.filter(x=>x.wf>0).sort((a,b)=>b.wf-a.wf||b.w-a.w).slice(0,3);
-  return `<div class="boom"><div class="bh">👍 붐업 · 👎 붐다운 <small>${statRangeLbl()} · ${slotLbl} · 콜을 잡은 자리 기준 · 둘째 줄은 그 자리의 평균 손님 대기</small></div>`
-    +`<div class="bcols">`
-    +`<div class="bc up"><div class="bct">👍 붐업 <small>잘 잡히는 지역·스팟</small></div>${up.map(x=>row(x,'u')).join('')||'<div class="bem">기록 없음</div>'}</div>`
-    +`<div class="bc dn"><div class="bct">👎 붐다운 <small>헛걸음 많은 지역·스팟</small></div>${dn.map(x=>row(x,'d')).join('')||'<div class="bem">기록 없음</div>'}</div>`
-    +`</div>`
-    +(loss.length?`<div class="blh">💸 손님 대기로 손해 본 곳 <small>손님 대기 → 평균속도 ${r1(spdF())}km/h → 택시 요금</small></div>`
-      +loss.map(x=>`<div class="brw"><b>${labFull(x)}</b><span>${r1(x.w)}분 · ${won(x.wf)}</span></div>`).join(''):'')
-    +`</div>`;
+// 📅 오늘 요일 카드 — 붐업·붐다운 카드 두 개가 있던 자리. 카드 안 월~일 칩으로 그 요일 값을 바로 봐요.
+//   값은 요일별 표와 같은 계산(dwCalc = 요일×권역×시간대 agg() · dwRate · dwQuit)을 그대로 씁니다.
+//   칩으로 고른 요일은 이 화면을 보는 동안만 기억하고(새 저장 키 없음), 앱을 다시 열면 오늘 요일로 돌아와요.
+let todayDow=null,_todayL=null,_todayT=null,_todaySl='';
+function todaySel(w){todayDow=w;const el=document.getElementById('todayCard');if(el&&_todayL)el.outerHTML=todayHtml(_todayL,_todayT,_todaySl)}
+function todayHtml(L,T,slName){
+  _todayL=L;_todayT=T;_todaySl=slName;
+  const tdy=dowOf(Date.now()),w=todayDow==null?tdy:todayDow,isT=w===tdy;
+  const c=dwCalc(w,L,T,9);
+  const seen={},regs=[];                       // 같은 권역이 시간대만 달리 두 번 나오지 않게: 권역마다 제일 센 시간대 하나만
+  c.regs.forEach(x=>{const key=x.k==='out'?('out|'+(x.sp||'')):x.k;if(seen[key])return;seen[key]=1;regs.push(x)});
+  regs.length=Math.min(regs.length,3);
+  let h=`<div class="tcard" id="todayCard">`
+    +`<div class="tch">📅 ${isT?'오늘 요일':'요일 보기'}<small>${statRangeLbl()} · ${slName} · 하차 시각 기준</small></div>`
+    +`<div class="tcd">${isT?'오늘 ':''}<b>${INC_D[w]}요일</b></div>`
+    +`<div class="tdow">`+DOWORD.map(x=>`<button type="button" class="dchip${x===w?' on':''}${x===tdy?' today':''}" aria-pressed="${x===w?'true':'false'}" onclick="todaySel(${x})">${INC_D[x]}</button>`).join('')+`</div>`;
+  if(regs.length){
+    h+=`<div class="dreg">`+regs.map(x=>`<b>${esc(x.k==='out'?(x.sp||'시외'):(N[x.k]?N[x.k].n:x.k))}</b> <span class="db">${esc(dwBandLab(x.b))}</span>`).join('<span class="tsep"> · </span>')+`</div>`;
+  }else{
+    h+=`<div class="dreg" style="color:#d9a63c">${c.n?'아직 태운 기록이 없어요':'이 요일 기록이 아직 없어요'}</div>`;
+  }
+  const ln=[];
+  if(c.rate>0)ln.push(wonS(c.rate)+'/시');
+  if(c.quit&&c.quit.t!=null)ln.push(pad(c.quit.t)+'시까지');
+  h+=`<div class="dmon">`+(ln.length?ln.join(' <span class="dsep">·</span> '):`<span class="dneed">기록 더 필요</span>`)+`</div>`;
+  const note=[c.n?`기록 ${c.n}건`:'기록 0건'];
+  if(c.thin)note.push('<span class="ref">인천 평균 참고</span>');
+  if(c.quit&&c.quit.weak)note.push('그만둘 시각 기록 더 필요');
+  h+=`<div class="dnote">${note.join(' · ')}</div></div>`;
+  return h;
 }
 // 잘 나온 지역: 그 날/요일에 탑승 성공(ok)한 콜을 '콜을 잡은 자리'(cntK)로 묶어 가장 많이 잡힌 곳 하나.
 //   동률이면 평균 대기가 짧은 곳 → 최근에 잡힌 곳. 시외는 cntK 가 모두 'out' 이라 지점명으로 나눠요.
@@ -3509,38 +3523,45 @@ function totRow(T){
     +`<td>${T.rn?dur(T.rsum):'-'}</td>`
     +`<td style="color:var(--g)">${T.rn?wonS(T.rmoney):'-'}</td></tr>`;
 }
+// 요일 한 줄 계산 — 요일별 표와 오늘 요일 카드가 같은 값을 쓰도록 한 곳에 모았어요
+//   지역·시간대는 기존 집계(agg)를 요일×태운 자리(권역)×시간대(초저녁·저녁·심야·새벽·아침)로 묶어 시간당 수입이 큰 순서로 2~3곳만
+function dwCalc(w,L,T,lim){
+  const l=L.filter(x=>recDow(x)===w),o=agg(l),rate=dwRate(o),thin=l.length>0&&l.length<3;
+  const cg={};
+  l.forEach(x=>{                                   // 태운 자리(권역) × 시간대 묶음으로 모아요
+    const k=cntK(x);if(!k)return;
+    const sp=cntSpotOf(x)||'',b=bandOf(logSlot(x))||'-';
+    const key=k+'|'+(k==='out'?sp:'')+'|'+b;
+    (cg[key]=cg[key]||{k:k,sp:sp,b:b,list:[]}).list.push(x);
+  });
+  const regs=Object.keys(cg).map(key=>{const c=cg[key],co=agg(c.list);return {k:c.k,sp:c.sp,b:c.b,o:co,rate:dwRate(co)}})
+    .filter(c=>c.rate>0)
+    .sort((a,b)=>((dwSolid(b.o)?1:0)-(dwSolid(a.o)?1:0))||b.rate-a.rate||b.o.ok-a.o.ok)
+    .slice(0,lim||3);
+  const quit=l.length?dwQuit(l,rate>0?rate:dwRate(T)):null;   // 기준선 = 그 요일 평균(모자라면 이 화면 전체 평균)
+  return {w:w,l:l,n:l.length,o:o,rate:rate,regs:regs,quit:quit,thin:thin};
+}
+// ④ 요일별: 요일 7줄 한 표 — 기본은 접어 두고 필요할 때 펼쳐요 ('지난 요일 보기')
 function dowTable(L,T){
-  const g={};DOWORD.forEach(w=>{g[w]=[]});
-  L.forEach(x=>{const w=recDow(x);if(w===w)(g[w]=g[w]||[]).push(x)});
   const today=dowOf(Date.now());
   const baseAll=dwRate(T);                              // 기준선: 이 화면 전체 평균
+  const rows=DOWORD.map(w=>dwCalc(w,L,T));
   let best=null;
-  let h=`<h2>🗓 요일별 — 어느 요일에 어디로, 몇 시까지</h2>`
-    +`<table class="dt dw"><colgroup><col style="width:12%"><col style="width:55%"><col style="width:16%"><col style="width:17%"></colgroup>`
+  rows.forEach(c=>{if(c.rate>0&&c.n>=3&&(!best||c.rate>best.rate))best={w:c.w,rate:c.rate,n:c.n}});   // 기록 3건부터 '제일 좋은 요일'로
+  let h=`<details class="allsp cfgbox" id="dowBox"${dowOpen?' open':''} ontoggle="dowOpen=this.open">`
+    +`<summary>🗓 지난 요일 보기 — 어느 요일에 어디로, 몇 시까지 <span style="font-weight:400;color:var(--sub);font-size:12px">(요일 7줄)</span></summary>`
+    +`<table class="dt dw" style="margin-top:8px"><colgroup><col style="width:12%"><col style="width:55%"><col style="width:16%"><col style="width:17%"></colgroup>`
     +`<tr><th>요일</th><th>잘 되는 지역 · 시간대</th><th>시간당</th><th>그만두기</th></tr>`;
-  DOWORD.forEach(w=>{
-    const l=g[w],o=agg(l),rate=dwRate(o),thin=l.length>0&&l.length<3;
+  rows.forEach(c=>{
+    const w=c.w,l=c.l,rate=c.rate,thin=c.thin;
     let regs='';
     if(l.length){
-      const cg={};
-      l.forEach(x=>{                                   // 태운 자리(권역) × 시간대 묶음으로 모아요
-        const k=cntK(x);if(!k)return;
-        const sp=cntSpotOf(x)||'',b=bandOf(logSlot(x))||'-';
-        const key=k+'|'+(k==='out'?sp:'')+'|'+b;
-        (cg[key]=cg[key]||{k:k,sp:sp,b:b,list:[]}).list.push(x);
-      });
-      regs=Object.keys(cg).map(key=>{const c=cg[key],co=agg(c.list);return {k:c.k,sp:c.sp,b:c.b,o:co,rate:dwRate(co)}})
-        .filter(c=>c.rate>0)
-        .sort((a,b)=>((dwSolid(b.o)?1:0)-(dwSolid(a.o)?1:0))||b.rate-a.rate||b.o.ok-a.o.ok)
-        .slice(0,3)
-        .map(c=>`<div class="dw1"><b>${esc(c.k==='out'?(c.sp||'시외'):(N[c.k]?N[c.k].n:c.k))}</b><span class="db">· ${esc(dwBandLab(c.b))}</span><small class="ds">${wonS(c.rate)}/시</small></div>`)
-        .join('');
+      regs=c.regs.map(x=>`<div class="dw1"><b>${esc(x.k==='out'?(x.sp||'시외'):(N[x.k]?N[x.k].n:x.k))}</b><span class="db">· ${esc(dwBandLab(x.b))}</span><small class="ds">${wonS(x.rate)}/시</small></div>`).join('');
       if(!regs)regs='<small class="ds">아직 태운 기록이 없어요</small>';
-      if(rate>0&&l.length>=3&&(!best||rate>best.rate))best={w:w,rate:rate,n:l.length};   // 기록 3건부터 '제일 좋은 요일'로
     }else{
       regs='<small class="ds">기록 없음</small>';       // 그 요일 기록이 없어도 줄은 남겨 7줄 모양을 유지
     }
-    const quit=l.length?dwQuit(l,rate>0?rate:baseAll):null;   // 기준선 = 그 요일 평균(모자라면 이 화면 전체 평균)
+    const quit=c.quit;
     h+=`<tr${w===today?' class="today"':''}><td class="l"><b>${INC_D[w]}</b><br><small class="ds">${l.length}건</small></td>`
       +`<td class="l dwr">${regs}${thin?'<small class="ds dwn">인천 평균 참고</small>':''}</td>`
       +`<td>${rate>0?`${wonS(rate)}<small class="ds">/시</small>`:'-'}</td>`
@@ -3548,10 +3569,11 @@ function dowTable(L,T){
   });
   h+=`</table>`;
   h+=`<p class="note" style="margin:-2px 0 6px">👉 기준선 <b>${baseAll?won(baseAll)+'/시':'기록 더 필요'}</b>${best?` · 시간당 제일 좋은 요일 <b>${INC_D[best.w]}</b> (${won(best.rate)}/시 · ${best.n}건)`:''}</p>`;
-  h+=`<p class="note" style="margin:-6px 0 10px">지역 옆 숫자는 그 요일·시간대의 <b>시간당 수입</b>이에요(손님 탐 수입 ÷ 손님 대기+탐 시간, 요금 기준 · 배율 없음). <b>03시까지</b>는 그 요일 기록에서 시간당 수입이 그 요일 평균 아래로 내려가기 시작한 시각이라 그때 접는 게 나아요 — 1시간 칸에 2건·25분 이상 쌓인 때만 계산하고, 근거가 모자라면 <b>기록 더 필요</b>, 뚜렷하게 떨어지는 시각이 없으면 <b>-</b>로 비워 둬요. 요일·시간대는 모두 <b>손님을 내린(하차) 시각</b> 기준이고, 기록이 3건 미만인 요일은 <b>인천 평균 참고</b>로 표시했어요(지도·추천이 인천 평균을 함께 쓰는 요일 · 표 숫자는 내 기록만).</p>`;
-  return h;
+  h+=`<p class="note" style="margin:-6px 0 8px">지역 옆 숫자는 그 요일·시간대의 <b>시간당 수입</b>이에요(손님 탐 수입 ÷ 손님 대기+탐 시간, 요금 기준 · 배율 없음). <b>03시까지</b>는 그 요일 기록에서 시간당 수입이 그 요일 평균 아래로 내려가기 시작한 시각이라 그때 접는 게 나아요 — 1시간 칸에 2건·25분 이상 쌓인 때만 계산하고, 근거가 모자라면 <b>기록 더 필요</b>, 뚜렷하게 떨어지는 시각이 없으면 <b>-</b>로 비워 둬요. 요일·시간대는 모두 <b>손님을 내린(하차) 시각</b> 기준이고, 기록이 3건 미만인 요일은 <b>인천 평균 참고</b>로 표시했어요(지도·추천이 인천 평균을 함께 쓰는 요일 · 표 숫자는 내 기록만).</p>`;
+  h+=`<p class="note" style="margin:-2px 0 10px">📍 붐업·붐다운·손님 대기 손실은 모두 <b>손님을 태운 자리</b> 기준이에요(내린 곳은 보지 않아요) — 계양으로 가다가 부평에서 태웠으면 부평, 계양(계산동)에서 태워 시흥으로 내려줬으면 계양이에요.</p>`;
+  return h+`</details>`;
 }
-let cfgOpen=false,dayOpen=false;
+let cfgOpen=false,dayOpen=false,dowOpen=false;
 function cfgBox(){
   return `<details class="allsp cfgbox" id="cfgBox"${cfgOpen?' open':''} ontoggle="cfgOpen=this.open"><summary>⚙️ 계산 기준 설정 (시간당 목표·보정 배율·평균속도·내비 자동 실행)</summary>${cfgHtml()}</details>`;
 }
@@ -3577,9 +3599,8 @@ function renderStats(){
   const T=agg(L);
 
   h+=lossBox(L,T,statSlot==='all'?'전체 시간대':slName);      // ① 대기 손실 ↔ 운행 수입 (같은 잣대)
-  h+=hotBox(L,statSlot==='all'?'전체 시간대':slName);         // ② 어디가 핫하고 어디서 기다리면 손해인지
-  h+=`<p class="note" style="margin:-4px 0 10px">📍 붐업·붐다운·손님 대기 손실은 모두 <b>손님을 태운 자리</b> 기준이에요(내린 곳은 보지 않아요) — 계양으로 가다가 부평에서 태웠으면 부평, 계양(계산동)에서 태워 시흥으로 내려줬으면 계양이에요.</p>`;
-  h+=dowTable(L,T);                                           // ③ 요일별 — 어느 요일에 어디로, 몇 시까지
+  h+=todayHtml(L,T,statSlot==='all'?'전체 시간대':slName);    // ② 오늘 요일 카드 (붐업·붐다운 카드가 있던 자리 · 요일 칩으로 그 요일 값)
+  h+=dowTable(L,T);                                           // ③ 요일별 — 어느 요일에 어디로, 몇 시까지 (기본 접힘)
   h+=dayTable(L,T);                                            // ④ 일별 — 얼마나 됐나
   h+=`<button class="btn2" onclick="copyCsv()">📋 전체 기록 CSV 복사 (엑셀용)</button>`;
   h+=`<p class="note">※ 시간은 <b>손님 대기</b>와 <b>손님 탐</b> 두 가지로만 세요. <b>손님 대기</b> = 앞서 손님을 내려준 때(그 근무의 첫 기록이면 근무 시작)부터 손님을 태울 때까지 전부 — 스팟으로 달려간 시간도 여기 들어가요. 곧 <b>근무 시간 − 손님 탐</b>이고, 도착 버튼을 놓친 구간도 앞 기록 하차에서 이어 붙여 자동으로 메워요. <b>손님 탐</b> = 태운 때부터 도착(하차)을 누를 때까지예요. 두 시간에 <b>지금 설정된 평균속도 ${r1(spdF())}km/h</b>를 곱해 거리를 역산하고, 요금표와 할증(시내는 시계외 제외, 할증은 그 기록의 시각 기준)을 적용한 <b>택시 요금</b>으로 환산한 것이 <b>손님 대기 손실</b>과 <b>손님 탐 수입</b>이에요 — 설정에서 평균속도를 바꾸면 두 숫자가 바로 바뀝니다. 손님 탐 시간을 모른 채 요금만 넣은 기록은 ✏️ 수정에서 <b>요금으로 손님 탐 시간 채우기</b>로 역산했고, 목록에 <b>≈</b>로 표시돼요. 실제 받은 요금·달력 매출·실제 시간당 실적은 기록값 그대로예요(배율 없음). 콜 진행 화면(손님 대기·손님 탐)의 수입만 시간당 단가(${mult()===1?won(hrRate()):won(hrBase())+' × 배율 '+mult()+' = '+won(hrRate())})·손님 탐 목표(${mult()===1?won(hr()):won(hr())+' × 배율 '+mult()+' = '+won(hrRide())}) 기준이에요. ${hrUserSet()?'':'기준단가는 설정에서 직접 넣은 값이 먼저이고, 비우면 근무 달력 기록의 실측 평균을 써요. '}배율은 설정(⚙️ 계산 기준 설정)에서 바꿀 수 있어요.</p>`;
