@@ -461,6 +461,7 @@
   .btn2{margin-top:12px;width:100%;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:10px;font-size:13px}
   .verdict{background:#16301f;border:1px solid var(--g);border-radius:12px;padding:12px;margin-bottom:12px;font-size:14px;line-height:1.6}
   .verdict small{display:block;color:var(--sub);font-size:11px;margin-top:4px}
+  .cxsrc{font-size:11px;color:var(--sub);margin:-8px 0 12px 2px;line-height:1.45}
   .mf .seg{display:flex;gap:6px;margin:8px 0 0}
   .mf .segbtn{flex:1;padding:9px 6px;border:1px solid var(--line);background:#101a24;color:var(--sub);border-radius:9px;font-size:12px;font-weight:600;line-height:1.35}
   .mf .segbtn.on{background:#16301f;border-color:var(--g);color:var(--g);font-weight:800}
@@ -543,13 +544,13 @@
 </div>
 
 <div id="viewOut" style="display:none">
-  <p class="hint">🧭 시외로 나갈까요? <b>📍 내 위치 → 시외 스팟</b>은 지금 자리에서 빈차로 달려갈 때의 손해, <b>🛣 거점 → 다음 목적지</b>는 시외 거점에서 다른 거점으로 갈 때를 따져요. 아래 <b>요일·시간대별 인천 기대수입</b>은 달력 탭에 넣은 내 실적에서 자동으로 채워져요.</p>
+  <p class="hint">🧭 시외로 나갈까요? <b>📍 내 위치 → 시외 스팟</b>은 지금 자리에서 빈차로 달려갈 때의 손해, <b>🛣 거점 → 다음 목적지</b>는 시외 거점에서 다른 거점으로 갈 때를 따져요. 인천 영업 기대수입은 <b>달력 탭에 넣은 내 요일·시간대별 실측 단가</b>로 자동 계산해요.</p>
     <div class="mf">
       <div style="font-size:14px;font-weight:700">🧮 기대값 계산 <small style="font-weight:400;color:var(--sub)">· 갈지 말지 정하기</small></div>
-      <div class="hn" style="font-size:11px;color:var(--sub)">시외에서 콜을 기다리는 동안 인천에서 영업했다면 벌었을 돈이에요. 아래 표에 요일·시간대별 인천 시간당 기대수입을 정해 두면, <b>기준 시점</b>(기본 +30분 뒤, 지금·+1시간으로 바꿀 수 있어요)의 요일·시간대로 계산해요.</div>
+      <div class="hn" style="font-size:11px;color:var(--sub)">시외에서 콜을 기다리는 동안 인천에서 영업했다면 벌었을 돈이에요. 달력 탭의 <b>요일별 밤(18~24시)·새벽(00~06시) 실측 단가</b>로 골라 둔 시간대의 기대수입을 자동 계산해요.</div>
       <div class="seg" id="cxModeBar"><button type="button" class="segbtn" id="cxModeBack" onclick="cxMode('back')">이미 시외 도착 (대기 vs 복귀)</button><button type="button" class="segbtn" id="cxModeGo" onclick="cxMode('go')">인천에서 빈차 원정 (갈까 말까)</button></div>
       <label class="prelbl" id="cxPreWrap" style="display:none"><input type="checkbox" id="cxPre" onchange="cxPre(this.checked)"> 00시 출근 전 미리 출발 (가는 이동시간 제외)</label>
-      <div style="display:flex;align-items:center;gap:6px;margin-top:8px"><span style="font-size:11px;color:var(--sub);flex:0 0 auto">기준 시점</span><div class="seg" id="cxOffBar" style="margin:0;flex:1"><button type="button" class="segbtn" id="cxOff0" onclick="cxOff(0)">지금</button><button type="button" class="segbtn" id="cxOff30" onclick="cxOff(30)">+30분 뒤</button><button type="button" class="segbtn" id="cxOff60" onclick="cxOff(60)">+1시간 뒤</button></div></div>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:8px"><span style="font-size:11px;color:var(--sub);flex:0 0 auto">기준 시간대</span><div class="seg" id="cxRngBar" style="margin:0;flex:1"><button type="button" class="segbtn" id="cxRngNight" onclick="cxRng('night')">🌙 밤 18~24</button><button type="button" class="segbtn" id="cxRngDawn" onclick="cxRng('dawn')">🌌 새벽 00~06</button></div></div>
       <div id="cxNow"></div>
       <label>시외 거점</label>
       <div class="mfrow"><div style="flex:2"><select id="cxHub" onchange="cxHubPick()"></select></div><div><button type="button" class="mfnear" style="margin:0;padding:10px" onclick="cxGps()">📍 내 위치</button></div></div>
@@ -563,13 +564,6 @@
         <div style="font-size:11px;color:var(--sub);margin-top:4px">22~04시 심야할증(23~02시 40%, 그 외 20%) · 시계외 30% — 인천시 중형택시 현행 요금이에요. 두 할증이 겹치면 더해져요(23시 시외 = 40%+30% = 70%, 22시·03시 = 20%+30% = 50%). 요금표는 대략값이라 실제 미터기와 다르면 위 값을 맞춰 주세요. 거리는 직선거리×1.3 (도로 환산)이에요.</div>
       </details>
       <div id="cxRes"></div>
-      <details style="margin-top:10px"><summary style="font-size:13px">📅 요일·시간대별 인천 시간당 기대수입 설정 (만원 · 17–20·20–24·00–02·02–06·06–09 묶음)</summary>
-        <div class="hn" style="font-size:11px;color:var(--sub);margin:6px 0">칸을 비워 두면 회색으로 보이는 추정값을 써요<span id="cxDef"></span>. 운행 기록이 쌓이면 이 시간대 내 실적이 최대 80%까지 자동으로 섞이고, 칸에 숫자를 넣으면 그 값이 우선이에요. 표 숫자는 기준단가(만원/시간)이고, 위 시외 판정 카드는 배율 없이 이 값을 1배 그대로 써요(설정의 실측 보정 배율은 콜 진행 화면의 손님 대기·손님 탐 금액에만 적용). 노란 칸이 지금 시각이에요.</div>
-        <div style="display:flex;gap:6px;margin:6px 0"><button type="button" class="mfnear" style="margin:0" onclick="document.getElementById('calFile').click()">📂 달력 백업 파일 불러오기</button><button type="button" class="mfnear" style="margin:0;width:auto;padding:10px 12px" onclick="incClear()" style="width:auto;white-space:nowrap">비우기</button></div>
-        <input type="file" id="calFile" accept=".json,application/json" style="display:none" onchange="calImport(this)">
-        <div id="incInfo" style="font-size:11px;color:var(--sub);margin-bottom:6px"></div>
-        <div id="incGrid"></div>
-      </details>
     </div>
   <div id="cfgSlot"></div>
 </div>
@@ -612,7 +606,7 @@
   border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface-2); cursor: pointer;
 }.late .ck{ flex: none; width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--late); display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: var(--bg); }.late .tx{ display: flex; flex-direction: column; min-width: 0; }.late b{ font-size: 15px; }.late small{ font-size: 12px; color: var(--ink-2); }.late[aria-pressed="true"]{ background: var(--late-bg); border-color: var(--late); }.late[aria-pressed="true"] .ck{ background: var(--late); }.late[aria-pressed="true"] .ck::after{ content: "✓"; }.late:disabled{ opacity: 0.55; cursor: not-allowed; }.lc{ display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: var(--late-bg); color: var(--late); font-size: 14px; }.lc p{ margin: 0; font-weight: 500; }.lc div{ display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }.lc button{ min-height: 44px; border-radius: 10px; border: 1.5px solid var(--late); background: var(--surface); font-size: 14px; font-weight: 700; cursor: pointer; color: var(--late); }.msg{ margin: 0; font-size: 14px; color: var(--ink-2); }.bulk summary{ cursor: pointer; font-size: 14px; color: var(--ink-2); min-height: 36px; display: flex; align-items: center; }.bulk-b{ display: flex; flex-direction: column; gap: 6px; padding-top: 6px; }.bulk-b button{ min-height: 44px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface-2); font-size: 14px; font-weight: 500; cursor: pointer; text-align: left; padding: 0 12px; }.msg:empty{ display: none; }.pay{ background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }.pay-rows{ display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--ink-2); }.pay-rows div{ display: flex; justify-content: space-between; gap: 12px; }.pay-rows b{ font-family: var(--font-num); font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; text-align: right; }.bk{ display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }.bk button{ min-height: 56px; padding: 6px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface-2); font-size: 15px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }.bk button small{ font-size: 12px; font-weight: 400; color: var(--ink-2); }.status{ margin: 0; min-height: 20px; font-size: 12px; color: var(--ink-2); text-align: center; }@media (min-width: 560px){.cell{ min-height: 88px; padding: 6px 8px; }.dn{ font-size: 14px; }.cv{ font-size: 18px; }.cell.off .cv,.cell.work .cv{ font-size: 13px; }.chip{ font-size: 11px; }
 }@media (max-width: 380px){.cv{ font-size: 13.5px; }.sum-n{ font-size: 32px; }
-}.times{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }.tf{ display: flex; flex-direction: column; gap: 4px; min-width: 0; }.tf label{ font-size: 13px; color: var(--ink-2); }.tf label small{ font-size: 11px; }.tp{ display: flex; align-items: center; gap: 4px; }.tp .sw{ flex: 1; min-width: 0; }.tp select{ width: 100%; min-height: 52px; font-size: 20px; padding-right: 22px; }.tp .co{ font-family: var(--font-num); font-weight: 600; color: var(--ink-2); }.tp select:disabled{ opacity: 0.5; cursor: not-allowed; }.tq{ min-height: 44px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface-2); font-size: 14px; font-weight: 500; cursor: pointer; }.tq:disabled{ opacity: 0.5; cursor: not-allowed; }#timeInfo{ font-weight: 500; color: var(--ink); }@media (max-width: 380px){.hr{ font-size: 9px; } }#shifts{ display: flex; flex-direction: column; gap: 8px; }.shift{ display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; }.shift-h{ display: flex; align-items: center; justify-content: space-between; }.shift-h b{ font-size: 13px; color: var(--ink-2); }.sinfo{ margin: 0; font-size: 13px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }.sinfo:empty{ display: none; }.rm{ min-height: 32px; padding: 0 10px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface-2); font-size: 13px; cursor: pointer; }.tl{ display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 12px; background: var(--surface-2); }.tl-bar{ position: relative; height: 14px; border-radius: 7px; background: var(--line); overflow: hidden; }.tl-seg,.tl-spill{ position: absolute; top: 0; bottom: 0; border-radius: 7px; }.tl-seg{ background: var(--ink); }.tl-spill{ background: repeating-linear-gradient(45deg, var(--late) 0 4px, var(--late-bg) 4px 8px); }.tl-ticks{ display: flex; justify-content: space-between; font-family: var(--font-num); font-size: 11px; color: var(--ink-2); font-variant-numeric: tabular-nums; }.tl-txt{ font-size: 14px; font-weight: 500; line-height: 1.5; white-space: pre-line; }.wage{ display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); }.wage-l{ font-size: 13px; color: var(--ink-2); }.wage-n{ font-family: var(--font-num); font-weight: 600; font-size: 26px; line-height: 1.15; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }.wage-s{ grid-column: 1 / -1; font-size: 13px; color: var(--ink-2); }.wage.ok{ background: var(--late-bg); color: var(--late); }.wage.ok .wage-l,.wage.ok .wage-s{ color: inherit; }.wage.none .wage-n{ color: var(--ink-2); font-size: 22px; }.rp{ background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }.rp h2{ margin: 0; font-size: 16px; font-weight: 700; }.rp-grid{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }.rp-c{ background: var(--surface-2); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }.rp-l{ font-size: 12px; color: var(--ink-2); }.rp-n{ font-family: var(--font-num); font-weight: 600; font-size: 20px; line-height: 1.25; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }.rp-s{ font-size: 11px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; word-break: keep-all; }@media (max-width: 380px){.rp-n{ font-size: 17px; } }.fc{ border-radius: 12px; background: var(--surface-2); padding: 12px 14px; display: flex; flex-direction: column; gap: 5px; }.fc-l{ font-size: 12px; color: var(--ink-2); }.fc-d{ font-size: 21px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }.fc-m{ font-size: 12px; color: var(--ink-2); line-height: 1.45; word-break: keep-all; }.fc-bar{ position: relative; height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; margin-top: 3px; }.fc-bar i{ position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--ink); }.fc-n{ font-family: var(--font-num); font-size: 12px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; word-break: keep-all; }.fc.hit{ background: var(--over-bg); }.fc.hit .fc-d,.fc.hit .fc-l,.fc.hit .fc-m,.fc.hit .fc-n{ color: var(--over); }.fc.hit .fc-bar i{ background: var(--over); }.fc.warn{ background: var(--under-bg); }.fc.warn .fc-d,.fc.warn .fc-l,.fc.warn .fc-m,.fc.warn .fc-n{ color: var(--under); }.fc.warn .fc-bar i{ background: var(--under); }.tbl{ width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }.tbl th{ padding: 0 0 4px; font-size: 11px; font-weight: 500; color: var(--ink-2); text-align: right; }.tbl th:first-child,.tbl td:first-child{ text-align: left; }.tbl td{ padding: 5px 0; border-top: 1px solid var(--line); text-align: right; font-family: var(--font-num); font-weight: 600; white-space: nowrap; }.tbl tbody tr:first-child td{ border-top: 0; }.tbl td:first-child{ font-family: var(--font-body); font-weight: 700; }.tbl .hi{ color: var(--over); }.tbl .mute{ color: var(--ink-2); font-weight: 500; }.tbl .sun{ color: var(--sun); }.tbl .sat{ color: var(--sat); }.rp-hint{ margin: 0; font-size: 11px; color: var(--ink-2); line-height: 1.5; word-break: keep-all; }.rp-hint:empty{ display: none; }.tbl + .tbl{ margin-top: 4px; }.cmp{ display: flex; flex-direction: column; gap: 8px; }.cr{ display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 10px 12px; text-align: left; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); cursor: pointer; -webkit-tap-highlight-color: transparent; }.cr:active{ background: var(--off); }.cr.cur{ border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: var(--surface); }.cr-h{ display: flex; align-items: center; gap: 6px; }.cr-m{ font-family: var(--font-num); font-weight: 700; font-size: 14px; letter-spacing: -0.01em; }.cr-b{ font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: var(--ink); color: var(--bg); }.cr-g1,.cr-g2{ display: grid; gap: 6px; }.cr-g1{ grid-template-columns: repeat(3, 1fr); }.cr-g2{ grid-template-columns: repeat(4, 1fr); }.cr-g1 span,.cr-g2 span{ display: flex; flex-direction: column; gap: 1px; min-width: 0; }.cr-g1 i,.cr-g2 i{ font-style: normal; font-size: 10px; color: var(--ink-2); }.cr-g1 b,.cr-g2 b{ font-family: var(--font-num); font-weight: 600; font-size: 12px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }.cr-g2 b.over{ color: var(--over); }.cr-g2 b.under{ color: var(--under); }@media (max-width: 350px){.cr-g2{ grid-template-columns: repeat(2, 1fr); }.cr{ padding: 10px; }
+}.times{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }.tf{ display: flex; flex-direction: column; gap: 4px; min-width: 0; }.tf label{ font-size: 13px; color: var(--ink-2); }.tf label small{ font-size: 11px; }.tp{ display: flex; align-items: center; gap: 4px; }.tp .sw{ flex: 1; min-width: 0; }.tp select{ width: 100%; min-height: 52px; font-size: 20px; padding-right: 22px; }.tp .co{ font-family: var(--font-num); font-weight: 600; color: var(--ink-2); }.tp select:disabled{ opacity: 0.5; cursor: not-allowed; }.tq{ min-height: 44px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface-2); font-size: 14px; font-weight: 500; cursor: pointer; }.tq:disabled{ opacity: 0.5; cursor: not-allowed; }#timeInfo{ font-weight: 500; color: var(--ink); }@media (max-width: 380px){.hr{ font-size: 9px; } }#shifts{ display: flex; flex-direction: column; gap: 8px; }.shift{ display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; }.shift-h{ display: flex; align-items: center; justify-content: space-between; }.shift-h b{ font-size: 13px; color: var(--ink-2); }.sinfo{ margin: 0; font-size: 13px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }.sinfo:empty{ display: none; }.rm{ min-height: 32px; padding: 0 10px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface-2); font-size: 13px; cursor: pointer; }.tl{ display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 12px; background: var(--surface-2); }.tl-bar{ position: relative; height: 14px; border-radius: 7px; background: var(--line); overflow: hidden; }.tl-seg,.tl-spill{ position: absolute; top: 0; bottom: 0; border-radius: 7px; }.tl-seg{ background: var(--ink); }.tl-spill{ background: repeating-linear-gradient(45deg, var(--late) 0 4px, var(--late-bg) 4px 8px); }.tl-ticks{ display: flex; justify-content: space-between; font-family: var(--font-num); font-size: 11px; color: var(--ink-2); font-variant-numeric: tabular-nums; }.tl-txt{ font-size: 14px; font-weight: 500; line-height: 1.5; white-space: pre-line; }.wage{ display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); }.wage-l{ font-size: 13px; color: var(--ink-2); }.wage-n{ font-family: var(--font-num); font-weight: 600; font-size: 26px; line-height: 1.15; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }.wage-s{ grid-column: 1 / -1; font-size: 13px; color: var(--ink-2); }.wage.ok{ background: var(--late-bg); color: var(--late); }.wage.ok .wage-l,.wage.ok .wage-s{ color: inherit; }.wage.none .wage-n{ color: var(--ink-2); font-size: 22px; }.rp{ background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }.rp h2{ margin: 0; font-size: 16px; font-weight: 700; }.rp-grid{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }.rp-c{ background: var(--surface-2); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }.rp-l{ font-size: 12px; color: var(--ink-2); }.rp-n{ font-family: var(--font-num); font-weight: 600; font-size: 20px; line-height: 1.25; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }.rp-s{ font-size: 11px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; word-break: keep-all; }@media (max-width: 380px){.rp-n{ font-size: 17px; } }.fc{ border-radius: 12px; background: var(--surface-2); padding: 12px 14px; display: flex; flex-direction: column; gap: 5px; }.fc-l{ font-size: 12px; color: var(--ink-2); }.fc-d{ font-size: 21px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }.fc-m{ font-size: 12px; color: var(--ink-2); line-height: 1.45; word-break: keep-all; }.fc-bar{ position: relative; height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; margin-top: 3px; }.fc-bar i{ position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--ink); }.fc-n{ font-family: var(--font-num); font-size: 12px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; word-break: keep-all; }.fc.hit{ background: var(--over-bg); }.fc.hit .fc-d,.fc.hit .fc-l,.fc.hit .fc-m,.fc.hit .fc-n{ color: var(--over); }.fc.hit .fc-bar i{ background: var(--over); }.fc.warn{ background: var(--under-bg); }.fc.warn .fc-d,.fc.warn .fc-l,.fc.warn .fc-m,.fc.warn .fc-n{ color: var(--under); }.fc.warn .fc-bar i{ background: var(--under); }.tbl{ width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }.tbl th{ padding: 0 0 4px; font-size: 11px; font-weight: 500; color: var(--ink-2); text-align: right; }.tbl th:first-child,.tbl td:first-child{ text-align: left; }.tbl td{ padding: 5px 0; border-top: 1px solid var(--line); text-align: right; font-family: var(--font-num); font-weight: 600; white-space: nowrap; }.tbl tbody tr:first-child td{ border-top: 0; }.tbl td:first-child{ font-family: var(--font-body); font-weight: 700; }.tbl .hi{ color: var(--over); }.tbl .mute{ color: var(--ink-2); font-weight: 500; }.tbl .sun{ color: var(--sun); }.tbl .sat{ color: var(--sat); }.rp-hint{ margin: 0; font-size: 11px; color: var(--ink-2); line-height: 1.5; word-break: keep-all; }.rp-hint:empty{ display: none; }.tbl + .tbl{ margin-top: 4px; }.tbl.wk{ table-layout: fixed; font-size: 12px; }.tbl.wk th:nth-child(1), .tbl.wk td:nth-child(1){ width: 15%; }.tbl.wk th:nth-child(2), .tbl.wk td:nth-child(2){ width: 11%; }.tbl.wk thead th{ vertical-align: bottom; text-align: center; }.tbl.wk th, .tbl.wk td{ padding-left: 0; padding-right: 0; }.tbl.wk th{ font-size: 10.5px; line-height: 1.35; }.tbl.wk td:first-child{ padding-left: 2px; }.tbl.wk td:last-child, .tbl.wk th:last-child{ padding-right: 2px; }.tbl.wk tr.tot td{ border-top: 1.5px solid var(--ink-2); font-weight: 700; }.tbl.wk td .mute{ font-size: 11px; }.cmp{ display: flex; flex-direction: column; gap: 8px; }.cr{ display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 10px 12px; text-align: left; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); cursor: pointer; -webkit-tap-highlight-color: transparent; }.cr:active{ background: var(--off); }.cr.cur{ border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: var(--surface); }.cr-h{ display: flex; align-items: center; gap: 6px; }.cr-m{ font-family: var(--font-num); font-weight: 700; font-size: 14px; letter-spacing: -0.01em; }.cr-b{ font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: var(--ink); color: var(--bg); }.cr-g1,.cr-g2{ display: grid; gap: 6px; }.cr-g1{ grid-template-columns: repeat(3, 1fr); }.cr-g2{ grid-template-columns: repeat(4, 1fr); }.cr-g1 span,.cr-g2 span{ display: flex; flex-direction: column; gap: 1px; min-width: 0; }.cr-g1 i,.cr-g2 i{ font-style: normal; font-size: 10px; color: var(--ink-2); }.cr-g1 b,.cr-g2 b{ font-family: var(--font-num); font-weight: 600; font-size: 12px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }.cr-g2 b.over{ color: var(--over); }.cr-g2 b.under{ color: var(--under); }@media (max-width: 350px){.cr-g2{ grid-template-columns: repeat(2, 1fr); }.cr{ padding: 10px; }
 }.panel-h{ display: flex; align-items: center; justify-content: space-between; gap: 8px; }.panel-h h2{ flex: 1; min-width: 0; }.pen{
   flex: none; min-height: 40px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--line);
   background: var(--surface-2); color: var(--ink); font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap;
@@ -813,15 +807,18 @@
 
   <section class="rp" aria-labelledby="c-wtT">
     <h2 id="c-wtT">요일별 · 시간대별 단가</h2>
-    <table class="tbl" aria-label="요일별 매출 단가">
-      <thead><tr><th>요일</th><th>일수</th><th>일평균</th><th>시간당</th></tr></thead>
+    <table class="tbl wk" aria-label="요일별 밤·새벽 단가">
+      <thead>
+        <tr><th rowspan="2">요일</th><th rowspan="2">일수</th><th colspan="2">🌙 밤 18~24</th><th colspan="2">🌌 새벽 00~06</th></tr>
+        <tr><th>운행</th><th>시간당</th><th>운행</th><th>시간당</th></tr>
+      </thead>
       <tbody id="c-wdBody"></tbody>
     </table>
-    <table class="tbl" aria-label="시간대별 매출 단가">
+    <table class="tbl" aria-label="이 달 시간대 요약">
       <thead><tr><th>시간대</th><th>운행</th><th>매출</th><th>시간당</th></tr></thead>
       <tbody id="c-tkBody"></tbody>
     </table>
-    <p class="rp-hint">매출을 입력한 날 기준이에요. 자정을 넘긴 운행은 시간 비율로 나눠 새벽·밤에 담고, 06~18시 구간은 빼고 계산해요.</p>
+    <p class="rp-hint">매출을 입력한 날 기준이에요. 자정을 넘긴 새벽 운행은 그 시각의 실제 날짜(다음 날) 요일로 담고, 06~18시 구간은 빼고 계산해요.</p>
   </section>
 
   <section class="rp" aria-labelledby="c-cmpT">
@@ -1400,7 +1397,7 @@ function hubRecStat(nm){
 // 그래야 "이동 8분이면 인천에서 벌 3,700원을 포기"처럼 위 카드 숫자와 앞뒤가 맞아요.
 function hopRate(){
   try{
-    const now=incAt(cxOffMin()),B=Math.round(incDet(now.d,now.s).v0);
+    const R=cxRngAt(),B=Math.round(incDet(R.d,R.id).v0);
     if(B>0)return B;
   }catch(e){}
   return hrRate();
@@ -1643,9 +1640,8 @@ function locateNear(onPos,onFail){
       }else{
         gpsMark.setLatLng(me);gpsAcc.setLatLngs(ringLL(me,acc));
       }
-      // 줌은 12: 87개 스팟을 점으로 바꾼 뒤로는 11보다 한 단계 더 당겨야 지금 자리 주변 스팟 점이 또렷하게 보여요.
-      // (12에서도 권역 7~8곳이 화면에 남고, 13 이상은 스팟 하나씩 보는 확대 모드로 넘어갑니다)
-      lmap.setView(me,12);
+      // 줌 13: 87개 스팟 점과 함께 스팟 이름표가 붙는 확대 — 지금 자리 주변 거점이 바로 보여요.
+      lmap.setView(me,13);   // 거점(스팟) 이름표가 보이는 확대 — 내 주변 어느 스팟이 가까운지 바로 보여요
     }
     // '지금 자리 기준으로 다시 고르기'가 필요할 때 쓰는 연결 고리
     if(okCb){try{okCb(me,acc)}catch(e){}}
@@ -1685,6 +1681,7 @@ function renderNear(){
 // API 키 없이 쓰는 다크 도로 지도. CDN이 막히거나 오프라인이면 아래 SVG 배치도(#svg)로 자동 전환해요.
 // (계획한 CartoDB Dark Matter 는 2026-12 현재 'API KEY REQUIRED' 워터마크 타일만 내려와, 키가 필요 없는 Esri World Dark Gray 로 바꿨습니다)
 const LMAP_C=[37.456,126.645],LMAP_Z=11;
+const LMAP_START_Z=13;   // 처음 지도를 열 때 — 거점(세부 스팟) 이름표가 같이 보이는 확대
 const SPOT_C={'sp-hot':'#ff5a5f','sp-warm':'#ff9f43','sp-mid':'#4da6ff','sp-low':'#6b7a8c'};
 const TIER_TXT={'sp-hot':'🔴 강추','sp-warm':'🟠 추천','sp-mid':'🔵 보통','sp-low':'⚫ 한산'};
 // ● 스팟 수요 점 지도: 87개 세부 스팟을 육각형 대신 수요 색 점으로 지도에 바로 찍어요.
@@ -1756,7 +1753,7 @@ function initMap(){
     areaLayer=L.layerGroup().addTo(lmap);     // 3) 15개 권역 이름표(점 위, 늘 보임)
     wayLayer=L.layerGroup().addTo(lmap);      // 4) 경유(지나가는 곳) 점
     selLayer=L.layerGroup().addTo(lmap);      // 5) 고른 추천 스팟 강조(노란 점선·링·이름표)
-    mapHome();
+    mapStart();
     lmap.on('zoomend',()=>renderMap());
   }catch(e){
     lmap=null;
@@ -1943,11 +1940,18 @@ function startStage(){if(stage&&from)navToSpot(from,stage)}
 
 // 지도 권역 탭 → 그 지역을 출발 지역으로 (기존 SVG 지도와 같은 동작)
 function pickArea(k){if(N[k])pick(k)}
-// 처음 보기·'🗺 전체': 15개 권역이 아이폰 화면 안에 모두 들어오게 맞춤
-// (고정 zoom 11은 폭 366px 화면에서 인천 동쪽만 보여 공항·을왕리가 잘립니다. 넓은 화면은 zoom 11까지만)
+// 처음 보기(지도 열기·내 위치): 거점(스팟) 이름표가 보이는 확대 13 — 🗺 전체를 누르면 15개 권역이 다 들어오게 맞춤
+// (확대 10~11은 인천 전체는 보이지만 세부 거점 이름이 숨어 있어요. 13부터 스팟 이름표가 붙습니다)
 function mapBounds(){
   if(typeof L==='undefined'||!L.latLngBounds)return null;
   return L.latLngBounds(Object.keys(LL).map(k=>LL[k])).pad(0.06);
+}
+function mapStart(){
+  if(!lmap)return;
+  let k=(from&&from!=='out'&&N[from])?from:null;
+  if(!k){let best=null;try{Object.keys(N).forEach(x=>{const d=demNode(x);if(!best||d>best.d)best={k:x,d}})}catch(e){}k=best?best.k:null}
+  lmap.setView((k&&LL[k])?LL[k]:LMAP_C,LMAP_START_Z);
+  renderMap();
 }
 function mapHome(){
   if(!lmap)return;
@@ -2126,36 +2130,31 @@ function myBand(s){
   const w=n>=2?Math.min(0.8,(n-1)*0.15):0;
   return {n,min,fare,hourly,w};
 }
-// 지금 시간대 기대수입: 직접 넣은 칸 > 달력 백업 평균 > 추정 기본값. 빈 칸이면 내 기록을 w만큼 섞어요.
-// 옛 4구간(저녁 eve)으로 저장된 칸은 새 초저녁·저녁 값이 비어 있을 때 그대로 씀
-function incBaseDet(d,s){
-  s=bandOf(s);
-  const g=k=>{const v=st.inc&&parseFloat(st.inc[d+'_'+k]);return v>0?v:null};
-  const a=k=>{const x=st.incAvg&&parseFloat(st.incAvg[k]);return x>0?x:null};
-  const leg=k=>(k==='eve1'||k==='eve2')?'eve':null;
-  const mv=g(s)!=null?g(s):(leg(s)?g(leg(s)):null);
-  if(mv!=null)return {v:mv*10000,src:'my',base:mv*10000,w:0,my:null};
-  const av=a(s)!=null?a(s):(leg(s)?a(leg(s)):null);
-  const base=av!=null?av*10000:estInc(s),src=av!=null?'cal':'est';
-  const my=myBand(s),w=(my.n>=2&&my.hourly>0)?my.w:0;
-  return {v:w>0?base*(1-w)+my.hourly*w:base,src,base,w,my};
+// 시외 기준 시간대 2개 — 📅 달력 탭의 시간대(🌙 밤 18~24 · 🌌 새벽 00~06)와 1:1로 맞췄어요
+const CRNG=[{id:'night',ico:'🌙',n:'밤 18~24',s:1080,e:1440},{id:'dawn',ico:'🌌',n:'새벽 00~06',s:0,e:360}];
+function cxRngId(){const v=st.calc&&st.calc.rng;if(v==='dawn'||v==='night')return v;const h=new Date().getHours();return h<6?'dawn':'night'}
+// 기대수입을 따지는 날짜 — 밤은 오늘 18~24시, 새벽은 지금이 00~06시면 오늘·그 외엔 내일(자정 넘어 시작하는 운행) 새벽
+function cxRngAt(){
+  const id=cxRngId(),h=new Date().getHours(),t=new Date();
+  if(id==='dawn'&&h>=6)t.setDate(t.getDate()+1);
+  return {id,t,d:t.getDay()};
+}
+// 지금 시간대 기대수입: 그 요일 실측 > 그 시간대 전체 평균 > 달력 전체 평균 > 설정 단가(기본 2.5만/시간).
+// st.band(요일_밤/새벽)·st.bandAll(시간대 전체)·st.incMeta.avg(달력 전체)는 calSync→calApply가 taxi-cal2:* 에서 만들어요.
+function incBaseDet(d,rng){
+  rng=(rng==='dawn')?'dawn':'night';
+  const k=d+'_'+rng,bd=st.band&&st.band[k],bv=bd&&parseFloat(bd.v),bAll=st.bandAll&&parseFloat(st.bandAll[rng]);
+  let base,src,n=0;
+  if(bv>0){base=bv*10000;src='calDay';n=bd.n||0}
+  else if(bAll>0){base=bAll*10000;src='calBand'}
+  else if(st.incMeta&&st.incMeta.avg>0){base=st.incMeta.avg;src='calAll'}
+  else{base=hr();src='est'}   // 달력 기록이 아직 없을 때만 — 설정한 시간당 기준값(기본 2.5만)
+  return {v:base,src,base,n};
 }
 // 실제 계산에 쓰는 기대수입: 기준단가에 실측 보정 배율을 곱해요(배율 1이면 기준단가 그대로)
-function incDet(d,s){const D=incBaseDet(d,s),M=mult();return {v:D.v*M,v0:D.v,src:D.src,base:D.base,w:D.w,my:D.my,M}}
-function incRate(d,s){return incDet(d,s).v}
-function incFb(d,s){if(s==null){s=d;d=incNow().d}return incBaseDet(d,s).v/10000}
-function incSet(d,s,v){st.inc=st.inc||{};st.incUser=st.incUser||{};const x=parseFloat(v),k=d+'_'+s;if(x>0){st.inc[k]=x;st.incUser[k]=x}else{delete st.incUser[k];const cv=st.calInc&&st.calInc[k];if(cv>0)st.inc[k]=cv;else delete st.inc[k]}save();cxCalc()}
+function incDet(d,rng){const D=incBaseDet(d,rng),M=mult();return {v:D.v*M,v0:D.v,src:D.src,base:D.base,n:D.n,M}}
+function incRate(d,rng){return incDet(d,rng).v}
 function cxPick(m){document.getElementById('cxCb').value=m;cxCalc()}
-function cxGrid(){
-  const now=incNow(),sl=BANDS;
-  let h='<table style="font-size:11px;table-layout:fixed"><tr><th style="width:26px"></th>'+sl.map(s=>`<th style="padding:4px 1px;font-size:10px">${s.n}<br><small style="font-size:9px;color:var(--sub)">${s.s}</small></th>`).join('')+'</tr>';
-  [1,2,3,4,5,6,0].forEach(d=>{
-    h+=`<tr><td class="l" style="padding:4px 2px"><b>${INC_D[d]}</b></td>`+sl.map(s=>{
-      const v=st.inc&&st.inc[d+'_'+s.id],cur=now.d===d&&now.s===s.id;
-      return `<td style="padding:1px"><input type="number" step="0.1" inputmode="decimal" value="${v||''}" placeholder="${r1(incFb(d,s.id))}" style="width:100%;padding:6px 0;text-align:center;border-radius:6px;border:1px solid ${cur?'#ffd166':'var(--line)'};background:${cur?'#3a3216':'#101a24'};color:var(--tx);font-size:11.5px" oninput="incSet(${d},'${s.id}',this.value)"></td>`}).join('')+'</tr>';
-  });
-  return h+'</table>';
-}
 // ---- 시외 거점 → 인천 중심 거리 → 콜 요금 자동 계산 ----
 const INC_C=[37.4563,126.7052]; // 인천시청(구월) 기준
 const HUBS=[
@@ -2317,12 +2316,14 @@ function cxHubInit(){
 // ---- 근무 달력 백업(taxi-cal)으로 요일·시간대별 인천 시간당 수입 자동 기입 ----
 function calAnalyze(d){
   if(!d||d.app!=='taxi-cal'||!d.months)throw new Error('근무 달력 백업 파일이 아니에요');
-  const S=BANDS.map(x=>x.id),cell={},slotT={};let days=new Set(),totS=0,totM=0;
-  const add=(k,s,m)=>{const c=cell[k]=cell[k]||{s:0,m:0};c.s+=s;c.m+=m};
+  const cell={};let days=new Set(),totS=0,totM=0;
+  // 칸(요일_시간대 / *_시간대)마다 매출·분과 '며칠치 기록인지'(n)도 세요 — 출처 줄에 '3건 평균'으로 보여주려고요
+  const add=(k,dk,s,m)=>{const c=cell[k]=cell[k]||{s:0,m:0,n:0,ds:{}};c.s+=s;c.m+=m;if(!c.ds[dk]){c.ds[dk]=1;c.n++}};
   Object.entries(d.months).forEach(([ym,mo])=>{
     const [Y,M]=ym.split('-').map(Number);
     Object.entries(mo.d||{}).forEach(([day,e])=>{
       if(e.t!=='w'||!e.tm)return;
+      const dk=ym+'-'+String(day).padStart(2,'0');
       e.tm.forEach(t=>{
         if(!(t.s>0)||t.st==null||t.en==null||!(t.en>t.st))return;
         const dur=t.en-t.st,rate=t.s/dur;
@@ -2331,7 +2332,11 @@ function calAnalyze(d){
           const step=Math.min(15,t.en-m),dt=new Date(Y,M-1,+day,0,m+7,0);
           const h=dt.getHours(),w=dt.getDay();   // 자정을 넘긴 시간은 그날 실제 몫
           const sl=bandOf(slotOf(h));
-          add(w+'_'+sl,rate*step,step);add('*_'+sl,rate*step,step);totS+=rate*step;totM+=step;
+          add(w+'_'+sl,dk,rate*step,step);add('*_'+sl,dk,rate*step,step);
+          // 🌙 밤 18~24 · 🌌 새벽 00~06 — 시외 카드·달력 단가 카드가 쓰는 두 시간대
+          if(h>=18&&h<24){add('bN_'+w,dk,rate*step,step);add('bN_*',dk,rate*step,step)}
+          else if(h<6){add('bD_'+w,dk,rate*step,step);add('bD_*',dk,rate*step,step)}
+          totS+=rate*step;totM+=step;
         }
       });
     });
@@ -2355,32 +2360,26 @@ function calMerge(d){
 function calApply(d,opt){
   const a=calAnalyze(calMerge(d));
   if(!a.totM)return null;
-  st.calInc={};st.incAvg={};let n=0;
+  st.calInc={};st.incAvg={};st.cellN={};st.cellM={};st.band={};st.bandAll={};let n=0;
   Object.entries(a.cell).forEach(([k,c])=>{
     const v=Math.round(c.s/(c.m/60)/1000)/10;  // 만원, 0.1 단위
+    st.cellN[k]=c.n;st.cellM[k]=Math.round(c.m);
+    if(k.slice(0,2)==='bN'||k.slice(0,2)==='bD'){   // 🌙 밤·🌌 새벽(요일_시간대) — 시외 기대수입이 바로 쓰는 값
+      const id=k[1]==='N'?'night':'dawn',wk=k.slice(3);
+      if(wk==='*')st.bandAll[id]=v;
+      else if(c.m>=60)st.band[wk+'_'+id]={v,n:c.n,m:Math.round(c.m)};
+      return;
+    }
     if(k[0]==='*')st.incAvg[k.slice(2)]=v;
     else if(c.m>=60){st.calInc[k]=v;n++}
   });
-  st.inc=Object.assign({},st.calInc,st.incUser||{});
+  // 예전 버전의 표에 직접 넣어 둔 칸(st.incUser)은 이제 쓰지 않아요 — 달력 실측이 기준(값 자체는 저장소에 그대로 둠)
+  st.inc=Object.assign({},st.calInc);
   const ks=Object.keys(st.calRaw).sort();st.incMeta={days:a.days,hours:Math.round(a.totM/60),avg:Math.round(a.totS/(a.totM/60)),at:Date.now(),n,from:ks[0],to:ks[ks.length-1],months:new Set(ks.map(x=>x.slice(0,7))).size};
   if(opt&&opt.auto){st.incMeta.auto=1;st.calAutoSig=opt.sig||''}
   return a;
 }
-function calRefresh(){const g=document.getElementById('incGrid');if(g)g.innerHTML=cxGrid();incInfo();cxCalc(true)}
-function calImport(inp){
-  const f=inp.files&&inp.files[0];if(!f)return;
-  const r=new FileReader();
-  r.onload=()=>{
-    try{
-      const a=calApply(JSON.parse(r.result));
-      if(!a){toast('매출이 입력된 근무 기록이 없어요');return}
-      save();calRefresh();
-      toast(`근무 ${a.days}일 · ${st.incMeta.hours}시간 분석 → ${st.incMeta.n}칸 기입했어요`);
-    }catch(e){toast(e.message||'파일을 읽지 못했어요')}
-    inp.value='';
-  };
-  r.readAsText(f);
-}
+function calRefresh(){cxCalc(true)}
 // 배포된 근무 달력 기록(calendar-data.json)을 열 때마다 조용히 받아 반영해요.
 // 파일이 없거나 인터넷이 안 되면 아무 일도 없고, 지금처럼 회색 추정값을 써요.
 function calSign(d){
@@ -2446,14 +2445,11 @@ function calFillFromJson(){
 }
 function calAutoLoad(){calSync(true);calFillFromJson()}
 
-function incClear(){ask('요일·시간대별 기대수입 표와 누적한 달력 기록을 모두 비울까요?',()=>{st.calRaw={};st.inc={};st.incUser={};st.calInc={};st.incAvg={};st.incMeta=null;st.calAutoSig='';save();calRefresh()})}
-function incInfo(){const m=st.incMeta,el=document.getElementById('incInfo');if(!el)return;el.textContent=m?`📊 ${m.auto?'달력 기록 자동 반영':'달력 백업 반영됨'} · ${m.from?m.from.slice(5)+' ~ '+m.to.slice(5)+' · ':''}${m.months?m.months+'개월 · ':''}근무 ${m.days}일 ${m.hours}시간 · 평균 ${won(m.avg)}/시간 · 표본 1시간 이상 ${m.n}칸 기입 (빈 칸은 같은 시간대 평균 사용)`:'칸을 비워 두면 회색 추정값(초저녁 2.3만 · 저녁 2.8만 · 심야 3.3만 · 새벽 2.0만 · 아침 2.2만/시간)을 써요 — 인천교통정보센터 TOP50 실차 비율과 심야할증으로 만든 추정치예요. 이 시간대 운행 기록이 2건부터 15%씩, 7건 이상은 80%까지 자동으로 섞이고, 달력 백업을 불러오면 근무 매출을 시간대별로 나눠 채워요. 칸에 숫자를 넣으면 그 값이 우선이에요.'}
 function cxInit(){
   st.calc=st.calc||{};
-  cxHubInit();incInfo();
-  cxModePaint();cxOffPaint();
+  cxHubInit();
+  cxModePaint();cxRngPaint();
   if(st.calc.cb!=null&&st.calc.cb!=='')document.getElementById('cxCb').value=st.calc.cb;
-  document.getElementById('incGrid').innerHTML=cxGrid();
   cxCalc(true);
   calAutoLoad();   // 근무 달력에 넣은 기록을 열 때마다 조용히 받아 반영해요
 }
@@ -2466,16 +2462,15 @@ function cxMode(m){
   cxModePaint();cxCalc(true);
 }
 function cxPre(v){st.calc=st.calc||{};st.calc.preStart=!!v;save();cxCalc(true)}
-// 기대값 카드의 기준 시점(분) — 지금(0) / +30분(30, 기본) / +1시간(60)
-function cxOffMin(){const v=st.calc&&st.calc.offMin;return v===0||v>0?+v:30}
-function cxOffPaint(){
-  const off=cxOffMin();
-  [0,30,60].forEach(m=>{const b=document.getElementById('cxOff'+m);if(b)b.className='segbtn'+(off===m?' on':'')});
+// 기대값 카드의 기준 시간대 — 달력 탭과 같은 두 시간대(🌙 밤 18~24 · 🌌 새벽 00~06). 지금이 00~06시면 새벽이 기본이에요.
+function cxRngPaint(){
+  const id=cxRngId();
+  [['night','cxRngNight'],['dawn','cxRngDawn']].forEach(([k,el])=>{const b=document.getElementById(el);if(b)b.className='segbtn'+(id===k?' on':'')});
 }
-function cxOff(m){
-  const x=+m;
-  st.calc=st.calc||{};st.calc.offMin=(x===0||x>0)?x:30;save();
-  cxOffPaint();cxCalc(true);
+function cxRng(id){
+  st.calc=st.calc||{};st.calc.rng=(id==='dawn'?'dawn':'night');save();
+  cxRngPaint();cxCalc(true);
+  try{renderOutHop()}catch(e){}   // 위의 시외 이동 손해도 같은 단가로 다시 계산
 }
 // 두 버튼의 켜짐/꺼짐과 '미리 출발' 체크박스 노출만 맞춰요(cxCalc가 그리는 내용과 별개)
 function cxModePaint(){
@@ -2492,15 +2487,17 @@ function cxCalc(noSave){
   if(!noSave){st.calc=st.calc||{};st.calc.cb=cbEl.value;save()}
   const go=cxCalcMode()==='go',pre=cxPreStart();
   // 이 카드는 보정 배율을 곱하지 않은 '실제 1배 단가'(D.v0)로 판정해요 — 배율은 콜 진행 화면(손님 대기·손님 탐)에만 써요
-  const off=cxOffMin();   // 앞으로 영업할 시점 기준(기본 +30분)
-  const now=incAt(off),D=incDet(now.d,now.s),B=Math.round(D.v0),pm=B/60,mw=v=>r1(v/10000)+'만';
-  let src;
-  if(D.src==='my')src=`직접 넣은 값 ${mw(D.base)}/시간`;
-  else if(D.w>0)src=`${D.src==='cal'?'달력 평균':'추정'} ${mw(D.base)} + 내 기록 ${Math.round(D.w*100)}%(${D.my.n}건) 반영 → ${mw(D.v0)}/시간`;
-  else src=`${D.src==='cal'?'달력 평균':'추정'} ${mw(D.base)}/시간`+(D.src==='est'?'(추정치 · 기록이 쌓이면 최대 80%까지 자동 반영)':'');
-  document.getElementById('cxDef').textContent=` (${off===0?'지금':off+'분 뒤'} ${mw(B)})`;
-  const nowLbl=off===0?'지금':`${off}분 뒤(${hhmm(now.t.getTime())})`;
-  document.getElementById('cxNow').innerHTML=`<div class="verdict" style="margin-top:8px">🏙 ${nowLbl} 인천 영업 기대 <b>${won(B)}/시간</b><small>${INC_D[now.d]}요일 ${SLN[now.s]} 기준 · ${src} · 분당 ${won(pm)} · 배율 없는 실측 1배 단가</small></div>`;
+  const RN=cxRngAt(),D=incDet(RN.d,RN.id),B=Math.round(D.v0),pm=B/60,mw=v=>r1(v/10000)+'만';
+  const rngO=CRNG.find(x=>x.id===RN.id)||CRNG[0],dateLbl=`${RN.t.getMonth()+1}/${RN.t.getDate()}(${INC_D[RN.d]})`;
+  let srcShort;
+  if(D.src==='calDay')srcShort=`달력 ${INC_D[RN.d]}요일 ${rngO.n} 실측${D.n?` · ${D.n}건 평균`:''}`;
+  else if(D.src==='calBand')srcShort=`달력 ${rngO.n} 전체 평균`;
+  else if(D.src==='calAll')srcShort='달력 전체 실측 평균';
+  else srcShort=`설정 단가 (기본 ${mw(CFG_DEF.hourly)}/시간)`;
+  // 뒤의 팁·판정이 쓰는 시각 — 밤·새벽의 대표 시각(할증·시간대 팁 기준)
+  const repT=new Date(RN.t);repT.setHours(RN.id==='dawn'?2:20,0,0,0);
+  const now={d:RN.d,t:repT};
+  document.getElementById('cxNow').innerHTML=`<div class="verdict" style="margin-top:8px">🏙 ${dateLbl} ${rngO.ico} ${rngO.n} 인천 영업 기대 <b>${won(B)}/시간</b><small>${INC_D[RN.d]}요일 ${rngO.n} 기준 · 분당 ${won(pm)} · 배율 없는 실측 1배 단가</small></div><div class="cxsrc">📅 단가 출처: ${srcShort}${D.src==='est'?' — 달력 탭에 근무·매출을 넣으면 그 실측으로 바뀌어요':(D.src==='calBand'||D.src==='calAll')?` — ${INC_D[RN.d]}요일 ${rngO.n} 실측 기록은 아직 없어요`:''}</div>`;
   const cb=(parseFloat(cbEl.value)||0)*10000;
   // 지금 기다릴지 vs 바로 복귀할지 — 거리·내 시외 대기 기록·지금 시각을 함께 봄
   const km=parseFloat(document.getElementById('cxKm').value)||0;
@@ -3745,34 +3742,51 @@ render();
       : '';
   }
 
+  /* 요일별 🌙 밤 18~24 · 🌌 새벽 00~06: 그 요일 그 시간대의 운행시간·시간당 단가를 한 표에 보여줘요 */
   function renderWeek(md) {
-    var ds = (md && md.d) ? md.d : {}, acc = [], order = [1, 2, 3, 4, 5, 6, 0];
-    for (var i = 0; i < 7; i++) acc.push({ n: 0, sales: 0, hs: 0, hm: 0 });
+    var ds = (md && md.d) ? md.d : {}, order = [1, 2, 3, 4, 5, 6, 0], acc = [];
+    for (var i = 0; i < 7; i++) acc.push({ n: 0, yM: 0, yS: 0, dM: 0, dS: 0 });
     for (var k in ds) {
       var e = ds[k];
-      if (!isEntered(e)) continue;
-      var w = new Date(year, month - 1, +k).getDay(), wb = wageBasis(e), a = acc[w];
-      a.n++; a.sales += e.s; a.hs += wb.s; a.hm += wb.m;
+      if (!isWorked(e) || !e.tm) continue;
+      var wd0 = new Date(year, month - 1, +k).getDay(), a = acc[wd0];
+      if (isEntered(e)) a.n++;
+      for (var i2 = 0; i2 < e.tm.length; i2++) {
+        var x = e.tm[i2];
+        if (x.st == null || x.en == null || x.s == null) continue;
+        var len = x.en - x.st;
+        if (!(len > 0)) continue;
+        var nm = ovl(x.st, x.en, 1080, 1440), dm = ovl(x.st, x.en, 0, 360), dm2 = ovl(x.st, x.en, 1440, 1800);
+        a.yM += nm; a.yS += x.s * nm / len;
+        a.dM += dm; a.dS += x.s * dm / len;
+        if (dm2 > 0) { var nx = acc[(wd0 + 1) % 7]; nx.dM += dm2; nx.dS += x.s * dm2 / len; }  // 자정 넘긴 새벽은 다음 날 요일로
+      }
     }
-    var bestAvg = 0, bestHr = 0;
+    var tot = { n: 0, yM: 0, yS: 0, dM: 0, dS: 0 }, bestY = 0, bestD = 0;
     for (var j = 0; j < 7; j++) {
       var b = acc[j];
-      if (!b.n) continue;
-      bestAvg = Math.max(bestAvg, b.sales / b.n);
-      if (b.hm > 0) bestHr = Math.max(bestHr, b.hs / (b.hm / 60));
+      tot.n += b.n; tot.yM += b.yM; tot.yS += b.yS; tot.dM += b.dM; tot.dS += b.dS;
+      if (b.yM > 0) bestY = Math.max(bestY, b.yS / (b.yM / 60));
+      if (b.dM > 0) bestD = Math.max(bestD, b.dS / (b.dM / 60));
+    }
+    function bc(m, s, best) {
+      if (!(m > 0)) return '<td><span class="mute">—</span></td><td><span class="mute">—</span></td>';
+      var hr = s / (m / 60);
+      return '<td>' + fmtH(m / 60) + 'h</td><td><span' + (Math.abs(hr - best) < 0.5 && best > 0 ? ' class="hi"' : '') + '>' + won(hr) + '</span></td>';
     }
     var tb = $('wdBody');
     tb.textContent = '';
     for (var q = 0; q < 7; q++) {
       var dw = order[q], aa = acc[dw];
-      var avg = aa.n ? aa.sales / aa.n : null, hr = aa.hm > 0 ? aa.hs / (aa.hm / 60) : null;
       var tr = document.createElement('tr');
       tr.innerHTML = '<td class="' + (dw === 0 ? 'sun' : dw === 6 ? 'sat' : '') + '">' + WD[dw] + '</td>' +
-        '<td>' + (aa.n ? aa.n : '<span class="mute">—</span>') + '</td>' +
-        '<td>' + (avg != null ? '<span' + (avg === bestAvg ? ' class="hi"' : '') + '>' + won(avg) + '</span>' : '<span class="mute">—</span>') + '</td>' +
-        '<td>' + (hr != null ? '<span' + (hr === bestHr ? ' class="hi"' : '') + '>' + won(hr) + '</span>' : '<span class="mute">—</span>') + '</td>';
+        '<td>' + (aa.n ? aa.n : '<span class="mute">—</span>') + '</td>' + bc(aa.yM, aa.yS, bestY) + bc(aa.dM, aa.dS, bestD);
       tb.appendChild(tr);
     }
+    var trSum = document.createElement('tr');
+    trSum.className = 'tot';
+    trSum.innerHTML = '<td>합계</td><td>' + (tot.n ? tot.n : '—') + '</td>' + bc(tot.yM, tot.yS, 0) + bc(tot.dM, tot.dS, 0);
+    tb.appendChild(trSum);
   }
 
   /* 자정 전 밤(18~24시) vs 자정 후 새벽(00~06시): 시간·매출을 시간 비율로 나눠요 */
