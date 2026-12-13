@@ -218,6 +218,17 @@
   .dt td .ha{display:inline-block;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
   .dt tr.tot td{background:#101b25;border-top:1px solid var(--line);font-weight:700;color:var(--tx)}
   .dt tr.tot td.wt{color:var(--ac);font-weight:800}
+  /* 통계 ④: 요일별 4칸 표 — 칸 폭을 고정해 좁은 화면에서도 가로로 넘치지 않게 */
+  .dt.dw{table-layout:fixed}
+  .dt.dw th,.dt.dw td{padding:6px 4px;vertical-align:top;word-break:keep-all}
+  .dt.dw td.l{text-align:left}
+  .dt.dw tr.today td{background:#15212d}
+  .dt.dw tr.today td.l b{color:var(--ac)}
+  .dw1{display:flex;align-items:baseline;gap:4px;line-height:1.45}
+  .dw1 b{flex:0 0 auto;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dw1 .db{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx)}
+  .dw1 .ds{flex:0 0 auto;margin-left:auto;white-space:nowrap;color:var(--sub);font-size:10px}
+  .dt.dw .dwn{display:block;color:#d9a63c;margin-top:1px}
   .cfgbox{margin-top:10px}
   .cfgbox summary{font-size:13px}
   .cfgbox .info{margin-top:8px}
@@ -3456,9 +3467,40 @@ function dayTable(L,T){
   h+=totRow(T);
   return h+`</table><p class="note" style="margin:-4px 0 0">잘 나온 지역 = 그 날 콜을 가장 많이 잡은 자리예요. 아래 숫자는 그 자리에서 잡은 콜 수예요. 날짜는 <b>손님을 내린(하차) 시각</b> 기준 실제 날짜예요 — 23시에 태워 00시를 넘겨 내리면 내린 날 몫이에요.</p></details>`;
 }
-// ④ 요일별: 일별과 같은 6칸(요일·잘 나온 지역·안달림·손실·운행·수입)으로 '어느 요일이 잘 되나'를 바로 보이게
+// ④ 요일별: 요일 7줄 한 표 — '어느 요일에 어디로 가고, 몇 시까지 하는 게 좋은지'를 한눈에
+//    지역·시간대는 기존 집계(agg)를 요일×태운 자리(권역)×시간대(초저녁·저녁·심야·새벽·아침)로 묶어 시간당 수입이 큰 순서로 2~3곳만
 //    요일은 자정 기준 실제 요일 + 손님을 내린 시각 — 시외 통계·잘 잡힌 때와 같은 규칙
 const DOWORD=[1,2,3,4,5,6,0];              // 월 → 일
+const DW_ORD=SLOTS.map(s=>s.id);           // 근무 한 판의 시간 순서(17시 → 다음 날 08시)
+const DW_EVE=DW_ORD.slice(0,7),DW_DAWN=DW_ORD.slice(7);   // 저녁 판(17~23시) · 새벽/아침(00~08시)
+const BAND_S={eve1:'17–20',eve2:'20–24',night:'00–02',dawn:'02–06',morn:'06–09'};   // 시간대 묶음의 시각 범위
+// 어느 묶음이든 시간당 수입 = 그 묶음의 손님 탐 수입(요금 환산) ÷ (손님 대기 + 손님 탐) 시간 — 기존 agg() 그대로 써요
+const dwRate=o=>o&&o.total>0?o.rmoney/(o.total/60):null;
+const dwBandLab=b=>(SLN[b]||'')+(BAND_S[b]?' '+BAND_S[b]:'');
+const dwSolid=o=>!!o&&o.rn>=2&&o.total>=40;      // 한두 건·짧은 한 판으로 1등이 되지 않게 보는 최소 표본
+// 그 요일 기록에서 '몇 시까지' — 1시간 칸마다 시간당 수입을 내어 그 요일 평균(기준선) 아래로 내려가기 시작하는 시각
+//   자정을 넘어 이어지는 근무를 한 줄로 이으면 다른 판이 섞여요. 저녁 판(17~23시)과 새벽·아침(00~08시)을
+//   따로 보고, 기록이 더 많은 쪽으로 정해요(요일 귀속은 하차 시각 기준이라 판의 뒷부분은 다음 날 줄에 쌓여요).
+// 근거가 약하면(1시간 칸에 2건·25분 미만) 계산하지 않고 weak 로 돌려줘요 → 표에 '기록 더 필요'
+function dwQuit(l,base){
+  if(!(base>0))return null;
+  const hg={};
+  l.forEach(x=>{const s=logSlot(x);if(!s)return;(hg[s]=hg[s]||[]).push(x)});
+  let pick=null;
+  [DW_EVE,DW_DAWN].forEach(order=>{
+    const cells=order.filter(s=>hg[s]).map(s=>({s:s,o:agg(hg[s])})).filter(c=>c.o.n>=2&&c.o.total>=25&&c.o.rn>0);
+    const min=cells.reduce((t,c)=>t+c.o.total,0);
+    if(cells.length>=2&&(!pick||min>pick.min))pick={cells:cells,min:min};
+  });
+  if(!pick)return {t:null,weak:true};
+  const c=pick.cells;
+  for(let i=1;i<c.length;i++){
+    const low=c.slice(i).every(x=>dwRate(x.o)<base);         // 이 시각부터 계속 기준선 아래이고
+    const wasHigh=c.slice(0,i).some(x=>dwRate(x.o)>=base);   // 그 전엔 기준선 위였으면
+    if(low&&wasHigh)return {t:parseInt(c[i].s.slice(1),10)}; // 그 시각에 접어요
+  }
+  return {t:null};                                           // 뚜렷하게 떨어지는 시각이 없어요
+}
 // 표 맨 아래 기간 합계 줄: ⏱ 총 대기(대기+빈차 이동) 시간을 크게, 손실·운행·수입은 그 합계로
 // '잘 나온 지역'·'안달림' 두 칸을 합쳐 총 대기 시간을 넣어 좁은 화면에서도 줄이 넘치지 않게 해요
 function totRow(T){
@@ -3471,31 +3513,42 @@ function dowTable(L,T){
   const g={};DOWORD.forEach(w=>{g[w]=[]});
   L.forEach(x=>{const w=recDow(x);if(w===w)(g[w]=g[w]||[]).push(x)});
   const today=dowOf(Date.now());
-  let bestR=null,bestM=null;
-  let h=`<h2>🗓 요일별 — 어느 요일이 잘 되나</h2>`
-    +`<table class="dt"><tr><th>요일</th><th>잘 나온 지역</th><th>손님 대기</th><th>손실</th><th>손님 탐</th><th>수입</th></tr>`;
+  const baseAll=dwRate(T);                              // 기준선: 이 화면 전체 평균
+  let best=null;
+  let h=`<h2>🗓 요일별 — 어느 요일에 어디로, 몇 시까지</h2>`
+    +`<table class="dt dw"><colgroup><col style="width:12%"><col style="width:55%"><col style="width:16%"><col style="width:17%"></colgroup>`
+    +`<tr><th>요일</th><th>잘 되는 지역 · 시간대</th><th>시간당</th><th>그만두기</th></tr>`;
   DOWORD.forEach(w=>{
-    const l=g[w],o=agg(l),nd=Object.keys(groupBy(l,x=>recDate(x))).length;
-    if(!l.length){                                      // 그 요일 기록이 없어도 줄은 남겨 7줄 모양을 유지
-      h+=`<tr style="color:var(--sub)"><td class="l">${INC_D[w]}</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>`;
-      return;
+    const l=g[w],o=agg(l),rate=dwRate(o),thin=l.length>0&&l.length<3;
+    let regs='';
+    if(l.length){
+      const cg={};
+      l.forEach(x=>{                                   // 태운 자리(권역) × 시간대 묶음으로 모아요
+        const k=cntK(x);if(!k)return;
+        const sp=cntSpotOf(x)||'',b=bandOf(logSlot(x))||'-';
+        const key=k+'|'+(k==='out'?sp:'')+'|'+b;
+        (cg[key]=cg[key]||{k:k,sp:sp,b:b,list:[]}).list.push(x);
+      });
+      regs=Object.keys(cg).map(key=>{const c=cg[key],co=agg(c.list);return {k:c.k,sp:c.sp,b:c.b,o:co,rate:dwRate(co)}})
+        .filter(c=>c.rate>0)
+        .sort((a,b)=>((dwSolid(b.o)?1:0)-(dwSolid(a.o)?1:0))||b.rate-a.rate||b.o.ok-a.o.ok)
+        .slice(0,3)
+        .map(c=>`<div class="dw1"><b>${esc(c.k==='out'?(c.sp||'시외'):(N[c.k]?N[c.k].n:c.k))}</b><span class="db">· ${esc(dwBandLab(c.b))}</span><small class="ds">${wonS(c.rate)}/시</small></div>`)
+        .join('');
+      if(!regs)regs='<small class="ds">아직 태운 기록이 없어요</small>';
+      if(rate>0&&l.length>=3&&(!best||rate>best.rate))best={w:w,rate:rate,n:l.length};   // 기록 3건부터 '제일 좋은 요일'로
+    }else{
+      regs='<small class="ds">기록 없음</small>';       // 그 요일 기록이 없어도 줄은 남겨 7줄 모양을 유지
     }
-    if(l.length>=2&&(!bestR||o.ok/o.n>bestR.r||(o.ok/o.n===bestR.r&&o.n>bestR.n)))bestR={w,r:o.ok/o.n,n:o.n,ok:o.ok};
-    if(o.rn&&nd&&(!bestM||o.rmoney/nd>bestM.m))bestM={w,m:o.rmoney/nd};
-    h+=`<tr${w===today?' style="font-weight:700"':''}><td class="l">${INC_D[w]}<br><small class="ds">${nd}일${w===today?' · 오늘':''}</small></td>`
-      +hotAreaCell(l)
-      +`<td>${Math.round(o.wlossMins)}분</td>`
-      +`<td style="color:var(--r)">${o.wlossMins?wonS(o.wloss):'-'}</td>`
-      +`<td>${o.rn?Math.round(o.rsum)+'분':'-'}</td>`
-      +`<td style="color:var(--g)">${o.rn?wonS(o.rmoney):'-'}</td></tr>`;
+    const quit=l.length?dwQuit(l,rate>0?rate:baseAll):null;   // 기준선 = 그 요일 평균(모자라면 이 화면 전체 평균)
+    h+=`<tr${w===today?' class="today"':''}><td class="l"><b>${INC_D[w]}</b><br><small class="ds">${l.length}건</small></td>`
+      +`<td class="l dwr">${regs}${thin?'<small class="ds dwn">인천 평균 참고</small>':''}</td>`
+      +`<td>${rate>0?`${wonS(rate)}<small class="ds">/시</small>`:'-'}</td>`
+      +`<td>${!l.length?'-':(quit&&quit.t!=null?`<b>${pad(quit.t)}시까지</b>`:(quit&&quit.weak?'<small class="ds">기록 더 필요</small>':'-'))}</td></tr>`;
   });
-  h+=totRow(T);
   h+=`</table>`;
-  const tips=[];
-  if(bestR)tips.push(`잘 잡히는 요일 <b>${INC_D[bestR.w]}</b> (👍${bestR.ok}/${bestR.n} · ${pct(bestR.ok,bestR.n)})`);
-  if(bestM)tips.push(`하루 평균 수입 많은 요일 <b>${INC_D[bestM.w]}</b> (약 ${won(bestM.m)}/일)`);
-  if(tips.length)h+=`<p class="note" style="margin:-4px 0 6px">👉 ${tips.join(' · ')}</p>`;
-  h+=`<p class="note" style="margin:-6px 0 10px">요일은 <b>손님을 내린(하차) 시각</b> 기준 실제 요일이에요 — 밤에 태워 자정을 넘겨 내리면 내린 날(그 요일) 몫이에요. 요일 칸 아래 숫자는 그 요일 기록이 있는 날 수, 잘 나온 지역 아래 숫자는 그 요일에 그 자리에서 잡은 콜 수예요.</p>`;
+  h+=`<p class="note" style="margin:-2px 0 6px">👉 기준선 <b>${baseAll?won(baseAll)+'/시':'기록 더 필요'}</b>${best?` · 시간당 제일 좋은 요일 <b>${INC_D[best.w]}</b> (${won(best.rate)}/시 · ${best.n}건)`:''}</p>`;
+  h+=`<p class="note" style="margin:-6px 0 10px">지역 옆 숫자는 그 요일·시간대의 <b>시간당 수입</b>이에요(손님 탐 수입 ÷ 손님 대기+탐 시간, 요금 기준 · 배율 없음). <b>03시까지</b>는 그 요일 기록에서 시간당 수입이 그 요일 평균 아래로 내려가기 시작한 시각이라 그때 접는 게 나아요 — 1시간 칸에 2건·25분 이상 쌓인 때만 계산하고, 근거가 모자라면 <b>기록 더 필요</b>로 비워 둬요. 요일·시간대는 모두 <b>손님을 내린(하차) 시각</b> 기준이고, 기록이 3건 미만인 요일은 <b>인천 평균 참고</b>로 표시했어요(지도·추천이 인천 평균을 함께 쓰는 요일 · 표 숫자는 내 기록만).</p>`;
   return h;
 }
 let cfgOpen=false,dayOpen=false;
