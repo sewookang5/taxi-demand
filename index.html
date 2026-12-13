@@ -2004,11 +2004,12 @@ function renderSpotDots(selK,z){
     let p=null;try{p=lmap.latLngToContainerPoint(SPOT_LL[sp])}catch(e){}
     if(!p||typeof p.x!=='number')return null;
     const w=Math.round(String(sp).length*10)+8,h=15,gap=r+5,y=p.y-h/2;
+    const MW=lmap&&lmap.getSize?lmap.getSize().x:0;   // 지도 밖으로 잘려 나가는 이름표는 반대쪽에 붙여요
     const dirs=[true,false];
     for(let d=0;d<dirs.length;d++){
       const right=dirs[d],x=right?p.x+gap:p.x-gap-w;
-      let hit=false;
-      for(let i=0;i<lbBox.length;i++){const o=lbBox[i];if(x<o.x+o.w&&o.x<x+w&&y<o.y+o.h&&o.y<y+h){hit=true;break}}
+      let hit=(x<2||(MW&&x+w>MW-2));
+      if(!hit)for(let i=0;i<lbBox.length;i++){const o=lbBox[i];if(x<o.x+o.w&&o.x<x+w&&y<o.y+o.h&&o.y<y+h){hit=true;break}}
       if(!hit){lbBox.push({x:x,y:y,w:w,h:h});return right}
     }
     return null;
