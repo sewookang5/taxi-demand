@@ -435,7 +435,14 @@
   .cxsum small{font-size:11px;color:var(--sub)}
   .cxrng{display:flex;align-items:center;gap:6px}
   .cxrng>span{font-size:11px;color:var(--sub);flex:0 0 auto}
-  .cxrng .seg{margin:0;flex:1}
+  .cxrng .seg{margin:0;flex:1;display:flex;gap:6px}
+  /* 기준 시간대 2버튼 — 어제 시외 탭을 뜯어고칠 때 .mf 밖으로 나와 .mf .segbtn 스타일을 못 받던 걸 여기서 되살려요(손가락 42px) */
+  .cxrng .segbtn{flex:1;min-height:42px;padding:9px 6px;border:1px solid var(--line);background:#101a24;color:var(--sub);border-radius:9px;font-size:12px;font-weight:700;line-height:1.3;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .cxrng .segbtn.on{background:#16301f;border-color:var(--g);color:var(--g);font-weight:800}
+  /* 🚕 시외 스팟 이름 검색 — 거점 선택 줄 아래 작은 입력칸 */
+  .cxsea{margin:0 0 8px}
+  .cxsea input{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#101a24;color:var(--tx);font-size:12.5px;font-family:inherit;-webkit-appearance:none;appearance:none}
+  .cxsea input::placeholder{color:var(--sub);opacity:.85}
   #cxRes .verdict{margin-bottom:6px;padding:13px}
   .cxk{font-size:11px;color:var(--sub);font-weight:700}
   .cxk span{font-weight:600;color:#8fb3d9;margin-left:5px}
@@ -463,6 +470,7 @@
   /* ===== 🧭 시외: 🏙 가까운 인천 지역 | 🚕 주변 대기 스팟 반반(50:50) 배치 ===== */
   .cxhalf{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}
   .cxhalf>div{min-width:0}
+  .cxhalf.one{grid-template-columns:1fr}   /* 🔎 스팟 검색 중에는 '가까운 인천 지역'만 폭을 넓혀요 */
   .cxhalf .now,.cxhalf .hsp{margin:0;height:100%;padding:8px 9px;border-radius:11px}
   .cxhalf .nwh,.cxhalf .hsh{display:block;font-size:12px;line-height:1.3;margin:0;word-break:keep-all}
   .cxhalf .nwh small,.cxhalf .hsh small{display:block;font-size:10px;line-height:1.3;font-weight:400;letter-spacing:0;margin:2px 0 0;color:var(--sub);word-break:keep-all;overflow-wrap:anywhere}
@@ -573,6 +581,8 @@
   <div class="mf" style="margin-top:0">
     <div class="mfx"><b>📍 내 위치 · 시외 거점</b> <small>내 위치로 인천/시외를 스스로 판단해요</small></div>
     <div class="mfrow"><div><button type="button" class="mfnear" style="margin:0;padding:11px 12px;min-width:108px" onclick="cxGps()">📍 내 위치</button></div><div style="flex:2"><select id="cxHub" onchange="cxHubPick()"></select></div></div>
+    <div class="cxsea"><input id="cxSea" type="search" placeholder="스팟 이름 검색 · 사당, 잠실, 홍대" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" oninput="cxSeaInput()"></div>
+    <div id="cxSeaRes"></div>
     <div class="cxhalf"><div id="cxNear"></div><div id="cxSpots"></div></div>
     <div id="cxSpotNote"></div>
     <div id="cxSum"></div>
@@ -1172,7 +1182,7 @@ function cardsHtml(){
     +`<div class="arleg">권역·스팟 <b>색</b> = 지금 수요 <i class="lg hot"></i>🔴 강추 <i class="lg warm"></i>🟠 추천 <i class="lg mid"></i>🔵 보통 <i class="lg low"></i>⚫ 한산</div>`
     +`<div class="arrs">`+areas.map((a,i)=>areaRowHtml(a,i)).join('')+`</div>`
     +`<div class="sprow arrsp">`+areaChipsHtml(sel)+`</div>`
-    +`<div class="pbar" style="margin-top:8px"><div><b>${pick.sp}</b> <small>(${N[sel.k].n} · ${kmTxt}약 ${pick.mins}분)</small><br><small>여기로 갈까요? 바로 안내를 열 수 있어요</small></div><a class="navb" href="${navUrl(pick.sp)}" onclick="return navCheck()">🧭 네이버지도 안내</a></div>`
+    +`<div class="pbar" style="margin-top:8px"><div><b>${pick.sp}</b> <small>(${N[sel.k].n} · ${kmTxt}약 ${pick.mins}분)</small><br><small>여기로 갈까요? 바로 안내를 열 수 있어요</small></div><a class="navb" href="${navUrl(pick.sp)}" onclick="return navCheck(event)">🧭 네이버지도 안내</a></div>`
     +`<div class="arfoot"><b>${N[sel.k].n}</b> 세부 스팟 ${sel.spots.length}곳 · 권역을 누르면 그 권역 스팟으로 바뀌고, 스팟을 눌러 고른 뒤 <b>🧭 네이버지도 안내</b>를 누르면 그 스팟으로 길안내해요</div></div>`;
 }
 // 고른 스팟을 지도에 강조: 지금 자리 → 스팟 노란 점선 + 노란 링 + 이름표
@@ -1628,7 +1638,7 @@ function spotPopupHtml(k,sp){
   return '<div class="spotpop"><div class="sn">'+sp+'</div>'
     +'<div class="sa">'+N[k].n+' · '+N[k].sp+'</div>'
     +'<div class="sd" style="color:'+SPOT_C[t]+'">'+TIER_TXT[t]+' <span class="sm">수요 '+r1(d)+'/6</span></div>'+m
-    +'<a class="sg" href="'+navUrl(sp)+'" onclick="return navCheck()">🧭 네이버지도로 안내</a></div>';
+    +'<a class="sg" href="'+navUrl(sp)+'" onclick="return navCheck(event)">🧭 네이버지도로 안내</a></div>';
 }
 // 스팟을 목적지로 잡고(추천·지도 강조 기준) 네이버지도 길안내를 바로 열어요.
 function navToSpot(k,sp){
@@ -1639,7 +1649,24 @@ function navToSpot(k,sp){
   if(navOnce())location.href=navUrl(sp);
 }
 // 네이버지도 자동 실행은 항상 켜짐이에요(설정 UI 없음)
-function navCheck(){return true}
+// nmap:// 안내 열기 — 아이폰 사파리·인앱 브라우저는 <a href="nmap://…"> 기본 이동이 스킴 처리 단계에서
+// 막히는 때가 있어요. 사용자 탭 이벤트 안에서 location.href로 직접 지정하고(한 번만), 그게 안 되면 앵커 기본 동작으로 넘깁니다.
+let navHinted=false;
+function navHint(){if(navHinted)return;navHinted=true;toast('안내가 안 열리면 네이버지도 앱이 깔려 있는지 확인해 주세요')}
+function navGo(url){
+  let ok=false;
+  try{location.href=url;ok=true}catch(e){}
+  // 앱이 안 열려 화면이 그대로면 한 번만 알려 줘요(앱이 열리면 document.hidden=true라 안 떠요)
+  if(ok)setTimeout(()=>{if(!document.hidden)navHint()},1500);
+  return ok;
+}
+function navCheck(e){
+  e=e||window.event;
+  const a=e&&e.currentTarget&&e.currentTarget.getAttribute?e.currentTarget:null,url=a?a.getAttribute('href'):'';
+  if(!url||!/^(nmap|intent):/.test(url))return true;   // http(s)·상대경로 링크는 그대로 둬요
+  if(navGo(url)){if(e&&e.preventDefault)e.preventDefault();return false}   // 스킴 이동은 한 번만
+  return true;
+}
 // 지역 패널에서 스팟을 고르면 그 스팟으로 안내 링크가 떠요
 function pickStage(i){const s=N[from].spots[i];stage=stage===s?null:s;selTo[from]=stage;render()}
 function startStage(){if(stage&&from)navToSpot(from,stage)}
@@ -2081,10 +2108,16 @@ function cxHubKm(){
   return Math.round(havc(L.ll[0],L.ll[1],p[0],p[1])*1.3*10)/10;
 }
 // 내 위치가 인천 밖일 때 가장 가까운 시외 거점 (15km 안에서만 자동으로 잡아요)
+// 내 위치가 인천 밖일 때 가장 가까운 시외 거점 — 15km 안을 먼저 보고, 없으면 30km 안까지 넓혀요.
+//  노원·의정부처럼 거점 목록 밖 동네에서 '인천 복귀 vs 가까운 거점으로 이동'이 빈 화면이 되지 않게 하는 폴백이에요.
+function cxHubNearList(ll,max){
+  return HUBS.map(h=>({h,d:havc(ll[0],ll[1],h[1],h[2])})).filter(x=>x.d<=max).sort((a,b)=>a.d-b.d).map(x=>x.h);
+}
 function cxHubNear(ll){
-  let b=null,bd=15;
-  HUBS.forEach(h=>{const d=havc(ll[0],ll[1],h[1],h[2]);if(d<bd){bd=d;b=h}});
-  return b;
+  const l=cxHubNearList(ll,15);
+  if(l.length)return l[0];
+  const l2=cxHubNearList(ll,30);
+  return l2.length?l2[0]:null;
 }
 // 스팟 거리 기준 자리: 거점 3km 안에 있으면 📍 내 위치, 아니면 거점 좌표
 function cxSpotRef(h){
@@ -2097,6 +2130,46 @@ function cxSpotSel(h){
   if(hubNorm(s.hub)!==hubNorm(h[0]))return null;
   const list=hubSpotList(h);if(!list||!(s.i>=0&&s.i<list.length))return null;
   return {i:s.i,sp:list[s.i]};
+}
+// ---- 🚕 시외 스팟 이름 검색 ----
+// 거점 33곳의 주변 대기 스팟을 한 번에 이름 부분일치로 걸러 최대 5개를 칩으로 보여 주고,
+// 칩을 누르면 그 스팟의 거점으로 바꾼 뒤 그 스팟을 선택해요(결론 카드·🚕 백콜 안내가 그 좌표로).
+let cxSeaQ='',cxSeaHits=[];
+function cxSpotIndex(){
+  const out=[];
+  HUBS.forEach(h=>{const l=hubSpotList(h)||[];l.forEach((sp,i)=>out.push({hub:h,i,sp}))});
+  return out;
+}
+function cxSpotIsOn(x){
+  const s=st.calc&&st.calc.sp;
+  return !!(s&&hubNorm(s.hub)===hubNorm(x.hub[0])&&s.i===x.i);
+}
+function cxSeaInput(){
+  const el=document.getElementById('cxSea');
+  cxSeaQ=((el&&el.value)||'').trim();
+  cxSeaPaint();
+}
+function cxSeaPaint(){
+  const box=document.getElementById('cxSeaRes'),spEl=document.getElementById('cxSpots'),half=document.querySelector('.cxhalf');
+  if(!box)return;
+  if(!cxSeaQ){cxSeaHits=[];box.innerHTML='';if(spEl)spEl.style.display='';if(half)half.className='cxhalf';return}
+  const q=cxSeaQ.replace(/\s+/g,'').toLowerCase();
+  cxSeaHits=cxSpotIndex().filter(x=>x.sp[0].replace(/\s+/g,'').toLowerCase().indexOf(q)>=0).slice(0,5);
+  if(spEl)spEl.style.display='none';   // 검색 중에는 거점 주변 목록 대신 검색 결과만
+  if(half)half.className='cxhalf one';
+  box.innerHTML=cxSeaHits.length
+    ?`<div class="hsp"><div class="hsh">🔎 <b>${esc(cxSeaQ)}</b> 스팟 ${cxSeaHits.length}곳 <small>칩을 누르면 그 거점으로 바꾸고 그 스팟으로 안내해요</small></div><div class="hsc">`+
+      cxSeaHits.map((x,j)=>`<button type="button" class="hchip${cxSpotIsOn(x)?' on':''}" onclick="cxSeaPick(${j})">${cxSpotIsOn(x)?'✔ ':''}${x.sp[0]}<small>(${x.hub[0]})</small></button>`).join('')+`</div></div>`
+    :`<div class="hsp"><div class="hsh">🔎 <b>${esc(cxSeaQ)}</b> 검색 결과 없어요</div></div>`;
+}
+function cxSeaPick(j){
+  const x=cxSeaHits[j];if(!x)return;
+  const sel=document.getElementById('cxHub');
+  if(sel&&hubNorm(sel.value)!==hubNorm(x.hub[0])){sel.value=x.hub[0];cxHubPick()}   // 기준 거점을 그 스팟의 거점으로
+  st.calc=st.calc||{};st.calc.sp={hub:x.hub[0],i:x.i};save();
+  const el=document.getElementById('cxSea');if(el)el.value='';
+  cxSeaQ='';cxSeaPaint();
+  cxCalc(true);
 }
 function cxSpotPick(i){
   const h=cxHubNow();if(!h)return;
@@ -2116,10 +2189,12 @@ function cxWhereHtml(){
   if(!L.ll)return `<div class="cxw">📍 <b>내 위치를 아직 몰라요</b> — <b>📍 내 위치</b>를 누르면 인천인지 시외인지부터 판단해요. 위치를 못 쓰면 거점만 골라도 돼요.</div>`;
   const t=hhmm(L.at);
   if(L.in==='out'){
-    let nb=null,bd=1e9;HUBS.forEach(h=>{const d=havc(L.ll[0],L.ll[1],h[1],h[2]);if(d<bd){bd=d;nb=h}});
-    const near=nb?(bd<1?`${nb[0]} 부근`:`${nb[0]} ${r1(bd)}km`):'';
+    // 거점 목록에 없는 동네(예: 노원)를 위해 30km 안 후보 두 곳까지 같이 보여 줘요
+    const c2=HUBS.map(h=>({h,d:havc(L.ll[0],L.ll[1],h[1],h[2])})).sort((a,b)=>a.d-b.d);
+    const nb=c2.length?c2[0]:null,near=nb?(nb.d<1?`${nb.h[0]} 부근`:`${nb.h[0]} ${r1(nb.d)}km`):'';
+    const nx=(c2[1]&&c2[1].d<=30)?` · 다음 ${c2[1].h[0]} ${r1(c2[1].d)}km`:'';
     const picked=!!(document.getElementById('cxHub')||{}).value;
-    return `<div class="cxw out">📍 <b>지금 시외</b>${near?` · ${near}`:''} <small>${t} 확인 — ${picked?'고른 거점':'가까운 거점 자동'} 기준으로 기다릴까 vs 인천 복귀 판정해요</small></div>`;
+    return `<div class="cxw out">📍 <b>지금 시외</b>${near?` · ${near}${nx}`:''} <small>${t} 확인 — ${picked?'고른 거점':'가까운 거점 자동'} 기준으로 기다릴까 vs 인천 복귀 판정해요</small></div>`;
   }
   const nm=(L.a&&L.a.k!=='out'&&N[L.a.k])?N[L.a.k].n:'인천';
   return `<div class="cxw in">📍 <b>지금 인천 · ${nm} 부근</b> <small>${t} 확인 — 거점 갈까 vs 인천 영업으로 판정해요</small></div>`;
@@ -2169,28 +2244,48 @@ function cxFpGet(){
   return {base:f.base>0?f.base:FARE_DEF.base,baseKm:f.baseKm>0?f.baseKm:FARE_DEF.baseKm,per:f.per>0?f.per:FARE_DEF.per,out:f.out!==false};
 }
 // 결론 카드 안의 네이버지도 안내 — 🧭 안내 버튼은 이 카드 안에만 둬요
-//  · 📍 내 위치가 시외(back): [↩️ 바로 복귀 → 가장 가까운 인천 복귀지] [🚕 백콜 대기 → 거점·고른 스팟] 두 개
+//  · 📍 내 위치가 시외(back): [↩️ 바로 복귀 → 가까운 인천 복귀지] [🚕 백콜 대기 → 거점·고른 스팟] 두 개
 //  · 📍 내 위치가 인천(go): [🧭 시외 거점 안내 → 거점·고른 스팟] 하나 (인천 영업이 나으면 muted=참고용)
+//  버튼을 누르면 그 목적지가 선택 상태로 확정되고(cxNavGo) 네이버지도 안내가 열려요.
 function cxNavCard(go,hubNm,selK,muted){
-  const btn=(nm,ll,label,sub)=>ll?`<a class="navb cxnav${muted?' ref':''}" href="${navUrlAt(nm,ll)}" onclick="return navCheck()"><span>${label}</span>${sub?`<small>${sub}</small>`:''}</a>`:'';
+  const btn=(nm,ll,label,sub,kind)=>ll?`<a class="navb cxnav${muted?' ref':''}" href="${navUrlAt(nm,ll)}" onclick="return cxNavGo(event,'${kind||'hub'}')"><span>${label}</span>${sub?`<small>${sub}</small>`:''}</a>`:'';
   if(go){
     let h=hubNm?hubBy(hubNm):null;
     if(!h){const me=hopMyPos();if(me&&me.ll){const l=hopNearList(me.ll)[0];if(l)h=hubBy(l.n)}}
     if(!h)return '';
     const s=cxSpotSel(h);   // 거점 주변 대기 스팟을 골랐으면 그 스팟으로 바로 안내
     const nm=s?s.sp[0]:h[0],ll=s?[s.sp[1],s.sp[2]]:[h[1],h[2]];
-    return `<div class="cxnavs one">`+btn(nm,ll,'🧭 시외 거점 안내',`${nm}까지 · 네이버지도${muted?' · 참고용':''}`)+`</div>`;
+    return `<div class="cxnavs one">`+btn(nm,ll,'🧭 시외 거점 안내',`${nm}까지 · 네이버지도${muted?' · 참고용':''}`,'hub')+`</div>`;
   }
   // 복귀지 = 가까운 인천 지역에서 고른 곳, 안 골랐으면 내 위치에서 가장 가까운 곳
   const k=(selK&&N[selK]&&LL[selK])?selK:((cxNearList()[0]||{}).k);
-  const back=(k&&N[k]&&LL[k])?btn('인천 '+N[k].n,LL[k],'↩️ 바로 복귀 안내',N[k].n+'까지 · 네이버지도')
+  const back=(k&&N[k]&&LL[k])?btn('인천 '+N[k].n,LL[k],'↩️ 바로 복귀 안내',N[k].n+'까지 · 네이버지도','back')
     :`<div class="cxmiss">↩️ 바로 복귀<br>아래 <b>📍 내 위치</b>를 누르면 가까운 복귀지를 잡아요</div>`;
   const h=hubNm?hubBy(hubNm):null;
   const s=h?cxSpotSel(h):null;   // 고른 스팟이 있으면 거점 대신 그 스팟(이름·좌표)으로 안내
-  const wait=h?(s?btn(s.sp[0],[s.sp[1],s.sp[2]],'🚕 백콜 대기 안내',s.sp[0]+'까지 · 네이버지도')
-      :btn(h[0],[h[1],h[2]],'🚕 백콜 대기 안내',h[0]+'까지 · 네이버지도'))
+  const wait=h?(s?btn(s.sp[0],[s.sp[1],s.sp[2]],'🚕 백콜 대기 안내',s.sp[0]+'까지 · 네이버지도','hub')
+      :btn(h[0],[h[1],h[2]],'🚕 백콜 대기 안내',h[0]+'까지 · 네이버지도','hub'))
     :`<div class="cxmiss">🚕 백콜 대기<br><b>시외 거점</b>을 먼저 골라 주세요</div>`;
   return `<div class="cxnavs">`+back+wait+`</div>`;
+}
+// 결론 카드 안내 버튼 — 누른 목적지를 선택 상태로 확정하고(④) 그 자리로 안내를 한 번만 열어요.
+//  'back' = 가까운 인천 지역(복귀지) 선택 · 'hub' = 거점(과 고른 스팟) 선택
+function cxNavGo(e,kind){
+  if(e&&e.preventDefault)e.preventDefault();
+  if(kind==='back'){
+    const k=(st.calc&&st.calc.sel&&N[st.calc.sel]&&LL[st.calc.sel])?st.calc.sel:((cxNearList()[0]||{}).k);
+    if(!k||!LL[k])return true;
+    cxSelArea(k);
+    if(navGo(navUrlAt('인천 '+N[k].n,LL[k])))return false;
+    return true;
+  }
+  const h=cxHubNow();if(!h)return true;
+  const el=document.getElementById('cxHub');
+  // 📍 내 위치로 자동으로 잡힌 거점도 누 를 때는 '고른 거점'으로 확정해 다시 그려도 유지되게 해요
+  if(el&&hubNorm(el.value)!==hubNorm(h[0])){el.value=h[0];st.calc=st.calc||{};st.calc.hub=h[0];st.calc.hubAuto='';save();cxCalc(true)}
+  const s=cxSpotSel(h),nm=s?s.sp[0]:h[0],ll=s?[s.sp[1],s.sp[2]]:[h[1],h[2]];
+  if(navGo(navUrlAt(nm,ll)))return false;
+  return true;
 }
 // 결론이 비어 있을 때만 최근 📍 내 위치(20분)로 바로 판정해 둬요 — 아무것도 안 골랐어도 첫 화면에 결론이 보이게
 function cxMaybeAuto(){
@@ -2482,7 +2577,9 @@ function cxCalc(noSave){
   const spd=spdF();
   const goKm=go?cxHubKm():null;                         // 인천에서 출발 — 📍 내 위치 → 시외 거점 실제 거리
   const drive=(go&&goKm>0)?goKm/spd*60:(km>0?km/spd*60:35);   // 거리가 비어 있으면 서울 기준 약 35분
-  const tGo=pre?0:drive,tBack=go?drive:(km>0?km/spd*60:null);
+  // 왕복 시간 — 갈 때는 내 위치→거점(goKm), 올 때는 거점→가까운 인천 지역(km, '가까운 인천 지역'에서 고른 곳)
+  //  ※ 예전엔 올 때도 같은 drive를 썼는데, 그러면 계양·부평·논현을 골라도 결론 숫자가 안 바뀌어 선택이 먹히지 않았어요
+  const tGo=pre?0:drive,tBack=go?(km>0?km/spd*60:drive):(km>0?km/spd*60:null);
   const hubNow=cxHubNow();                      // 드롭다운에서 고른 거점 → 📍 내 위치가 인천 밖이면 자동으로 잡힌 가장 가까운 거점
   const hubNm=hubNow?hubNow[0]:null;
   const hubPicked=!!(document.getElementById('cxHub').value);
@@ -2591,7 +2688,7 @@ function renderAreaPanel(){
   const el=document.getElementById('areaPanel');
   if(!from||from==='out'){el.innerHTML='';return}
   el.innerHTML=`<div class="ap"><div class="aph">📍 <b>${N[from].n}</b> 안에서 갈 스팟 <small>누르면 안내 링크가 떠요</small> <button type="button" class="spb" style="margin-left:4px" onclick="toMap()">🗺 지도 다시 보기</button></div>${SPLEG}<div class="sprow" style="margin:0">${spotRowHtml(from,stage,'fr',(j)=>`pickStage(${j})`)}</div>`+
-    (stage?`<div class="pbar" style="margin-top:8px"><div><b>${stage}</b> <small>(${N[from].n} 안 · 약 5분)</small><br><small>이 스팟으로 길안내를 열어요</small></div><a class="navb" href="${navUrl(stage)}" onclick="return navCheck()">🧭 네이버지도 안내</a></div>`:'')+`</div>`;
+    (stage?`<div class="pbar" style="margin-top:8px"><div><b>${stage}</b> <small>(${N[from].n} 안 · 약 5분)</small><br><small>이 스팟으로 길안내를 열어요</small></div><a class="navb" href="${navUrl(stage)}" onclick="return navCheck(event)">🧭 네이버지도 안내</a></div>`:'')+`</div>`;
 }
 const NAV_APP='taxi.route.map';
 // ---- 🛣 서울 순찰 루트 (네이버지도 경유 안내) ----
@@ -2604,8 +2701,9 @@ const PATROLS=[
   pts:[['홍대입구역',37.5568,126.9237],['신촌역',37.5551,126.9369],['종각역',37.5702,126.9831],['을지로2가(명동)',37.5660,126.9873],['신논현역',37.5045,127.0250],['강남역',37.4979,127.0276]]},
  {n:'잠실→건대→성수·왕십리',path:'잠실새내 → 방이 → 건대입구 → 성수 → 왕십리',
   pts:[['잠실새내역',37.5117,127.0861],['방이먹자골목',37.5142,127.1097],['건대입구역',37.5404,127.0692],['성수역',37.5446,127.0560],['왕십리역',37.5612,127.0378]]},
- {n:'성수·왕십리→압구정→홍대·영등포',path:'왕십리 → 청담 → 압구정 → 홍대입구 → 영등포',
-  pts:[['왕십리역',37.5612,127.0378],['청담역',37.5236,127.0474],['압구정역',37.5270,127.0285],['홍대입구역',37.5568,126.9237],['영등포역',37.5159,126.9078]]}
+ // ④는 한강을 건너지 않고 북측(도심)으로 돌아 내려오는 흐름이에요 — 예전 왕십리→청담→압구정→홍대→영등포는 한강을 세 번 건넜어요
+ {n:'왕십리→동대문·종로→홍대·여의도→영등포',path:'왕십리 → 동대문 → 종로 → 홍대 → 여의도 → 영등포',
+  pts:[['왕십리역',37.5610,127.0367],['동대문역',37.5712,127.0095],['종로3가역',37.5704,126.9923],['홍대입구역',37.5568,126.9237],['여의도역',37.5284,126.9244],['영등포역',37.5159,126.9078]]}
 ];
 function patrolUrl(pts){
   const enc=encodeURIComponent,d=pts[pts.length-1];
@@ -2616,15 +2714,23 @@ function patrolUrl(pts){
 }
 function patrolHtml(){
   return `<div class="prtn"><div class="prh">🛣 서울 순찰 루트 <small>네이버지도 경유 길찾기 — 누르면 경유지 순서대로 경로가 한 번에 열려요</small></div><div class="prg">`+
-    PATROLS.map(p=>`<a class="prb" href="${patrolUrl(p.pts)}" onclick="return navCheck()"><span>${p.n}</span><small>${p.path}</small></a>`).join('')+
+    PATROLS.map(p=>`<a class="prb" href="${patrolUrl(p.pts)}" onclick="return navCheck(event)"><span>${p.n}</span><small>${p.path}</small></a>`).join('')+
     `</div></div>`;
 }
 
 // 좌표로 네이버지도 내비게이션(자동차 길안내) 바로 열기
+//  출발지(slat·slng·sname)는 선택 파라미터예요 — 빼면 네이버지도가 기기 현재 위치에서 출발해요.
+//  (네이버클라우드 「지도 앱 연동 URL Scheme」 경로 탐색 공통 파라미터: slat·slng는 선택, 기본값 사용자 현 위치)
+//  차로 움직이니 3분 안에 잡아 둔 📍 내 위치만 넘기고, 오래된 좌표는 넘기지 않아요.
+const NAV_SL_TTL=3*60000;
+function navStart(){
+  if(!(myPos&&myPos.at&&Date.now()-myPos.at<=NAV_SL_TTL))return '';
+  return `&slat=${(+myPos.lat).toFixed(6)}&slng=${(+myPos.lng).toFixed(6)}&sname=${encodeURIComponent('내 위치')}`;
+}
 function navUrlAt(name,ll){
-  const dn=encodeURIComponent(name||'목적지'),app=NAV_APP,lat=ll[0],lng=ll[1];
-  if(/Android/i.test(navigator.userAgent))return `intent://navigation?dlat=${lat}&dlng=${lng}&dname=${dn}&appname=${app}#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;end`;
-  return `nmap://navigation?dlat=${lat}&dlng=${lng}&dname=${dn}&appname=${app}`;
+  const dn=encodeURIComponent(name||'목적지'),app=NAV_APP,lat=ll[0],lng=ll[1],sl=navStart();
+  if(/Android/i.test(navigator.userAgent))return `intent://navigation?dlat=${lat}&dlng=${lng}&dname=${dn}${sl}&appname=${app}#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;end`;
+  return `nmap://navigation?dlat=${lat}&dlng=${lng}&dname=${dn}${sl}&appname=${app}`;
 }
 // 스팟 이름 → 좌표가 있으면 내비게이션, 없으면(시외 직접 입력 등) 검색
 function navUrl(sp,raw){
