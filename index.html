@@ -2743,7 +2743,7 @@ function patrolUrl(pts){
 function patrolHtml(){
   if(!PATROLS.length)return '';
   return `<div class="prtn"><div class="prh">🛣 서울 순찰 루트 <small>네이버지도 경유 길찾기 — 누르면 경유지 순서대로 경로가 한 번에 열려요</small></div><div class="prg">`+
-    PATROLS.map(p=>`<a class="prb" href="${patrolUrl(p.pts)}" onclick="return navCheck(event)"><span>${p.n}</span><small>${p.path}</small></a>`).join('')+
+    PATROLS.flatMap(p=>[p,{n:'↩ '+p.n,path:'↩ '+p.path,pts:p.pts.slice().reverse()}]).map(p=>`<a class="prb" href="${patrolUrl(p.pts)}" onclick="return navCheck(event)"><span>${p.n}</span><small>${p.path}</small></a>`).join('')+
     `</div></div>`;
 }
 
