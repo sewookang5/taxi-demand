@@ -2214,11 +2214,16 @@ function cxSumHtml(go,km,cb,B){
 function cxSpotHtml(h){
   if(!h)return `<div class="hsp"><div class="hsh">🚕 주변 대기 스팟<small>시외 거점을 고르면 그 주변 대기 스팟이 떠요</small></div></div>`;
   const list=hubSpotList(h);if(!list||!list.length)return '';
-  const sel=cxSpotSel(h),ref=cxSpotRef(h),go=cxCalcMode()==='go';
+  const sel=cxSpotSel(h),go=cxCalcMode()==='go';
   // 인천 경로 탭의 .spb 스팟 칩처럼 이름 + (거리)만 한 줄로 — 고른 스팟의 특징은 반반 박스 아래 한 줄에
+  // 📍 내 위치가 잡혀 있으면 '내 자리 → 스팟' 거리로 가까운 순서(오름차순) — 거리 표기도 같은 기준이에요
+  //  (색 표시 = 지금 고른 스팟의 초록 강조까지 그대로 두고 정렬만 바꿔요)
+  const ref=(myPos&&myPos.at&&Date.now()-myPos.at<=HOP_MY_TTL)
+    ?{ll:[myPos.lat,myPos.lng],src:'📍 내 위치'}:cxSpotRef(h);
   const kmOf=s=>havc(ref.ll[0],ref.ll[1],s[1],s[2])*1.25;
-  return `<div class="hsp"><div class="hsh">🚕 <b>${h[0]}</b> 주변 대기 스팟<small>누르면 결론 카드 ${go?'🧭 안내':'🚕 백콜 안내'}가 그 스팟으로 · ${ref.src}</small></div><div class="hsc">`+
-    list.map((s,i)=>{
+  const rows=list.map((s,i)=>({s,i})).sort((a,b)=>kmOf(a.s)-kmOf(b.s));
+  return `<div class="hsp"><div class="hsh">🚕 <b>${h[0]}</b> 주변 대기 스팟<small>누르면 결론 카드 ${go?'🧭 안내':'🚕 백콜 안내'}가 그 스팟으로 · ${ref.src} 가까운 순</small></div><div class="hsc">`+
+    rows.map(({s,i})=>{
       const on=sel&&sel.i===i;
       return `<button type="button" class="hchip${on?' on':''}" onclick="cxSpotPick(${i})">${on?'✔ ':''}${s[0]}<small>(${r1(kmOf(s))}km)</small></button>`;
     }).join('')+`</div></div>`;
