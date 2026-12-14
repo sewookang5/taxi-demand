@@ -2723,7 +2723,10 @@ const NAV_APP='taxi.route.map';
 // ---- 🛣 서울 순찰 루트 (네이버지도 경유 안내) ----
 //  네이버지도 내비게이션은 경유지(v1~v5)와 목적지(dlat·dlng·dname)를 한 번에 받아요.
 //  이름은 encodeURIComponent로 감싸고, appname은 navUrlAt()과 같은 값을 써서 같은 앱으로 열리게 해요.
-const PATROLS=[];
+const PATROLS=[
+ {n:'사당→강남→테헤란로→잠실',path:'사당 → 이수 → 강남 → 역삼 → 선릉 → 삼성 → 잠실새내',
+  pts:[['사당역',37.4766,126.9816],['이수역',37.4863,126.9822],['강남역',37.4979,127.0276],['역삼역',37.5006,127.0365],['선릉역',37.5045,127.0489],['삼성역',37.5088,127.0631],['잠실새내역',37.5117,127.0861]]}
+];
 function patrolUrl(pts){
   const enc=encodeURIComponent,d=pts[pts.length-1];
   const v=pts.slice(0,-1).map((p,i)=>`v${i+1}lat=${p[1]}&v${i+1}lng=${p[2]}&v${i+1}name=${enc(p[0])}`).join('&');
