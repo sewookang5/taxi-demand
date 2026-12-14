@@ -291,6 +291,11 @@
   .arr .arnm em{font-style:normal;font-size:10.5px;color:#7c8fa3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .arr .arrt{display:flex;align-items:center;gap:5px}
   .arr .arm{font-size:13px;font-weight:800;color:var(--ac);white-space:nowrap;font-variant-numeric:tabular-nums}
+  /* 📍 가까운 권역 줄 — 아래 스팟 칩이 주인공이라 한 단계 작게 */
+  .arr.nr{padding:6px 9px}
+  .arr.nr .arnm b{font-size:13.5px}
+  .arr.nr .arnm em{font-size:10px}
+  .arr.nr .arm{font-size:12px;font-weight:700;color:var(--sub)}
   .arrsp{margin:8px 0 0}
   .spb small{font-size:9.5px;font-weight:400;opacity:.8;margin-left:3px}
   .spb i.spmy{font-style:normal;font-size:9.5px;margin-left:4px;color:#9ff0bf}
@@ -552,9 +557,9 @@
 <div class="tabs"><button id="tabR" onclick="setView('route')">🗺️ 경로</button><button id="tabO" onclick="setView('out')">🧭 시외</button><button id="tabC" onclick="setView('cal')">📅 달력</button></div>
 
 <div id="viewRoute">
+  <div class="slots" id="slots"></div>
   <div class="bk" style="margin:0 0 8px;grid-template-columns:1fr"><button style="padding:13px 6px;font-size:15px;font-weight:700" onclick="findNear()">📍 내 위치에서 가까운 스팟 찾기</button></div>
   <div id="nearBox"></div>
-  <div class="slots" id="slots"></div>
   <div class="ctl" id="ctl"></div>
   <p class="hint" id="hint"></p>
   <div class="map">
@@ -576,7 +581,7 @@
   <div id="areaPanel"></div>
   <div class="info" id="info" style="display:none"></div>
   <div class="cards" id="cards"></div>
-  <p class="note">※ 여기 나오는 루트·소요시간은 실제 콜 통계가 아니라 새벽 도로 기준 대략치이고, 지역별 수요(점 색·크기)는 인천교통정보센터 「택시 승차 집중지역 TOP 50」(2026.08.05 평일 기준) 수요 지도만으로 만든 값이에요. 지도에서 <b>점</b>을 누르면 그 스팟의 지금 수요와 <b>🧭 네이버지도 안내</b>가 뜨고, <b>지역 이름표</b>를 누르면 그 지역 스팟이 한 줄로 펼쳐져요. <b>📍 내 위치에서 가까운 스팟 찾기</b>를 누르면 지금 자리 기준으로 지도와 추천이 다시 잡히고, 추천 권역 3곳은 지금 시각·요일 수요와 지금 자리에서의 이동 시간만 보고 고른 곳이에요. 시외로 나갈지 말지는 <b>🧭 시외</b> 탭에서 이동 손해와 인천 기대수입을 견줘 정하면 돼요. 달력 탭의 근무·매출 기록에서 나온 실측 시간당 단가가 시외 기대값에 자동으로 쓰여요.</p>
+  <p class="note">※ 여기 나오는 루트·소요시간은 실제 콜 통계가 아니라 새벽 도로 기준 대략치이고, 지역별 수요(점 색·크기)는 인천교통정보센터 「택시 승차 집중지역 TOP 50」(2026.08.05 평일 기준) 수요 지도만으로 만든 값이에요. 지도에서 <b>점</b>을 누르면 그 스팟의 지금 수요와 <b>🧭 네이버지도 안내</b>가 뜨고, <b>지역 이름표</b>를 누르면 그 지역 스팟이 펼쳐져요. 아래 <b>🔥 지금 핫한 곳</b>은 지금 시각·요일 수요만 보고 고른 인천 1~3위이고, 시외로 나갈지 말지는 <b>🧭 시외</b> 탭에서 이동 손해와 인천 기대수입을 견줘 정하면 돼요. 달력 탭의 근무·매출 기록에서 나온 실측 시간당 단가가 시외 기대값에 자동으로 쓰여요.</p>
 </div>
 
 <div id="viewOut" style="display:none">
@@ -1055,14 +1060,10 @@ let recSeed=Math.floor(Date.now()/1800000);
 
 function hashStr(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h}
 function jit(sp){const x=Math.sin(hashStr(sp)*12.9898+recSeed*78.233)*43758.5453;return (x-Math.floor(x)-0.5)*1.4}
-// ---- 🎯 다음 추천 권역 3곳 (+ 그 안의 세부 스팟) ----
-// 방금 출발했거나 손님 없이 스킵한 스팟은 빼고, 같은 권역 + 인접 권역 스팟 중에서
-// ① 지금 시간대 수요 ② 지금 자리에서의 이동시간(직선×1.3 ÷ 내 평균속도) ③ 내 실적(성공률·기록 수)로 순위를 매겨요.
-const ADJ=(function(){
-  const m={};Object.keys(N).forEach(k=>{m[k]={};m[k][k]=1});   // 같은 권역(자기 자신 포함) + 인접 권역
-  Object.keys(BASE).forEach(f=>(BASE[f]||[]).forEach(r=>{const t=r[0];if(!N[f]||!N[t]||f===t)return;m[f][t]=1;m[t][f]=1}));
-  return m;
-})();
+// ---- 🔥 지금 핫한 곳 3곳 ----
+// 예전의 '다음 추천 권역 3곳'(이동시간·내 실적까지 계산해 '다음 갈 곳'을 정하던 것)은 걷어냈어요.
+// 어차피 지금 자리에서 가까운 곳으로 가고, 그 자리에서 다음 곳을 다시 고르니까
+// 여기서는 '지금 이 시간대에 인천에서 제일 붐비는 권역 3곳'만 가볍게 알려 줘요.
 const DEMW={'sp-hot':'강추','sp-warm':'추천','sp-mid':'보통','sp-low':'한산'};
 function slotName(){const s=SLOTS[SI[slot]];return s?s.n:''}
 function jsq(s){return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
@@ -1080,124 +1081,85 @@ function recOrigin(fr,frSpot){
 }
 function spotKm(origin,sp){const ll=SPOT_LL[sp];return (origin&&ll)?hav(origin,ll)*1.3:null}
 function spotMins(origin,sp){const km=spotKm(origin,sp);return km==null?null:Math.max(2,Math.round(km/spdF()*60))}
-function nextSpotRecs(fr,frSpot,n,noCap){
-  n=n||5;
-  const origin=recOrigin(fr,frSpot);
-  const adj=(fr&&N[fr]&&ADJ[fr])?ADJ[fr]:null;   // null = 권역을 못 정했을 때 전체
-  const list=[];
-  Object.keys(N).forEach(k=>{
-    if(adj&&!adj[k])return;
-    (N[k].spots||[]).forEach(sp=>{
-      if(sp===frSpot)return;                     // 방금 그 스팟은 후보에서 제외
-      const d=Math.max(0,Math.min(6,demSpot(k,sp)));
-      let mins=spotMins(origin,sp);if(mins==null)mins=estMin(fr,k)||12;
-      const km=spotKm(origin,sp);
-      // 순위 = 지금 시간대 수요 + 지금 자리에서의 이동시간 + 약한 무작위 (예전 운행 기록은 쓰지 않아요)
-      const sc=d-mins/12+jit(sp)*0.6;
-      list.push({k:k,sp:sp,d:d,mins:mins,km:km,sc:sc});
-    });
-  });
-  list.sort((a,b)=>b.sc-a.sc||a.mins-b.mins);
-  if(noCap)return list;                             // 권역 카드용: 권역·개수로 자르지 않고 점수 순 그대로 전부
-  const cnt={},out=[];                              // (옛 평면 목록용) 한 권역에서 최대 3곳 (같은 동네만 나오지 않게)
-  for(let i=0;i<list.length;i++){const x=list[i];if((cnt[x.k]||0)>=3)continue;cnt[x.k]=(cnt[x.k]||0)+1;out.push(x);if(out.length>=n)break}
-  return out;
+// 권역의 대표 스팟 = 그 권역에서 지금 수요가 제일 높은 스팟 (지도 점 색과 같은 기준)
+function topSpotOf(k){
+  let best=null;
+  ((N[k]&&N[k].spots)||[]).forEach(sp=>{const d=spotScore(k,sp);if(!best||d>best.d)best={sp:sp,d:d}});
+  return best?best.sp:null;
 }
-function startSpotTrip(k,sp){navToSpot(k,sp)}
+// 지금 시간대에 인천에서 제일 붐비는 권역 3곳 — 권역 수요만 봐요(거리·예전 기록은 안 씀)
+function hotAreas(n){
+  n=n||3;
+  const list=Object.keys(N).map(k=>{
+    const top=topSpotOf(k);
+    return {k:k,d:demNode(k),top:top,topd:top?spotScore(k,top):0};
+  });
+  list.sort((a,b)=>b.d-a.d||b.topd-a.topd||(a.k<b.k?-1:1));
+  return list.slice(0,n);
+}
 
-// 권역(대분류) 3곳을 한 줄씩 먼저 보여 주고, 누른 권역의 세부 스팟은 '여기서 시작' 화면처럼 색 칩 한 줄로 전부 붙여요.
-// (권역마다 스팟을 다 펼치면 3개 권역 × 8~10곳이라 화면을 너무 많이 차지해서, 권역을 고르면 그 권역 스팟만 갈아 끼웁니다)
-let NRAREAS=null,NRSEL=null,NRAREA=0,NRPICK=null;   // 지금 그려 둔 추천 권역 3곳 · 지도에 강조할 스팟 · 펼쳐 둔 권역(0~2) · 내가 고른 스팟 이름
-// 권역 순위 = 그 권역 스팟들의 최고 점수(기존 점수 계산 그대로) — 최근 2시간에 다녀온 권역은 조금 더 감점
-function nextAreaRecs(fr,frSpot,na){
-  na=na||3;
-  const spots=nextSpotRecs(fr,frSpot,0,true);      // 권역당 스팟 수 제한 없이 전부, 방금 내린 스팟은 제외
-  const g={};
-  spots.forEach(x=>{(g[x.k]=g[x.k]||[]).push(x)});
-  const areas=Object.keys(g).map(k=>{
-    const l=g[k].slice().sort((a,b)=>b.sc-a.sc||a.mins-b.mins);
-    const d=Math.max(0,Math.min(6,demNode(k)));
-    const sc=l[0].sc;
-    return {k:k,d:d,sc:sc,top:l[0],spots:l,mins:Math.min.apply(null,l.map(x=>x.mins))};   // 그 권역 스팟 전부(점수 순)
-  });
-  areas.sort((a,b)=>b.sc-a.sc||a.mins-b.mins);
-  return areas.slice(0,na);
-}
-// 권역 한 줄 — '여기서 시작' 화면처럼 한눈에: 순위 · 권역 이름 · 대표 스팟 · 수요 등급 색 · 이동 시간
-function areaRowHtml(a,i){
-  const t=tierOf(a.d),n=N[a.k];
-  const track=(a.d>=5?'🔥':'')+TIER_TXT[t];
-  return `<button type="button" class="arr ${t}${i===NRAREA?' sel':''}" onclick="nrArea(${i})" aria-pressed="${i===NRAREA?'true':'false'}">`
+let HOT3=null,HOTOP=-1,HOTSP=null;   // 지금 그려 둔 핫한 곳 3곳 · 펼친 줄(-1=접힘) · 펼친 권역에서 고른 스팟
+// 핫한 곳 한 줄: 순위 · 권역 이름 · 대표 스팟 · 수요 배지(강추/추천) · 내 자리에서 몇 분
+function hotRowHtml(a,i){
+  const t=tierOf(a.d),on=(i===HOTOP);
+  const o=recOrigin((from&&N[from])?from:null,fromSpot),mins=(o&&a.top)?spotMins(o,a.top):null;
+  return `<button type="button" class="arr ${t}${on?' sel':''}" onclick="hotOpen(${i})" aria-pressed="${on?'true':'false'}">`
     +`<span class="arn">${i+1}</span>`
-    +`<span class="arnm"><b>${n.n}</b><em>${a.top.sp}</em></span>`
-    +`<span class="arrt"><span class="art ${t}">${track}</span><span class="arm">${a.mins}분</span></span>`
+    +`<span class="arnm"><b>${N[a.k].n}</b><em>${a.top||''}</em></span>`
+    +`<span class="arrt"><span class="art ${t}">${a.d>=5?'🔥':''}${DEMW[t]}</span>${mins!=null?'<span class="arm">'+mins+'분</span>':''}</span>`
     +`</button>`;
 }
-// 그 권역의 세부 스팟 전부 — 지금 수요 등급 색 칩 (누르면 '선택'만 되고, 출발은 칩 아래 출발 버튼으로)
-function areaChipsHtml(a){
-  return a.spots.map(x=>{
-    const t=tierOf(x.d);
-    const on=!!(NRSEL&&NRSEL.k===x.k&&NRSEL.sp===x.sp);
-    return `<button type="button" class="spb ${t}${on?' on':''}" aria-pressed="${on?'true':'false'}" onclick="nrPick('${jsq(x.k)}','${jsq(x.sp)}')">${on?'✔ ':''}${x.d>=5?'🔥':''}${x.sp}<small>${x.mins}분</small></button>`;
-  }).join('');
-}
-// 권역 줄을 누르면 그 권역의 스팟 칩만 갈아끼우고, 지도 강조도 그 권역 1순위로 옮겨요
-function nrArea(i){
-  NRAREA=Math.max(0,i|0);
-  NRPICK=null;                                   // 권역을 바꾸면 그 권역 1순위 대표 스팟이 기본 선택
+// 줄을 누르면 그 권역의 스팟 칩이 바로 아래에 펼쳐지고, 칩을 고르면 🧭 안내 버튼 하나로 이어져요
+function hotOpen(i){
+  HOTOP=(HOTOP===i)?-1:i;
+  HOTSP=null;
   const el=document.getElementById('cards');
   if(el)el.innerHTML=cardsHtml();
   nrHighlight();
 }
-// 세부 스팟 칩을 누르면 '선택'만 — 지도 강조를 그 스팟으로 옮기고, 출발은 칩 아래 출발 버튼으로
-function nrPick(k,sp){
-  for(let i=0;i<(NRAREAS||[]).length;i++)if(NRAREAS[i].k===k){NRAREA=i;break}
-  NRPICK=sp;
+function hotPick(sp){
+  if(!HOT3||HOTOP<0)return;
+  HOTSP=sp;
   const el=document.getElementById('cards');
   if(el)el.innerHTML=cardsHtml();
   nrHighlight();
 }
-// 추천 카드의 출발 버튼 — 여기서만 고른 권역·스팟으로 출발해요 (대기 중이면 목표만 바뀌어요)
-function nrGo(){
-  const x=NRSEL;
-  if(!x){toast('먼저 스팟을 골라 주세요');return}
-  navToSpot(x.k,x.sp);
-}
-
+// 🔥 지금 핫한 곳 — 지금 시간대 수요만 보고 고른 3곳. 줄을 펼치면 그 권역 스팟 + 🧭 안내 버튼 하나.
 function cardsHtml(){
-  NRAREAS=null;NRSEL=null;
-  const b=cardBase();
-  if(!b.fr)return `<div class="nrtip">📍 <b>내 위치에서 가까운 스팟 찾기</b>를 누르거나 지도에서 지역을 누르면, 여기에 다음 추천 권역 3곳과 그 안의 세부 스팟이 나와요.</div>`;
-  const areas=nextAreaRecs(b.fr,b.sp,3);
-  // 보여 주는 순서는 ‘내 자리에서 가까운 순’(오름차순) — 뽑는 기준(지금 수요+이동시간 점수)은 그대로 두고 순서만 바꿔요.
-  //  · 행에 적히는 값이 a.mins(그 권역에서 가장 가까운 스팟의 이동 분)라, 그 값이 위에서부터 작아지게 정렬해요.
-  //  · 예전에는 1번이 점수 1등이었는데, 지금은 1번이 가장 가까운 권역이에요.
-  areas.sort((x,y)=>(x.mins-y.mins)||((x.top&&x.top.km!=null?x.top.km:9e9)-(y.top&&y.top.km!=null?y.top.km:9e9)));
-  NRAREAS=areas;
-  const base=b.sp||((recGpsFresh())?'지금 내 위치':(N[b.fr]?N[b.fr].n:'현재 위치'));
-  const head=`<div class="nrhead">🎯 다음 추천 권역 3곳 <small>${base}에서 출발${rain?' · ☔ 비·눈 반영':''} · 지금 ${slotName()} 기준${b.sp?' · '+(b.waiting?'기다리는 그 스팟은':'방금 그 스팟은')+' 제외':''}</small></div>`;
-  if(!areas.length)return `<div class="nrbx">`+head+`<div class="nrtip" style="border:0;background:transparent;padding:6px 2px">추천할 권역이 없어요. 아래 지도에서 다른 지역을 눌러 주세요.</div></div>`;
-  if(!(NRAREA>=0&&NRAREA<areas.length))NRAREA=0;
-  const sel=areas[NRAREA];
-  let pick=sel.top;                              // 기본 선택 = 그 권역 1순위 대표 스팟
-  if(NRPICK){                                    // 내가 골라 둔 스팟이 이 권역에 아직 있으면 그대로 선택
-    const f=sel.spots.filter(x=>x.sp===NRPICK)[0];
-    if(f)pick=f;else NRPICK=null;
+  const areas=hotAreas(3);
+  HOT3=areas;
+  if(!(HOTOP>=0&&HOTOP<areas.length))HOTOP=-1;
+  const a=(HOTOP>=0)?areas[HOTOP]:null;
+  let pick=null;
+  if(a){
+    const list=N[a.k].spots.map(sp=>({sp:sp,d:spotScore(a.k,sp)})).sort((x,y)=>y.d-x.d);
+    pick=list.filter(x=>x.sp===HOTSP)[0]||list[0];
+    if(pick)HOTSP=pick.sp;
   }
-  NRSEL=pick;
-  const kmTxt=pick.km!=null?r1(pick.km)+'km · ':'';
-  return `<div class="nrbx">`+head
-    +`<div class="arleg">권역·스팟 <b>색</b> = 지금 수요 <i class="lg hot"></i>🔴 강추 <i class="lg warm"></i>🟠 추천 <i class="lg mid"></i>🔵 보통 <i class="lg low"></i>⚫ 한산</div>`
-    +`<div class="arrs">`+areas.map((a,i)=>areaRowHtml(a,i)).join('')+`</div>`
-    +`<div class="sprow arrsp">`+areaChipsHtml(sel)+`</div>`
-    +`<div class="pbar" style="margin-top:8px"><div><b>${pick.sp}</b> <small>(${N[sel.k].n} · ${kmTxt}약 ${pick.mins}분)</small><br><small>여기로 갈까요? 바로 안내를 열 수 있어요</small></div><a class="navb" href="${navUrl(pick.sp)}" onclick="return navCheck(event)">🧭 네이버지도 안내</a></div>`
-    +`<div class="arfoot"><b>${N[sel.k].n}</b> 세부 스팟 ${sel.spots.length}곳 · 권역을 누르면 그 권역 스팟으로 바뀌고, 스팟을 눌러 고른 뒤 <b>🧭 네이버지도 안내</b>를 누르면 그 스팟으로 길안내해요</div></div>`;
+  const head=`<div class="nrhead">🔥 지금 핫한 곳 3곳 <small>${slotName()} 기준 인천 수요 1~3위 · 누르면 그 권역 스팟이 펼쳐져요</small></div>`;
+  if(!areas.length)return `<div class="nrbx">`+head+`<div class="nrtip" style="border:0;background:transparent;padding:6px 2px">핫한 곳을 못 찾았어요. 위 지도에서 지역을 눌러 주세요.</div></div>`;
+  let out=`<div class="nrbx">`+head+`<div class="arrs">`+areas.map((x,i)=>hotRowHtml(x,i)).join('')+`</div>`;
+  if(a&&pick){
+    out+=`<div class="sprow arrsp">`+N[a.k].spots.map(sp=>{
+      const d=spotScore(a.k,sp),t=tierOf(d),on=(sp===pick.sp);
+      return `<button type="button" class="spb ${t}${on?' on':''}" aria-pressed="${on?'true':'false'}" onclick="hotPick('${jsq(sp)}')">${on?'✔ ':''}${d>=5?'🔥':''}${sp}</button>`;
+    }).join('')+`</div>`+pbarHtml(a.k,pick);
+  }else{
+    out+=`<div class="arfoot" style="margin-top:6px">줄을 누르면 그 권역의 스팟이 여기 펼쳐지고, 스팟을 고르면 <b>🧭 네이버지도 안내</b> 버튼 하나로 바로 길안내해요</div>`;
+  }
+  return out+`</div>`;
+}
+// 지도에 강조할 스팟: 핫한 곳에서 펼쳐 고른 스팟 → 내 위치에서 고른 스팟
+function selTarget(){
+  if(HOTOP>=0&&HOTSP&&HOT3&&HOT3[HOTOP])return {k:HOT3[HOTOP].k,sp:HOTSP};
+  if(NBK&&NBSP)return {k:NBK,sp:NBSP};
+  return null;
 }
 // 고른 스팟을 지도에 강조: 지금 자리 → 스팟 노란 점선 + 노란 링 + 이름표
 function nrHighlight(){
   if(!selLayer||typeof L==='undefined')return;
   selLayer.clearLayers();
-  const x=NRSEL;
+  const x=selTarget();
   if(!x)return;
   const ll=SPOT_LL[x.sp];if(!ll)return;
   const b=cardBase(),o=recOrigin(b.fr,b.sp);
@@ -1361,6 +1323,7 @@ function locateNear(onPos,onFail){
     const me=[p.coords.latitude,p.coords.longitude],acc=(p.coords&&p.coords.accuracy)||40;
     myPos={lat:me[0],lng:me[1],acc:acc,at:Date.now()};   // 🧭 시외 이동 손해의 '내 위치' 기준으로도 같이 씀
     near=Object.keys(N).map(k=>({k,d:hav(me,LL[k])})).sort((a,b)=>a.d-b.d).slice(0,3);
+    nearMe={lat:me[0],lng:me[1]};NBK=null;NBSP=null;   // 늘 가장 가까운 권역부터 펼치도록 새로 잡아요
     renderNear();
     if(lmapOn()){
       if(!gpsMark){
@@ -1397,13 +1360,64 @@ function findNear(){
   });
 }
 
+// 📍 내 위치에서 가까운 지역 — 가장 가까운 권역이 바로 펼쳐지고, 그 안에서 갈 스팟 칩 + 🧭 네이버지도 안내 버튼 하나.
+// (예전의 '여기서 출발' 버튼은 없앴어요 — 권역을 고르고 그 안 스팟을 고른 뒤 안내 버튼 하나만 누르면 돼요)
+let nearMe=null,NBK=null,NBSP=null;      // 📍 로 잡은 내 좌표 · 지금 펼친 가까운 권역 · 고른 스팟
+function nearOrigin(){return nearMe?[nearMe.lat,nearMe.lng]:null}
+// 스팟 좌표가 없으면 권역 중심까지의 거리로 이동 시간을 어림해요
+function nearSpotMins(me,k,sp){
+  if(!me)return null;
+  const m=spotMins(me,sp);
+  if(m!=null)return m;
+  const km=hav(me,LL[k]);
+  return km==null?null:Math.max(2,Math.round(km*1.3/spdF()*60));
+}
+// 가까운 권역 한 줄 — 누르면 아래 스팟 칩이 그 권역 것으로 바뀌어요
+function nearRowHtml(x,i,selK){
+  const t=tierOf(demNode(x.k)),on=(x.k===selK);
+  return `<button type="button" class="arr nr ${t}${on?' sel':''}" onclick="nbArea('${jsq(x.k)}')" aria-pressed="${on?'true':'false'}">`
+    +`<span class="arn">${i+1}</span>`
+    +`<span class="arnm"><b>${N[x.k].n}</b><em>스팟 ${(N[x.k].spots||[]).length}곳</em></span>`
+    +`<span class="arrt"><span class="arm">${r1(x.d)}km</span></span>`
+    +`</button>`;
+}
+// 고른 스팟 → 🧭 네이버지도 안내 버튼 하나 (경로 탭 어디서나 같은 모양으로 써요)
+function pbarHtml(k,pick){
+  if(!k||!pick||!N[k])return '';
+  const o=nearOrigin()||recOrigin((from&&N[from])?from:null,fromSpot);
+  const km=spotKm(o,pick.sp),mins=spotMins(o,pick.sp);
+  const sub=N[k].n+(km!=null?' · '+r1(km)+'km':'')+(mins!=null?' · 약 '+mins+'분':'');
+  return `<div class="pbar" style="margin-top:8px"><div><b>${pick.sp}</b> <small>(${sub})</small></div><a class="navb" href="${navUrl(pick.sp)}" onclick="return navCheck(event)">🧭 네이버지도 안내</a></div>`;
+}
+function nbArea(k){NBK=k;NBSP=null;renderNear();nrHighlight()}
+function nbPick(sp){NBSP=sp;renderNear();nrHighlight()}
 function renderNear(){
   const el=document.getElementById('nearBox');
-  if(!near){el.innerHTML='';return}
+  if(!el)return;
+  if(!near||!near.length){el.innerHTML='';return}
   const far=near[0].d>GEO_AREA_KM;   // 콜 집계와 같은 기준(권역 중심 8km 밖) = 시외
-  el.innerHTML=`<div class="now" style="margin-top:0"><div class="nwh">📍 내 위치에서 가까운 지역 <small>${far?'인천 밖으로 보여요 · ':''}직선거리 기준</small></div>`+near.map(x=>{
-    let best=null;N[x.k].spots.forEach((s,j)=>{const d=spotScore(x.k,s);if(!best||d>best.d)best={s,j,d}});
-    return `<div class="ni"><div><b>${N[x.k].n}</b> <span class="sub">${r1(x.d)}km · 약 ${Math.round(x.d*2.1)}분</span><div class="sub" style="margin:2px 0 0">추천 스팟: <span class="spb ${tierOf(best.d)}" style="padding:2px 8px">${best.s}</span></div></div><button type="button" class="navb" style="flex:0 0 auto;width:auto;padding:8px 12px;margin:0" onclick="startNear('${x.k}',${best.j})">여기서 출발</button></div>`}).join('')+`<div class="sub" style="font-size:11px;margin-top:6px">※ 스팟별 좌표가 없어 지역 중심 기준이에요. 바다·다리 건너편은 실제 도로 거리가 더 멀 수 있어요.</div></div>`;
+  const me=nearOrigin();
+  if(!NBK){NBK=near[0].k;NBSP=null}
+  const area=NBK;
+  // 고른 권역이 '가까운 3곳' 밖이면(지도에서 다른 지역을 눌렀을 때) 맨 위 줄로 끌어와요
+  const rows=near.filter(x=>x.k!==area).slice(0,2);
+  rows.unshift({k:area,d:(near.filter(x=>x.k===area)[0]||{d:(me?hav(me,LL[area]):0)}).d});
+  const spots=N[area].spots.map(sp=>({sp:sp,d:spotScore(area,sp),mins:nearSpotMins(me,area,sp)}))
+    .sort((a,b)=>b.d-a.d||((a.mins==null?999:a.mins)-(b.mins==null?999:b.mins)));
+  if(!spots.length){el.innerHTML='';return}
+  let pick=spots[0];
+  if(NBSP){const f=spots.filter(x=>x.sp===NBSP)[0];if(f)pick=f;else NBSP=null}
+  NBSP=pick.sp;
+  el.innerHTML=`<div class="nrbx">`
+    +`<div class="nrhead">📍 내 위치에서 가까운 지역 <small>${far?'지금은 인천 밖으로 보여요 · ':''}가까운 순서 · 누른 권역의 스팟이 아래에 나와요</small></div>`
+    +`<div class="arrs">`+rows.map((x,i)=>nearRowHtml(x,i,area)).join('')+`</div>`
+    +`<div class="sprow arrsp">`+spots.map(x=>{
+        const t=tierOf(x.d),on=(x.sp===pick.sp);
+        return `<button type="button" class="spb ${t}${on?' on':''}" aria-pressed="${on?'true':'false'}" onclick="nbPick('${jsq(x.sp)}')">${on?'✔ ':''}${x.d>=5?'🔥':''}${x.sp}${x.mins!=null?'<small>'+x.mins+'분</small>':''}</button>`;
+      }).join('')+`</div>`
+    +pbarHtml(area,pick)
+    +`<div class="arfoot" style="margin-top:8px">※ 가까운 순서는 권역 중심 직선거리 기준이에요. 바다·다리 건너편은 실제 도로가 더 멀 수 있어요.</div>`
+    +`</div>`;
 }
 
 // ---- 실제 도로 지도 (Leaflet 1.9.4 + Esri 다크 그레이 지도) ----
@@ -1676,7 +1690,8 @@ function navCheck(e){
   return true;
 }
 // 지역 패널에서 스팟을 고르면 그 스팟으로 안내 링크가 떠요
-function pickStage(i){const s=N[from].spots[i];stage=stage===s?null:s;selTo[from]=stage;render()}
+// 지역 패널(지도에서 지역을 눌렀을 때) — 스팟을 누르면 그 스팟으로 안내 버튼이 바뀌요 (버튼이 사라지지 않게 늘 하나는 골라 둠)
+function pickStage(i){const s=N[from].spots[i];stage=s;selTo[from]=s;render()}
 function startStage(){if(stage&&from)navToSpot(from,stage)}
 
 // 지도 권역 탭 → 그 지역을 출발 지역으로 (기존 SVG 지도와 같은 동작)
@@ -2699,9 +2714,10 @@ function spotRowHtml(k,sel,cls,act){
 }
 function renderAreaPanel(){
   const el=document.getElementById('areaPanel');
-  if(!from||from==='out'){el.innerHTML='';return}
-  el.innerHTML=`<div class="ap"><div class="aph">📍 <b>${N[from].n}</b> 안에서 갈 스팟 <small>누르면 안내 링크가 떠요</small> <button type="button" class="spb" style="margin-left:4px" onclick="toMap()">🗺 지도 다시 보기</button></div>${SPLEG}<div class="sprow" style="margin:0">${spotRowHtml(from,stage,'fr',(j)=>`pickStage(${j})`)}</div>`+
-    (stage?`<div class="pbar" style="margin-top:8px"><div><b>${stage}</b> <small>(${N[from].n} 안 · 약 5분)</small><br><small>이 스팟으로 길안내를 열어요</small></div><a class="navb" href="${navUrl(stage)}" onclick="return navCheck(event)">🧭 네이버지도 안내</a></div>`:'')+`</div>`;
+  // 📍 로 내 위치를 잡았으면 위쪽 '가까운 권역' 칸이 같은 역할(스팟 칩 + 🧭 안내 하나)을 해서 여기서는 또 그리지 않아요
+  if(!from||from==='out'||(near&&near.length)){el.innerHTML='';return}
+  el.innerHTML=`<div class="ap"><div class="aph">📍 <b>${N[from].n}</b> 안에서 갈 스팟 <small>스팟을 누르면 아래 🧭 안내 버튼 목적지가 바뀌어요</small> <button type="button" class="spb" style="margin-left:4px" onclick="toMap()">🗺 지도 다시 보기</button></div>${SPLEG}<div class="sprow" style="margin:0">${spotRowHtml(from,stage,'fr',(j)=>`pickStage(${j})`)}</div>`+
+    (stage?`<div class="pbar" style="margin-top:8px"><div><b>${stage}</b> <small>(${N[from].n} 안)</small></div><a class="navb" href="${navUrl(stage)}" onclick="return navCheck(event)">🧭 네이버지도 안내</a></div>`:'')+`</div>`;
 }
 const NAV_APP='taxi.route.map';
 // ---- 🛣 서울 순찰 루트 (네이버지도 경유 안내) ----
@@ -2807,9 +2823,18 @@ function goChoice(){
   const ap=document.getElementById('areaPanel'),t=(ap&&ap.innerHTML.trim())?ap:document.getElementById('cards');
   if(t)t.scrollIntoView({behavior:'smooth',block:'start'});
 }
-function pick(k){from=k;fromSpot=null;selTo={};stage=null;recGPS=null;render();goChoice()}
-// 내 위치 근처 '여기서 시작': 그 지역을 출발 지역으로 잡고 추천 스팟을 미리 선택해 선택 칸으로 이동
-function startNear(k,j){from=k;fromSpot=null;selTo={};stage=N[k].spots[j];recGPS=null;render();goChoice()}
+// 지도(배치도·실지도 권역 이름표)에서 지역을 누르면 그 지역 안에서 갈 스팟이 바로 나와요.
+// · 📍 로 내 위치를 잡아 뒀으면 위 '가까운 권역' 칸이 그 권역으로 바뀌고,
+// · 아니면 지도 아래 '지역 안에서 갈 스팟' 칸으로 내려가요.
+function pick(k){
+  if(!N[k])return;
+  from=k;fromSpot=null;selTo={};stage=topSpotOf(k);recGPS=null;
+  const hasNear=!!(near&&near.length);
+  if(hasNear){NBK=k;NBSP=null;renderNear();}
+  render();
+  if(hasNear){const nb=document.getElementById('nearBox');if(nb&&nb.innerHTML)nb.scrollIntoView({behavior:'smooth',block:'start'});}
+  else goChoice();
+}
 function toMap(){const m=document.getElementById('hint');if(m)m.scrollIntoView({behavior:'smooth',block:'start'})}
 const GEO_TTL=30000;      // 받아 둔 좌표를 이 시간(ms)까지는 그대로 씀
 const GEO_AREA_KM=8;      // 권역 중심에서 이보다 멀면 '시외'로 봄
@@ -2907,6 +2932,7 @@ function onSlide(v){
 function onSlideEnd(v){
   onSlide(v);
   _slDrag=false;
+  try{if(near)renderNear()}catch(e){}          // 시간대를 바꾸면 가까운 권역 스팟의 수요·순서도 그 시간 기준으로
   const rg=document.getElementById('slotRange');
   if(rg){
     const i=String(slotIdx());if(rg.value!==i)rg.value=i;
@@ -2934,10 +2960,10 @@ function renderRoute(){
   });
   document.getElementById('arrows').innerHTML=ar;
   document.getElementById('nodes').innerHTML=Object.entries(N).map(([k,v])=>`<g class="node ${k===from?'from':''} ${tos.includes(k)?'to':''}" onclick="pick('${k}')">${circ(k,v)}<text x="${v.x}" y="${v.y-1}">${v.n}</text><text class="sp" x="${v.x}" y="${v.y+10}">${v.sp}</text></g>`).join('');
-  document.getElementById('hint').textContent=from?(recGpsFresh()&&!fromSpot?`📍 지금 위치(${N[from].n} 근처) 기준 · 아래 추천 권역 3곳에서 권역·스팟을 고르고 🧭 네이버지도 안내를 누르면 길안내가 열려요`:`${N[from].n}${fromSpot?'('+fromSpot+')':''} 기준 · 아래 추천 권역 3곳에서 권역·스팟을 고르고 🧭 네이버지도 안내를 누르면 길안내가 열려요`):'지도에서 지금 계신 지역을 누르거나, 위 📍 내 위치에서 가까운 스팟 찾기를 눌러 주세요';
+  document.getElementById('hint').textContent=from?(recGpsFresh()&&!fromSpot?`📍 지금 위치(${N[from].n} 근처) 기준 · 위 시간대에서 볼 시간을 먼저 골라요. 📍 내 위치를 누르면 가까운 권역 스팟이 바로 나오고, 스팟을 고르면 🧭 네이버지도 안내 버튼 하나로 길안내가 열려요`:`${N[from].n}${fromSpot?'('+fromSpot+')':''} 기준 · 위 시간대에서 볼 시간을 먼저 골라요. 📍 내 위치를 누르면 가까운 권역 스팟이 바로 나오고, 스팟을 고르면 🧭 네이버지도 안내 버튼 하나로 길안내가 열려요`):'위 시간대에서 볼 시간을 먼저 고르고, 📍 내 위치를 누르면 가까운 권역 스팟이 바로 나와요. 지도에서 지역을 눌러도 같아요';
   const info=document.getElementById('info');
   info.style.display='none';
-  document.getElementById('cards').innerHTML=cardsHtml();   // 손님을 내린 자리 기준 '다음 추천 권역 3곳 + 그 안 스팟'
+  document.getElementById('cards').innerHTML=cardsHtml();   // 🔥 지금 핫한 곳 3곳 (펼치면 그 권역 스팟 + 🧭 안내)
   renderMap();   // 실제 도로 지도(Leaflet)도 같이 갱신
 }
 
