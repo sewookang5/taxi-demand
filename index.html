@@ -276,6 +276,18 @@
   /* 좁은 화면(아이폰 SE·작은 안드로이드)은 스팟을 한 줄로 */
   @media (max-width:380px){.ars{grid-template-columns:1fr}}
   .arfoot{font-size:10.5px;color:var(--sub);margin-top:8px;line-height:1.45}
+  /* 🔥 지금 핫한 곳 — 스팟 말풍선 */
+  .bubs{display:flex;flex-wrap:wrap;gap:11px 7px;margin-top:9px}
+  .bub{position:relative;display:flex;flex-direction:column;gap:1px;max-width:100%;padding:6px 11px 7px;border:1px solid var(--line);border-radius:14px 14px 14px 4px;background:#101a24;color:var(--tx);font-family:inherit;font-size:12.5px;font-weight:700;line-height:1.3;text-align:left;-webkit-tap-highlight-color:transparent}
+  .bub::after{content:'';position:absolute;left:8px;bottom:-4px;width:8px;height:8px;background:inherit;border-radius:0 0 3px 0;transform:rotate(45deg)}
+  .bub b{font-size:12.5px;font-weight:800;word-break:keep-all}
+  .bub small{font-size:9.5px;font-weight:500;opacity:.85;word-break:keep-all}
+  .bub.sp-hot{background:#2a1216;border-color:#ff6b6b;color:#ffd9d9}
+  .bub.sp-warm{background:#2a1d10;border-color:#ffaa44;color:#ffe3ba}
+  .bub.sp-mid{background:#122230;border-color:#2f4b66;color:#c7d9ea}
+  .bub.sp-low{background:#121a22;border-color:#2a3a4b;color:#93a6ba}
+  .bub.on{background:var(--g);border-color:#a8ffd0;color:#07210f;box-shadow:0 0 0 2px rgba(76,208,138,.35)}
+  .bub.on small{opacity:.8}
   /* 🎯 다음 추천 권역 3곳 — '여기서 시작' 화면과 같은 결: 권역은 한 줄, 그 안 스팟은 수요색 칩 한 줄 */
   .arrs{display:flex;flex-direction:column;gap:5px;margin-top:7px}
   .arr{display:grid;grid-template-columns:19px minmax(0,1fr) auto;column-gap:6px;align-items:center;width:100%;text-align:left;padding:7px 9px;border:1px solid var(--line);border-left:4px solid #2f4b66;border-radius:10px;background:#101a24;color:var(--tx);font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -494,9 +506,13 @@
   #cxSpotNote .hsn{margin-top:0;font-size:11.5px;line-height:1.4}
   #cxSpotNote .hsn b{word-break:keep-all}
   .prg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
-  .prb{display:flex;flex-direction:column;gap:2px;min-width:0;padding:9px;border:1px solid #2f4b66;background:#142230;border-radius:9px;color:#dce8f4;font-size:12.5px;font-weight:700;line-height:1.25;text-decoration:none}
+  .prb{display:flex;flex-direction:column;gap:3px;min-width:0;padding:9px;border:1px solid #2f4b66;background:#142230;border-radius:9px;color:#dce8f4;font-size:12.5px;font-weight:700;line-height:1.25;text-decoration:none}
   .prb small{font-size:10px;font-weight:500;color:#8fb3d9;letter-spacing:0;line-height:1.3}
   .prb:active{background:#1c3145}
+  /* 장소 색 배지 — 시작·끝 장소를 같은 색으로 채워 루트가 이어지는 게 한눈에 보이게 */
+  .prb .pl{display:inline-block;padding:0 5px;margin:0 1px;border-radius:6px;background:var(--c,#9fb6cc);color:#08111a;font-weight:800;font-size:12px;line-height:1.6;white-space:nowrap}
+  .prb i{font-style:normal;color:#7f9db9;font-weight:500;margin:0 1px}
+  .prb em{font-style:normal;font-weight:700}
   .mfx{display:flex;align-items:baseline;gap:6px;font-size:13px;margin-top:2px}
   .mfx b{font-weight:700}
   .mfx small{font-size:10.5px;color:var(--sub);font-weight:400}
@@ -581,7 +597,7 @@
   <div id="areaPanel"></div>
   <div class="info" id="info" style="display:none"></div>
   <div class="cards" id="cards"></div>
-  <p class="note">※ 여기 나오는 루트·소요시간은 실제 콜 통계가 아니라 새벽 도로 기준 대략치이고, 지역별 수요(점 색·크기)는 인천교통정보센터 「택시 승차 집중지역 TOP 50」(2026.08.05 평일 기준) 수요 지도만으로 만든 값이에요. 지도에서 <b>점</b>을 누르면 그 스팟의 지금 수요와 <b>🧭 네이버지도 안내</b>가 뜨고, <b>지역 이름표</b>를 누르면 그 지역 스팟이 펼쳐져요. 아래 <b>🔥 지금 핫한 곳</b>은 지금 시각·요일 수요만 보고 고른 인천 1~3위이고, 시외로 나갈지 말지는 <b>🧭 시외</b> 탭에서 이동 손해와 인천 기대수입을 견줘 정하면 돼요. 달력 탭의 근무·매출 기록에서 나온 실측 시간당 단가가 시외 기대값에 자동으로 쓰여요.</p>
+  <p class="note">※ 여기 나오는 루트·소요시간은 실제 콜 통계가 아니라 새벽 도로 기준 대략치이고, 지역별 수요(점 색·크기)는 인천교통정보센터 「택시 승차 집중지역 TOP 50」(2026.08.05 평일 기준) 수요 지도만으로 만든 값이에요. 지도에서 <b>점</b>을 누르면 그 스팟의 지금 수요와 <b>🧭 네이버지도 안내</b>가 뜨고, <b>지역 이름표</b>를 누르면 그 지역 스팟이 펼쳐져요. 아래 <b>🔥 지금 핫한 곳</b>은 지금 시각·요일 수요만 보고 고른 인천 스팟 상위 10곳(한 동네 2곳까지)이고, 말풍선을 누르면 <b>🧭 네이버지도 안내</b>로 바로 이어져요. 시외로 나갈지 말지는 <b>🧭 시외</b> 탭에서 이동 손해와 인천 기대수입을 견줘 정하면 돼요. 달력 탭의 근무·매출 기록에서 나온 실측 시간당 단가가 시외 기대값에 자동으로 쓰여요.</p>
 </div>
 
 <div id="viewOut" style="display:none">
@@ -1060,11 +1076,11 @@ let recSeed=Math.floor(Date.now()/1800000);
 
 function hashStr(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h}
 function jit(sp){const x=Math.sin(hashStr(sp)*12.9898+recSeed*78.233)*43758.5453;return (x-Math.floor(x)-0.5)*1.4}
-// ---- 🔥 지금 핫한 곳 3곳 ----
+// ---- 🔥 지금 핫한 곳 (스팟 10개 말풍선) ----
 // 예전의 '다음 추천 권역 3곳'(이동시간·내 실적까지 계산해 '다음 갈 곳'을 정하던 것)은 걷어냈어요.
 // 어차피 지금 자리에서 가까운 곳으로 가고, 그 자리에서 다음 곳을 다시 고르니까
-// 여기서는 '지금 이 시간대에 인천에서 제일 붐비는 권역 3곳'만 가볍게 알려 줘요.
-const DEMW={'sp-hot':'강추','sp-warm':'추천','sp-mid':'보통','sp-low':'한산'};
+// 여기서는 '지금 이 시간대에 인천에서 제일 붐비는 스팟 10곳'을 말풍선으로 보여 주고, 누르면 바로 🧭 안내로 이어져요.
+const DEMW={'sp-hot':'강추','sp-warm':'추천','sp-mid':'보통','sp-low':'한산'};   // 수요 등급 이름(다른 화면에서도 씀)
 function slotName(){const s=SLOTS[SI[slot]];return s?s.n:''}
 function jsq(s){return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
 // 추천 기준 위치: 방금 있던 스팟 좌표 → 운행 중 📍 버튼으로 잡은 지금 GPS → 그 지역 중심 → (없으면) 최근 GPS
@@ -1087,71 +1103,57 @@ function topSpotOf(k){
   ((N[k]&&N[k].spots)||[]).forEach(sp=>{const d=spotScore(k,sp);if(!best||d>best.d)best={sp:sp,d:d}});
   return best?best.sp:null;
 }
-// 지금 시간대에 인천에서 제일 붐비는 권역 3곳 — 권역 수요만 봐요(거리·예전 기록은 안 씀)
-function hotAreas(n){
-  n=n||3;
-  const list=Object.keys(N).map(k=>{
-    const top=topSpotOf(k);
-    return {k:k,d:demNode(k),top:top,topd:top?spotScore(k,top):0};
-  });
-  list.sort((a,b)=>b.d-a.d||b.topd-a.topd||(a.k<b.k?-1:1));
-  return list.slice(0,n);
+// 지금 시간대에 인천에서 제일 붐비는 스팟 10곳 — 권역 수요만 봐요(거리·예전 기록은 안 씀)
+//  같은 권역은 2곳까지만 — 한 동네 스팟으로 말풍선이 몰리지 않게
+function hotSpots(n){
+  n=n||10;
+  const all=[];
+  Object.keys(N).forEach(k=>(N[k].spots||[]).forEach(sp=>all.push({k:k,sp:sp,d:spotScore(k,sp)})));
+  all.sort((a,b)=>b.d-a.d||(a.k<b.k?-1:a.k>b.k?1:0));
+  const cnt={},out=[];
+  for(const x of all){
+    cnt[x.k]=cnt[x.k]||0;
+    if(cnt[x.k]>=2)continue;
+    cnt[x.k]++;out.push(x);
+    if(out.length>=n)break;
+  }
+  return out;
 }
 
-let HOT3=null,HOTOP=-1,HOTSP=null;   // 지금 그려 둔 핫한 곳 3곳 · 펼친 줄(-1=접힘) · 펼친 권역에서 고른 스팟
-// 핫한 곳 한 줄: 순위 · 권역 이름 · 대표 스팟 · 수요 배지(강추/추천) · 내 자리에서 몇 분
-function hotRowHtml(a,i){
-  const t=tierOf(a.d),on=(i===HOTOP);
-  const o=recOrigin((from&&N[from])?from:null,fromSpot),mins=(o&&a.top)?spotMins(o,a.top):null;
-  return `<button type="button" class="arr ${t}${on?' sel':''}" onclick="hotOpen(${i})" aria-pressed="${on?'true':'false'}">`
-    +`<span class="arn">${i+1}</span>`
-    +`<span class="arnm"><b>${N[a.k].n}</b><em>${a.top||''}</em></span>`
-    +`<span class="arrt"><span class="art ${t}">${a.d>=5?'🔥':''}${DEMW[t]}</span>${mins!=null?'<span class="arm">'+mins+'분</span>':''}</span>`
+let HOT10=null,HOTP=null;   // 지금 그려 둔 핫한 스팟 10곳 · 말풍선에서 고른 스팟
+// 스팟 한 곳 = 말풍선(둥근 칩) — 스팟 이름 + 권역 · 내 자리에서 몇 분
+function bubHtml(x,i,mins){
+  const t=tierOf(x.d),on=(HOTP===x.sp);
+  return `<button type="button" class="bub ${t}${on?' on':''}" onclick="hotBub(${i})" aria-pressed="${on?'true':'false'}">`
+    +`<b>${on?'✔ ':''}${x.d>=5?'🔥':''}${x.sp}</b>`
+    +`<small>${N[x.k].n}${mins!=null?' · '+mins+'분':''}</small>`
     +`</button>`;
 }
-// 줄을 누르면 그 권역의 스팟 칩이 바로 아래에 펼쳐지고, 칩을 고르면 🧭 안내 버튼 하나로 이어져요
-function hotOpen(i){
-  HOTOP=(HOTOP===i)?-1:i;
-  HOTSP=null;
+// 말풍선을 누르면 그 스팟이 선택되고(한 번 더 누르면 해제) 아래에 🧭 안내 버튼이 나와요
+function hotBub(i){
+  const x=HOT10&&HOT10[i];if(!x)return;
+  HOTP=(HOTP===x.sp)?null:x.sp;
   const el=document.getElementById('cards');
   if(el)el.innerHTML=cardsHtml();
   nrHighlight();
 }
-function hotPick(sp){
-  if(!HOT3||HOTOP<0)return;
-  HOTSP=sp;
-  const el=document.getElementById('cards');
-  if(el)el.innerHTML=cardsHtml();
-  nrHighlight();
-}
-// 🔥 지금 핫한 곳 — 지금 시간대 수요만 보고 고른 3곳. 줄을 펼치면 그 권역 스팟 + 🧭 안내 버튼 하나.
+// 🔥 지금 핫한 곳 — 지금 시간대 수요만 보고 고른 인천 스팟 10곳. 말풍선을 누르면 🧭 안내 버튼 하나로 이어져요.
 function cardsHtml(){
-  const areas=hotAreas(3);
-  HOT3=areas;
-  if(!(HOTOP>=0&&HOTOP<areas.length))HOTOP=-1;
-  const a=(HOTOP>=0)?areas[HOTOP]:null;
-  let pick=null;
-  if(a){
-    const list=N[a.k].spots.map(sp=>({sp:sp,d:spotScore(a.k,sp)})).sort((x,y)=>y.d-x.d);
-    pick=list.filter(x=>x.sp===HOTSP)[0]||list[0];
-    if(pick)HOTSP=pick.sp;
-  }
-  const head=`<div class="nrhead">🔥 지금 핫한 곳 3곳 <small>${slotName()} 기준 인천 수요 1~3위 · 누르면 그 권역 스팟이 펼쳐져요</small></div>`;
-  if(!areas.length)return `<div class="nrbx">`+head+`<div class="nrtip" style="border:0;background:transparent;padding:6px 2px">핫한 곳을 못 찾았어요. 위 지도에서 지역을 눌러 주세요.</div></div>`;
-  let out=`<div class="nrbx">`+head+`<div class="arrs">`+areas.map((x,i)=>hotRowHtml(x,i)).join('')+`</div>`;
-  if(a&&pick){
-    out+=`<div class="sprow arrsp">`+N[a.k].spots.map(sp=>{
-      const d=spotScore(a.k,sp),t=tierOf(d),on=(sp===pick.sp);
-      return `<button type="button" class="spb ${t}${on?' on':''}" aria-pressed="${on?'true':'false'}" onclick="hotPick('${jsq(sp)}')">${on?'✔ ':''}${d>=5?'🔥':''}${sp}</button>`;
-    }).join('')+`</div>`+pbarHtml(a.k,pick);
-  }else{
-    out+=`<div class="arfoot" style="margin-top:6px">줄을 누르면 그 권역의 스팟이 여기 펼쳐지고, 스팟을 고르면 <b>🧭 네이버지도 안내</b> 버튼 하나로 바로 길안내해요</div>`;
-  }
+  const list=hotSpots(10);
+  HOT10=list;
+  if(HOTP&&!list.some(x=>x.sp===HOTP))HOTP=null;
+  const o=recOrigin((from&&N[from])?from:null,fromSpot);
+  const head=`<div class="nrhead">🔥 지금 핫한 곳 <small>${slotName()} 기준 인천 스팟 수요 상위 ${list.length}곳 · 한 동네 2곳까지 · 말풍선을 누르면 안내로 이어져요</small></div>`;
+  if(!list.length)return `<div class="nrbx">`+head+`<div class="nrtip" style="border:0;background:transparent;padding:6px 2px">핫한 곳을 못 찾았어요. 위 지도에서 지역을 눌러 주세요.</div></div>`;
+  let out=`<div class="nrbx">`+head+`<div class="bubs">`+list.map((x,i)=>bubHtml(x,i,o?spotMins(o,x.sp):null)).join('')+`</div>`;
+  const pick=HOTP?list.filter(x=>x.sp===HOTP)[0]:null;
+  out+=pick?pbarHtml(pick.k,{sp:pick.sp})
+    :`<div class="arfoot" style="margin-top:8px">말풍선을 누르면 그 스팟이 선택되고 <b>🧭 네이버지도 안내</b> 버튼이 나와요</div>`;
   return out+`</div>`;
 }
-// 지도에 강조할 스팟: 핫한 곳에서 펼쳐 고른 스팟 → 내 위치에서 고른 스팟
+// 지도에 강조할 스팟: 핫한 곳에서 고른 스팟 → 내 위치에서 고른 스팟
 function selTarget(){
-  if(HOTOP>=0&&HOTSP&&HOT3&&HOT3[HOTOP])return {k:HOT3[HOTOP].k,sp:HOTSP};
+  if(HOTP&&HOT10){const x=HOT10.filter(y=>y.sp===HOTP)[0];if(x)return {k:x.k,sp:x.sp}}
   if(NBK&&NBSP)return {k:NBK,sp:NBSP};
   return null;
 }
@@ -1372,11 +1374,11 @@ function nearSpotMins(me,k,sp){
   const km=hav(me,LL[k]);
   return km==null?null:Math.max(2,Math.round(km*1.3/spdF()*60));
 }
-// 가까운 권역 한 줄 — 누르면 아래 스팟 칩이 그 권역 것으로 바뀌어요
+// 가까운 권역 한 줄 — 누르면 아래 스팟 칩이 그 권역 것으로 바뀌어요(줄 순서·번호는 그대로)
 function nearRowHtml(x,i,selK){
   const t=tierOf(demNode(x.k)),on=(x.k===selK);
   return `<button type="button" class="arr nr ${t}${on?' sel':''}" onclick="nbArea('${jsq(x.k)}')" aria-pressed="${on?'true':'false'}">`
-    +`<span class="arn">${i+1}</span>`
+    +`<span class="arn">${x.extra?'·':i+1}</span>`
     +`<span class="arnm"><b>${N[x.k].n}</b><em>스팟 ${(N[x.k].spots||[]).length}곳</em></span>`
     +`<span class="arrt"><span class="arm">${r1(x.d)}km</span></span>`
     +`</button>`;
@@ -1399,9 +1401,9 @@ function renderNear(){
   const me=nearOrigin();
   if(!NBK){NBK=near[0].k;NBSP=null}
   const area=NBK;
-  // 고른 권역이 '가까운 3곳' 밖이면(지도에서 다른 지역을 눌렀을 때) 맨 위 줄로 끌어와요
-  const rows=near.filter(x=>x.k!==area).slice(0,2);
-  rows.unshift({k:area,d:(near.filter(x=>x.k===area)[0]||{d:(me?hav(me,LL[area]):0)}).d});
+  // 순서는 가까운 순서 그대로 고정 — 눌러도 그 줄이 위로 올라오지 않고 선택 표시만 켜져요
+  const rows=near.slice();
+  if(!rows.some(x=>x.k===area))rows.push({k:area,d:(me?hav(me,LL[area]):0),extra:true});   // 지도에서 다른 지역을 눌렀으면 맨 끝에 한 줄만 더
   const spots=N[area].spots.map(sp=>({sp:sp,d:spotScore(area,sp),mins:nearSpotMins(me,area,sp)}))
     .sort((a,b)=>b.d-a.d||((a.mins==null?999:a.mins)-(b.mins==null?999:b.mins)));
   if(!spots.length){el.innerHTML='';return}
@@ -2731,9 +2733,12 @@ const PATROLS=[
   pts:[['강남역',37.4979,127.0276],['선릉역',37.5045,127.0489],['삼성역',37.5088,127.0631],['잠실새내역',37.5117,127.0861],['왕십리역',37.5612,127.0378],['서울역',37.5547,126.9707]]},
  {n:'서울역→이태원→고속터미널→강남',path:'서울역 → 이태원 → 고속터미널 → 사평 → 선릉 → 강남',
   pts:[['서울역',37.5547,126.9707],['이태원역',37.5343,126.9943],['고속터미널역',37.5049,127.0049],['사평역',37.5042,127.0180],['선릉역',37.5045,127.0489],['강남역',37.4979,127.0276]]},
- {n:'영등포→홍대·신촌→종로·명동→서울역',path:'영등포 → 홍대입구 → 신촌 → 종로 → 명동 → 서울역',
-  pts:[['영등포역',37.5159,126.9078],['홍대입구역',37.5568,126.9237],['신촌역',37.5551,126.9369],['종로3가역',37.5704,126.9923],['을지로2가(명동)',37.5660,126.9873],['서울역',37.5547,126.9707]]}
+ {n:'홍대·신촌→종로·명동→서울역',path:'홍대입구 → 신촌 → 종로 → 명동 → 서울역',
+  pts:[['홍대입구역',37.5568,126.9237],['신촌역',37.5551,126.9369],['종로3가역',37.5704,126.9923],['을지로2가(명동)',37.5660,126.9873],['서울역',37.5547,126.9707]]}
 ];
+// 장소별 색 — 루트가 달라도 같은 장소(사당·강남·서울역·홍대·신촌)는 같은 색이라 이어지는 구조가 한눈에 보여요
+const PLC=[['서울','#ffb547'],['강남','#4fd1ff'],['사당','#b998ff'],['홍대','#ff8fb8'],['신촌','#ff8fb8'],['잠실','#7ce38b'],['종로','#ffd166'],['명동','#ffd166'],['왕십리','#8fd0c9'],['이태원','#e0a3ff'],['고속터미널','#9ad0ff'],['테헤란로','#a8e0b0'],['성수','#a8e0b0'],['동대문','#ffc078'],['선릉','#9ad0ff'],['삼성','#9ad0ff'],['역삼','#9ad0ff'],['이수','#c9d6ff'],['사평','#c9d6ff']];
+function placeCol(n){const t=String(n||'').replace(/역$/,'');for(const p of PLC){if(t.indexOf(p[0])>=0)return p[1]}return '#9fb6cc'}
 function patrolUrl(pts){
   const enc=encodeURIComponent,d=pts[pts.length-1];
   const v=pts.slice(0,-1).map((p,i)=>`v${i+1}lat=${p[1]}&v${i+1}lng=${p[2]}&v${i+1}name=${enc(p[0])}`).join('&');
@@ -2741,15 +2746,29 @@ function patrolUrl(pts){
   if(/Android/i.test(navigator.userAgent))return `intent://${path}#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;end`;
   return `nmap://${path}`;
 }
+// 루트 이름의 첫 장소·끝 장소만 색 배지로 — 가운데 경유지는 그대로 둬요
+function prTitle(n){
+  const t=String(n).split('→');
+  if(t.length<2)return `<b class="pl" style="--c:${placeCol(t[0])}">${t[0]}</b>`;
+  const f=t[0],l=t[t.length-1],mid=t.slice(1,-1);
+  return `<b class="pl" style="--c:${placeCol(f)}">${f}</b>`+(mid.length?'<i>→</i>'+mid.join('<i>→</i>'):'')+`<i>→</i><b class="pl" style="--c:${placeCol(l)}">${l}</b>`;
+}
+// 작은 줄도 첫 장소·끝 장소는 같은 색 글씨로
+function prPath(path){
+  const rv=String(path).indexOf('↩ ')===0,body=rv?String(path).slice(2):String(path),t=body.split(' → ');
+  if(t.length<2)return path;
+  const f=t[0],l=t[t.length-1],mid=t.slice(1,-1);
+  return (rv?'↩ ':'')+`<em style="color:${placeCol(f)}">${f}</em>`+(mid.length?' → '+mid.join(' → '):'')+` → <em style="color:${placeCol(l)}">${l}</em>`;
+}
 function patrolHtml(){
   if(!PATROLS.length)return '';
-  const btns=list=>list.map(p=>`<a class="prb" href="${patrolUrl(p.pts)}" onclick="return navCheck(event)"><span>${p.n}</span><small>${p.path}</small></a>`).join('');
+  const btns=list=>list.map(p=>`<a class="prb" href="${patrolUrl(p.pts)}" onclick="return navCheck(event)"><span>${prTitle(p.n)}</span><small>${prPath(p.path)}</small></a>`).join('');
   const nm=x=>x.replace('을지로2가(명동)','명동').replace('을지로2가(명동)','명동').replace('역','');
   const rev=PATROLS.map(p=>{
     const r=p.pts.slice().reverse();
     return {n:r.map(x=>nm(x[0])).join('→'),path:'↩ '+r.map(x=>x[0]).join(' → '),pts:r};
   });
-  return `<div class="prtn"><div class="prh">🛣 서울 순찰 루트 <small>누르면 경유지 순서대로 네이버지도 길찾기가 열려요</small></div><div class="prg">`+btns(PATROLS)+`</div></div>`+
+  return `<div class="prtn"><div class="prh">🛣 서울 순찰 루트 <small>누르면 경유지 순서대로 네이버지도 길찾기가 열려요 · 같은 색 장소는 이어지는 길이에요</small></div><div class="prg">`+btns(PATROLS)+`</div></div>`+
          `<div class="prtn"><div class="prh">↩ 반대 방향 <small>같은 길을 거꾸로 도는 루트 — 되돌아오지 않아도 돼요</small></div><div class="prg">`+btns(rev)+`</div></div>`;
 }
 
@@ -2969,7 +2988,7 @@ function renderRoute(){
   document.getElementById('hint').textContent=from?(recGpsFresh()&&!fromSpot?`📍 지금 위치(${N[from].n} 근처) 기준 · 위 시간대에서 볼 시간을 먼저 골라요. 📍 내 위치를 누르면 가까운 권역 스팟이 바로 나오고, 스팟을 고르면 🧭 네이버지도 안내 버튼 하나로 길안내가 열려요`:`${N[from].n}${fromSpot?'('+fromSpot+')':''} 기준 · 위 시간대에서 볼 시간을 먼저 골라요. 📍 내 위치를 누르면 가까운 권역 스팟이 바로 나오고, 스팟을 고르면 🧭 네이버지도 안내 버튼 하나로 길안내가 열려요`):'위 시간대에서 볼 시간을 먼저 고르고, 📍 내 위치를 누르면 가까운 권역 스팟이 바로 나와요. 지도에서 지역을 눌러도 같아요';
   const info=document.getElementById('info');
   info.style.display='none';
-  document.getElementById('cards').innerHTML=cardsHtml();   // 🔥 지금 핫한 곳 3곳 (펼치면 그 권역 스팟 + 🧭 안내)
+  document.getElementById('cards').innerHTML=cardsHtml();   // 🔥 지금 핫한 곳 (스팟 10곳 말풍선)
   renderMap();   // 실제 도로 지도(Leaflet)도 같이 갱신
 }
 
