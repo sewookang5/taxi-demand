@@ -380,6 +380,10 @@
   .allsp summary{font-size:14px;font-weight:700;cursor:pointer}
   .allsp .ah{margin:12px 0 6px;font-size:13px}.allsp .ah small{color:var(--sub)}
   .allsp .hn{font-size:11px;color:var(--sub);margin-top:8px}
+  /* ⬆️ 맨 위로 — 어느 탭에서든 스크롤을 내리면 오른쪽 아래에 떠요 (맨 위에서는 숨김) */
+  #toTop{position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:80;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid #3d5268;background:rgba(16,26,36,.92);color:var(--tx);font-size:22px;font-weight:700;line-height:1;display:none;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-tap-highlight-color:transparent}
+  #toTop.on{display:flex}
+  #toTop:active{background:#2a3a4b;border-color:var(--ac)}
   .pbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;margin-top:10px;background:#16301f;border:1px solid var(--g);border-radius:10px;padding:8px 10px;font-size:14px}
   .pbar>div{flex:1}.pbar small{color:var(--sub);font-size:11px}
   .pbar button{border:0;background:var(--g);color:#07210f;font-weight:700;border-radius:8px;padding:12px 20px;font-size:15px}
@@ -634,7 +638,7 @@
 }.top{ display: flex; align-items: center; justify-content: space-between; gap: 2px; min-width: 0; }.hr{ align-self: center; text-align: center; margin-top: 1px; font-family: var(--font-num); font-size: 10px; font-weight: 600; color: var(--ink-2); line-height: 1.3; white-space: pre-line; font-variant-numeric: tabular-nums; letter-spacing: -0.04em; }.hr:empty{ display: none; }.dn{ align-self: flex-start; font-family: var(--font-num); font-weight: 600; font-size: 13px; line-height: 1.3; padding: 0 5px; border-radius: 999px; font-variant-numeric: tabular-nums; }.cell.w0 .dn{ color: var(--sun); }.cell.w6 .dn{ color: var(--sat); }.cell.today .dn{ background: var(--ink); color: var(--bg); }.cv{ margin-top: auto; text-align: center; font-family: var(--font-num); font-weight: 600; font-size: 15px; line-height: 1.2; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }.chip{ align-self: center; margin-top: 3px; padding: 2px 5px; border-radius: 5px; background: var(--late-bg); color: var(--late); font-size: 10px; font-weight: 700; line-height: 1.2; white-space: nowrap; visibility: hidden; }.cell.over{ background: var(--over-bg); border-color: transparent; }.cell.over .cv{ color: var(--over); }.cell.under{ background: var(--under-bg); border-color: transparent; }.cell.under .cv{ color: var(--under); }.cell.off{ background: var(--off); border-color: transparent; }.cell.off .cv,.cell.work .cv{ font-family: var(--font-body); font-weight: 500; font-size: 12px; letter-spacing: 0; color: var(--ink-2); }.cell.offw{ border-style: dashed; border-color: var(--ink-2); }.cell.sel{ box-shadow: inset 0 0 0 2px var(--ink); }.cell.hol .dn{ text-decoration: underline dotted; text-underline-offset: 3px; }.cell.today.hol .dn{ text-decoration-color: var(--bg); }.legend .hu{
   font-family: var(--font-num); font-weight: 600; color: var(--ink);
   border-bottom: 1px dotted var(--ink-2); padding-bottom: 1px; min-width: 10px; text-align: center;
-}.legend{ list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); }.legend li{ display: inline-flex; align-items: center; gap: 6px; }.legend i{ width: 12px; height: 12px; border-radius: 4px; display: inline-block; }.legend .l-over{ background: var(--over-bg); border: 1px solid var(--over); }.legend .l-under{ background: var(--under-bg); border: 1px solid var(--under); }.legend .l-off{ background: var(--off); border: 1px solid var(--line); }.legend .l-offw{ background: var(--off); border: 1px dashed var(--ink-2); }.legend .tag{ padding: 1px 5px; border-radius: 5px; background: var(--late-bg); color: var(--late); font-size: 10px; font-weight: 700; }.panel{ background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }.panel h2{ margin: 0; font-size: 18px; font-weight: 700; }.seg{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }.seg button{ min-height: 46px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface-2); font-size: 15px; font-weight: 500; cursor: pointer; }.seg button[aria-pressed="true"]{ background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 700; }.box{ display: flex; flex-direction: column; gap: 12px; }.field{ display: flex; flex-direction: column; gap: 4px; }.field label{ font-size: 13px; color: var(--ink-2); }.field input{
+}.legend{ list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); }.legend li{ display: inline-flex; align-items: center; gap: 6px; }.legend i{ width: 12px; height: 12px; border-radius: 4px; display: inline-block; }.legend .l-over{ background: var(--over-bg); border: 1px solid var(--over); }.legend .l-under{ background: var(--under-bg); border: 1px solid var(--under); }.legend .l-off{ background: var(--off); border: 1px solid var(--line); }.legend .l-offw{ background: var(--off); border: 1px dashed var(--ink-2); }.legend .tag{ padding: 1px 5px; border-radius: 5px; background: var(--late-bg); color: var(--late); font-size: 10px; font-weight: 700; }.panel{ background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }.panel h2{ margin: 0; font-size: 18px; font-weight: 700; }#c-panel{ scroll-margin-top: 10px; }.seg{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }.seg button{ min-height: 46px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface-2); font-size: 15px; font-weight: 500; cursor: pointer; }.seg button[aria-pressed="true"]{ background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 700; }.box{ display: flex; flex-direction: column; gap: 12px; }.field{ display: flex; flex-direction: column; gap: 4px; }.field label{ font-size: 13px; color: var(--ink-2); }.field input{
   min-height: 52px; padding: 8px 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface-2);
   font-family: var(--font-num); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums;
 }.quick,.hq{ display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 6px; }.quick button,.hq button{ min-height: 44px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface-2); font-size: 14px; font-weight: 500; cursor: pointer; }.hq button:disabled{ opacity: 0.5; cursor: not-allowed; }.res{ border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; background: var(--surface-2); }.res.over{ background: var(--over-bg); color: var(--over); }.res.under{ background: var(--under-bg); color: var(--under); }.res-n{ font-family: var(--font-num); font-weight: 600; font-size: 30px; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }.res.none .res-n{ color: var(--ink-2); font-size: 22px; }.res-l{ font-size: 14px; font-weight: 700; }.res-r{ font-family: var(--font-num); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }.res.none .res-r{ display: none; }.res.none .res-l{ color: var(--ink-2); font-weight: 400; }.meter{ position: relative; height: 8px; border-radius: 999px; background: color-mix(in srgb, currentColor 18%, transparent); margin-top: 2px; }.res.none .meter{ display: none; }.meter i{ position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: currentColor; }.meter b{ position: absolute; left: 66.667%; top: -3px; bottom: -3px; width: 2px; background: var(--ink); border-radius: 1px; }.late{
@@ -726,7 +730,7 @@
     </ul>
   </section>
 
-  <section class="panel" aria-labelledby="c-pTitle">
+  <section class="panel" id="c-panel" aria-labelledby="c-pTitle">
     <div class="panel-h">
       <h2 id="c-pTitle">날짜를 눌러 주세요</h2>
     </div>
@@ -1165,6 +1169,10 @@ function cardsHtml(){
   const b=cardBase();
   if(!b.fr)return `<div class="nrtip">📍 <b>내 위치에서 가까운 스팟 찾기</b>를 누르거나 지도에서 지역을 누르면, 여기에 다음 추천 권역 3곳과 그 안의 세부 스팟이 나와요.</div>`;
   const areas=nextAreaRecs(b.fr,b.sp,3);
+  // 보여 주는 순서는 ‘내 자리에서 가까운 순’(오름차순) — 뽑는 기준(지금 수요+이동시간 점수)은 그대로 두고 순서만 바꿔요.
+  //  · 행에 적히는 값이 a.mins(그 권역에서 가장 가까운 스팟의 이동 분)라, 그 값이 위에서부터 작아지게 정렬해요.
+  //  · 예전에는 1번이 점수 1등이었는데, 지금은 1번이 가장 가까운 권역이에요.
+  areas.sort((x,y)=>(x.mins-y.mins)||((x.top&&x.top.km!=null?x.top.km:9e9)-(y.top&&y.top.km!=null?y.top.km:9e9)));
   NRAREAS=areas;
   const base=b.sp||((recGpsFresh())?'지금 내 위치':(N[b.fr]?N[b.fr].n:'현재 위치'));
   const head=`<div class="nrhead">🎯 다음 추천 권역 3곳 <small>${base}에서 출발${rain?' · ☔ 비·눈 반영':''} · 지금 ${slotName()} 기준${b.sp?' · '+(b.waiting?'기다리는 그 스팟은':'방금 그 스팟은')+' 제외':''}</small></div>`;
@@ -4191,6 +4199,20 @@ render();
     applyCell(prev);
     applyCell(sel);
     applyPanel();
+    scrollToPanel();
+  }
+
+  /* 날짜를 누르면 그 날의 시간·매출 기록 칸(패널)이 바로 보이게 부드럽게 올려요.
+     패널 내용이 다시 그려진 다음 프레임에 맞춰야 위치가 정확해요(내용 높이가 바뀌니까). */
+  function scrollToPanel() {
+    var p = $('panel');
+    if (!p) return;
+    var go = function () {
+      try { p.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      catch (e) { p.scrollIntoView(true); }
+    };
+    if (window.requestAnimationFrame) requestAnimationFrame(function () { requestAnimationFrame(go); });
+    else go();
   }
 
   /* ---------- events ---------- */
@@ -4425,6 +4447,18 @@ render();
     quota = lsQuota(); base = lsBase();
     loadMonth();
   })();
+})();
+</script>
+<button type="button" id="toTop" aria-label="맨 위로" title="맨 위로">↑</button>
+<script>
+/* ⬆️ 맨 위로 버튼 — 경로·시외·달력 어느 탭이든 180px 넘게 내려가면 오른쪽 아래에 뜨고, 누르면 부드럽게 맨 위로 */
+(function(){
+  var b=document.getElementById('toTop');if(!b)return;
+  function upd(){var y=window.pageYOffset||document.documentElement.scrollTop||0;b.classList.toggle('on',y>180)}
+  window.addEventListener('scroll',upd,{passive:true});
+  window.addEventListener('resize',upd,{passive:true});
+  b.addEventListener('click',function(){try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){window.scrollTo(0,0)}});
+  upd();
 })();
 </script>
 </body>
