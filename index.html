@@ -2235,22 +2235,21 @@ function cxSumHtml(go,km,cb,B){
   return `<div class="cxsum"><span>📍 시외 자리${tgt?` · 🚕 ${tgt}`:''} → ↩️ ${bk?N[bk.k].n:'인천 복귀지'}</span><b>${bk?`${r1(bk.km)}km · 약 ${Math.round(bk.min)}분`:'거리 미정'}</b><small>예상 백콜 ${cb>0?won(cb):'미정'}</small></div>`;
 }
 function cxSpotHtml(h){
-  if(!h)return `<div class="hsp"><div class="hsh">🚕 주변 대기 스팟<small>시외 거점을 고르면 그 주변 대기 스팟이 떠요</small></div></div>`;
+  const head=(t,sm)=>`<div class="nwh">${t}<small>${sm}</small></div>`;
+  if(!h)return `<div class="now">${head('🚕 주변 대기 스팟','시외 거점을 고르면 그 주변 대기 스팟이 떠요')}</div>`;
   const list=hubSpotList(h);if(!list||!list.length)return '';
   const sel=cxSpotSel(h),go=cxCalcMode()==='go';
-  // 인천 경로 탭의 .spb 스팟 칩처럼 이름 + (거리)만 한 줄로 — 고른 스팟의 특징은 반반 박스 아래 한 줄에
-  // 📍 내 위치가 잡혀 있으면 '내 자리 → 스팟' 거리로 가까운 순서(오름차순) — 거리 표기도 같은 기준이에요
-  //  (색 표시 = 지금 고른 스팟의 초록 강조까지 그대로 두고 정렬만 바꿔요)
   const ref=(myPos&&myPos.at&&Date.now()-myPos.at<=HOP_MY_TTL)
     ?{ll:[myPos.lat,myPos.lng],src:'📍 내 위치'}:cxSpotRef(h);
   const kmOf=s=>havc(ref.ll[0],ref.ll[1],s[1],s[2])*1.25;
   const rows=list.map((s,i)=>({s,i})).sort((a,b)=>kmOf(a.s)-kmOf(b.s));
-  return `<div class="hsp"><div class="hsh">🚕 <b>${h[0]}</b> 주변 대기 스팟<small>누르면 결론 카드 ${go?'🧭 안내':'🚕 백콜 안내'}가 그 스팟으로 · ${ref.src} 가까운 순</small></div><div class="hsc">`+
-    rows.map(({s,i})=>{
-      const on=sel&&sel.i===i;
-      return `<button type="button" class="hchip${on?' on':''}" onclick="cxSpotPick(${i})">${on?'✔ ':''}${s[0]}<small>(${r1(kmOf(s))}km)</small></button>`;
-    }).join('')+`</div></div>`;
+  return `<div class="now">${head('🚕 <b>'+h[0]+'</b> 주변 대기 스팟','누르면 결론 카드가 그 스팟으로 · '+ref.src+' 가까운 순')}`
+    +rows.map(({s,i})=>{
+      const on=sel&&sel.i===i,km=kmOf(s),min=Math.max(1,Math.round(km/20*60));
+      return `<div class="ni" style="${on?'background:#16301f;border-radius:8px;padding:7px 6px':''}" onclick="cxSpotPick(${i})"><div><b>${on?'✔ ':''}${s[0]}</b> <span class="sub">${r1(km)}km · 약 ${min}분</span><div class="sub" style="margin:1px 0 0">${s[3]||''}</div></div></div>`;
+    }).join('')+`</div>`;
 }
+
 // 고른 스팟의 한 줄 특징 — 반반 박스 바로 아래(전체 폭)에 보여 줘요
 function cxSpotNoteHtml(h){
   const list=hubSpotList(h);if(!h||!list||!list.length)return '';
@@ -2351,16 +2350,15 @@ function cxSelArea(k){
 function cxKmManual(){st.calc=st.calc||{};st.calc.ref=null;st.calc.sel=null;cxFare()}
 function cxNearHtml(){
   const l=cxNearList();
-  const head=sa=>`<div class="hsh">🏙 가까운 인천 지역<small>누르면 복귀 기준·요금 변경 · ${spdF()}km/h</small></div>`+sa;
-  const wrap=inner=>`<div class="hsp">${head(inner)}</div>`;
-  if(!l.length)return wrap('<div style="font-size:10.5px;color:var(--sub);margin-top:4px;line-height:1.35">거점을 고르거나 <b>📍 내 위치</b>를 누르면 가까운 인천 지역이 떠요.</div>');
+  const head='<div class="nwh">🏙 가까운 인천 지역 <small>누르면 복귀 기준·요금 변경 · '+spdF()+'km/h</small></div>';
+  if(!l.length)return `<div class="now">${head}<div style="font-size:10.5px;color:var(--sub);margin-top:4px;line-height:1.35">거점을 고르거나 <b>📍 내 위치</b>를 누르면 가까운 인천 지역이 떠요.</div></div>`;
   const sel=st.calc.sel;
-  // 🚕 주변 대기 스팟과 같은 모양(둥근 칩)으로 맞췄어요 — 이름 + (거리·시간·백콜)
-  return wrap('<div class="hsc">'+l.map(x=>{
-    const c=cxFareFor(x.km),on=x.k===sel;
-    return `<button type="button" class="hchip${on?' on':''}" onclick="cxSelArea('${x.k}')">${on?'✔ ':''}${N[x.k].n}<small>(${r1(x.km)}km·${Math.round(x.min)}분·${won(c.fare)})</small></button>`;
-  }).join('')+'</div>');
+  return `<div class="now">${head}`+l.map(x=>{
+    const c=cxFareFor(x.km);
+    return `<div class="ni" style="${x.k===sel?'background:#16301f;border-radius:8px;padding:7px 6px':''}" onclick="cxSelArea('${x.k}')"><div><b>${x.k===sel?'✔ ':''}${N[x.k].n}</b> <span class="sub">${r1(x.km)}km · 약 ${Math.round(x.min)}분</span><div class="sub" style="margin:1px 0 0">예상 백콜 ${won(c.fare)}</div></div>`
+      +`</div>`}).join('')+`</div>`;
 }
+
 
 function cxHubPick(){
   const h=hubBy(document.getElementById('cxHub').value);
