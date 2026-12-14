@@ -2351,14 +2351,17 @@ function cxSelArea(k){
 function cxKmManual(){st.calc=st.calc||{};st.calc.ref=null;st.calc.sel=null;cxFare()}
 function cxNearHtml(){
   const l=cxNearList();
-  const head='<div class="nwh">🏙 가까운 인천 지역 <small>누르면 복귀 기준·요금 변경 · '+spdF()+'km/h</small></div>';
-  if(!l.length)return `<div class="now">${head}<div style="font-size:10.5px;color:var(--sub);margin-top:4px;line-height:1.35">거점을 고르거나 <b>📍 내 위치</b>를 누르면 가까운 인천 지역이 떠요.</div></div>`;
+  const head=sa=>`<div class="hsh">🏙 가까운 인천 지역<small>누르면 복귀 기준·요금 변경 · ${spdF()}km/h</small></div>`+sa;
+  const wrap=inner=>`<div class="hsp">${head(inner)}</div>`;
+  if(!l.length)return wrap('<div style="font-size:10.5px;color:var(--sub);margin-top:4px;line-height:1.35">거점을 고르거나 <b>📍 내 위치</b>를 누르면 가까운 인천 지역이 떠요.</div>');
   const sel=st.calc.sel;
-  return `<div class="now">${head}`+l.map(x=>{
-    const c=cxFareFor(x.km);
-    return `<div class="ni" style="${x.k===sel?'background:#16301f;border-radius:8px;padding:7px 6px':''}" onclick="cxSelArea('${x.k}')"><div><b>${x.k===sel?'✔ ':''}${N[x.k].n}</b> <span class="sub">${r1(x.km)}km · 약 ${Math.round(x.min)}분</span><div class="sub" style="margin:1px 0 0">예상 백콜 ${won(c.fare)}</div></div>`
-      +`</div>`}).join('')+`</div>`;
+  // 🚕 주변 대기 스팟과 같은 모양(둥근 칩)으로 맞췄어요 — 이름 + (거리·시간·백콜)
+  return wrap('<div class="hsc">'+l.map(x=>{
+    const c=cxFareFor(x.km),on=x.k===sel;
+    return `<button type="button" class="hchip${on?' on':''}" onclick="cxSelArea('${x.k}')">${on?'✔ ':''}${N[x.k].n}<small>(${r1(x.km)}km·${Math.round(x.min)}분·${won(c.fare)})</small></button>`;
+  }).join('')+'</div>');
 }
+
 function cxHubPick(){
   const h=hubBy(document.getElementById('cxHub').value);
   if(!h)return;
