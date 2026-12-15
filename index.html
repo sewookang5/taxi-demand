@@ -1156,6 +1156,7 @@ function hotBub(i){
   HOTP=(HOTP===x.sp)?null:x.sp;
   const el=document.getElementById('cards');
   if(el)el.innerHTML=cardsHtml();
+  if(HOTP&&SPOT_LL[HOTP]&&lmap)try{lmap.setView(SPOT_LL[HOTP],Math.max(lmap.getZoom()||13,13),{animate:true})}catch(e){}
   nrHighlight();
 }
 // 🔥 지금 핫한 곳 — 지금 시간대 수요만 보고 고른 인천 스팟 10곳. 말풍선을 누르면 🧭 안내 버튼 하나로 이어져요.
@@ -1412,8 +1413,8 @@ function pbarHtml(k,pick){
   const sub=N[k].n+(km!=null?' · '+r1(km)+'km':'')+(mins!=null?' · 약 '+mins+'분':'');
   return `<div class="pbar" style="margin-top:8px"><div><b>${pick.sp}</b> <small>(${sub})</small></div><a class="navb" href="${navUrl(pick.sp)}" onclick="return navCheck(event)">🧭 네이버지도 안내</a></div>`;
 }
-function nbArea(k){NBK=k;NBSP=null;renderNear();nrHighlight()}
-function nbPick(sp){NBSP=sp;renderNear();nrHighlight()}
+function nbArea(k){NBK=k;NBSP=null;renderNear();if(LL[k]&&lmap)try{lmap.setView(LL[k],Math.max(lmap.getZoom()||13,13),{animate:true})}catch(e){}nrHighlight()}
+function nbPick(sp){NBSP=sp;renderNear();if(SPOT_LL[sp]&&lmap)try{lmap.setView(SPOT_LL[sp],Math.max(lmap.getZoom()||13,13),{animate:true})}catch(e){}nrHighlight()}
 function renderNear(){
   const el=document.getElementById('nearBox');
   if(!el)return;
@@ -2844,7 +2845,9 @@ function ordToggle(sp,dupOnly){
   }
   if(ORD.length>=ORD_MAX){toast('최대 '+ORD_MAX+'곳까지 담을 수 있어요');return}
   ORD.push({sp:sp,lat:+ll[0],lng:+ll[1]});
-  ordPaint();renderMap();toast(ORD.length+'번째 · '+sp);
+  ordPaint();renderMap();
+  if(lmap&&lmap.setView)try{lmap.setView(ll,Math.max(lmap.getZoom()||13,13),{animate:true})}catch(e){}
+  toast(ORD.length+'번째 · '+sp);
 }
 function ordRm(i){if(i<0||i>=ORD.length)return;ORD.splice(i,1);ordPaint();renderMap()}
 function ordClear(){if(!ORD.length)return;ORD=[];ordPaint();renderMap()}
@@ -2959,8 +2962,7 @@ function pick(k){
   const hasNear=!!(near&&near.length);
   if(hasNear){NBK=k;NBSP=null;renderNear();}
   render();
-  if(hasNear){const nb=document.getElementById('nearBox');if(nb&&nb.innerHTML)nb.scrollIntoView({behavior:'smooth',block:'start'});}
-  else goChoice();
+  if(lmap&&LL[k])try{lmap.setView(LL[k],Math.max(lmap.getZoom()||13,13),{animate:true})}catch(e){}
 }
 function toMap(){const m=document.getElementById('hint');if(m)m.scrollIntoView({behavior:'smooth',block:'start'})}
 const GEO_TTL=30000;      // 받아 둔 좌표를 이 시간(ms)까지는 그대로 씀
