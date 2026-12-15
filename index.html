@@ -558,7 +558,7 @@
   #cxNext .nxq{font-size:11.5px;color:var(--sub);line-height:1.45;margin-top:3px}
   #cxNext .nxq b{color:var(--tx)}
   /* 🧭 손님 목적지 — 가는 곳을 넣거나 지도에서 스팟을 찍으면 ① 인천 복귀 ② 이 지역 주요 스팟 */
-  #cxDestBox{margin-bottom:8px;padding:7px 9px}
+  #cxDestBox{margin:8px 0 0;padding:0}
   #cxDestBox .nwh{font-size:12.5px;margin-bottom:4px}
   #cxDestBox .nwh small{display:block;margin:1px 0 0;font-size:10.5px;font-weight:400;line-height:1.3}
   #cxDestBox .cxsea{margin:0}
@@ -665,6 +665,12 @@
   <div class="mf" style="margin-top:0">
     <div class="mfx"><b>📍 내 위치 · 시외 거점</b> <small>내 위치로 인천/시외를 스스로 판단해요</small></div>
     <div class="mfrow"><div><button type="button" class="mfnear" style="margin:0;padding:11px 12px;min-width:108px" onclick="cxGps()">📍 내 위치</button></div><div style="flex:2"><select id="cxHub" onchange="cxHubPick()"></select></div></div>
+    <div id="cxDestBox">
+      <div class="nwh">🧭 손님 목적지 <small>가는 곳을 넣으면 도착 전에 ① 인천 복귀 ② 이 지역 주요 스팟을 미리 봐요</small></div>
+      <div class="cxsea"><input id="cxDestIn" type="search" placeholder="손님 가는 곳 · 사당, 잠실, 홍대, 일산" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" oninput="cxDestInput()"></div>
+      <div id="cxDestRes"></div>
+      <div id="cxDestBody"></div>
+    </div>
     <div class="cxsea"><input id="cxSea" type="search" placeholder="스팟 이름 검색 · 사당, 잠실, 홍대" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" oninput="cxSeaInput()"></div>
     <div id="cxSeaRes"></div>
     <div class="cxhalf"><div id="cxNear"></div><div id="cxSpots"></div></div>
@@ -683,12 +689,6 @@
     </details>
   </div>
   <div id="cxRes"></div>
-  <div id="cxDestBox" class="now">
-    <div class="nwh">🧭 손님 목적지 <small>가는 곳을 넣으면 도착 전에 ① 인천 복귀 ② 이 지역 주요 스팟을 미리 봐요</small></div>
-    <div class="cxsea"><input id="cxDestIn" type="search" placeholder="손님 가는 곳 · 사당, 잠실, 홍대, 일산" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" oninput="cxDestInput()"></div>
-    <div id="cxDestRes"></div>
-    <div id="cxDestBody"></div>
-  </div>
   <div id="cxNext"></div>
   <div id="cxNow"></div>
   <div id="cxChart"></div>
