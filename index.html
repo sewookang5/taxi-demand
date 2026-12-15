@@ -1457,7 +1457,7 @@ const HEX_MX=111320*Math.cos(HEX_LAT0*Math.PI/180),HEX_MY=110574;   // 경도·�
 const HEX_SPLIT=13;                                                  // 이 배율 이상 확대하면 스팟 점 옆에 이름표도
 const DOT_R={'sp-hot':9,'sp-warm':7,'sp-mid':5.5,'sp-low':4.5};      // 수요별 점 반지름(px): 강추 > 추천 > 보통 > 한산
 const DOT_F={'sp-hot':1,'sp-warm':.98,'sp-mid':.94,'sp-low':.82};    // 수요별 채움 진하기
-let lmap=null,areaLayer=null,arrowLayer=null,spotLayer=null,wayLayer=null,selLayer=null,ordLayer=null,gpsMark=null,gpsAcc=null,_tileErr=0;
+let lmap=null,areaLayer=null,arrowLayer=null,spotLayer=null,wayLayer=null,selLayer=null,ordLayer=null,gpsMark=null,gpsAcc=null,destMark=null,cxMapWant=null,_tileErr=0;
 const areaMk={},spotMk={},SPOT_AREA={};
 Object.keys(N).forEach(k=>(N[k].spots||[]).forEach(sp=>{SPOT_AREA[sp]=k}));
 const lmapOn=()=>!!(lmap&&typeof L!=='undefined');
@@ -2390,10 +2390,16 @@ function cxDestInput(){
   const el=document.getElementById('cxDestIn');cxDestQ=((el&&el.value)||'').trim();
   if(!cxDestQ){   // 지우면 목적지 기준을 놓고 스팟·거점·📍 내 위치 기준으로 되돌아가요
     cxDestHits=[];
+    if(destMark&&lmap){try{lmap.removeLayer(destMark)}catch(e){}destMark=null}
+    cxMapWant=null;
     if(st.calc&&st.calc.dest){st.calc.dest=null;save();cxCalc(true)}
     cxDestPaint();return;
   }
-  if(st.calc&&st.calc.dest&&destNorm(st.calc.dest.nm)!==destNorm(cxDestQ)){st.calc.dest=null;save();cxCalc(true)}  // 고른 것과 다른 이름을 치면 기준을 놓아요
+  if(st.calc&&st.calc.dest&&destNorm(st.calc.dest.nm)!==destNorm(cxDestQ)){
+    if(destMark&&lmap){try{lmap.removeLayer(destMark)}catch(e){}destMark=null}
+    cxMapWant=null;
+    st.calc.dest=null;save();cxCalc(true);
+  }  // 고른 것과 다른 이름을 치면 기준을 놓아요
   cxDestHits=cxDestFind(cxDestQ);cxDestPaint();
 }
 function cxDestPaint(){
@@ -2406,9 +2412,20 @@ function cxDestPaint(){
     +cxDestHits.map((x,j)=>`<button type="button" class="hchip" onclick="cxDestPick(${j})">${esc(x.nm)}<small>${esc(x.tag)}</small></button>`).join('')
     +`</div></div>`;
 }
+function cxMapFocus(lat,lng,nm){
+  cxMapWant=[lat,lng];
+  if(lmap&&typeof L!=='undefined'){
+    try{lmap.setView([lat,lng],13)}catch(e){}
+    if(destMark){try{lmap.removeLayer(destMark)}catch(e){}destMark=null}
+    if(nm){
+      try{destMark=L.marker([lat,lng],{icon:L.divIcon({className:'lmap-lb',html:'🧭 '+esc(nm),iconSize:null,iconAnchor:[0,0]}),zIndexOffset:1100}).addTo(lmap)}catch(e){}
+    }
+  }
+}
 function cxDestSet(nm,lat,lng,hub){
   st.calc=st.calc||{};st.calc.dest={nm:nm,lat:lat,lng:lng,hub:hub||''};
   save();
+  cxMapFocus(lat,lng,nm);
 }
 function cxDestHitsClear(){
   cxDestQ='';cxDestHits=[];
@@ -2923,7 +2940,7 @@ function setView(v){
   try{if(window.__toTopUpd)window.__toTopUpd()}catch(e){}   // 탭을 바꿔도 ⬆️ 맨 위로 상태가 어긋나지 않게
   if(view==='route'){
     // 숨겨진 동안 크기를 몰라 생기는 빈칸을 다시 계산
-    if(lmap&&lmap.invalidateSize)setTimeout(()=>{try{lmap.invalidateSize()}catch(e){}},80);
+    if(lmap&&lmap.invalidateSize)setTimeout(()=>{try{lmap.invalidateSize();if(cxMapWant){lmap.setView(cxMapWant,13);cxMapWant=null}}catch(e){}},80);
     calSync(true);      // 달력에 넣은 매출·시간을 수요 지도 기대값에 다시 반영
   }else if(view==='out'){
     cxCalc(true);
@@ -2956,6 +2973,7 @@ function goChoice(){
 function pick(k){
   if(!N[k])return;
   from=k;fromSpot=null;selTo={};stage=topSpotOf(k);recGPS=null;
+  if(lmap&&LL[k])try{lmap.setView(LL[k],13)}catch(e){}
   const hasNear=!!(near&&near.length);
   if(hasNear){NBK=k;NBSP=null;renderNear();}
   render();
