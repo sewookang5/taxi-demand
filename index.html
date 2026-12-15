@@ -615,7 +615,7 @@
 </div>
 
 <div id="viewOut" style="display:none">
-  <p class="hint" style="margin:0 0 8px">🧭 <b>갈지 말지</b> — <b>내가 가는 지역</b>만 넣고 <b>판단하기</b>를 누르면, 인천 복귀와 시외 영업 중 나은 쪽 <b>하나</b>와 <b>도착지 한 곳</b>만 알려 드려요.</p>
+  <p class="hint" style="margin:0 0 8px">🧭 <b>갈지 말지</b> — <b>내가 가는 지역</b>을 넣고 <b>기준 시간대</b>를 누르면, 인천 복귀와 시외 영업 중 나은 쪽 <b>하나</b>와 <b>도착지 한 곳</b>만 알려 드려요.</p>
   <div class="mf" style="margin-top:0">
     <div class="mfrow" style="grid-template-columns:auto 1fr;align-items:center">
       <div><button type="button" class="mfnear" style="margin:0;width:auto;padding:12px 14px;white-space:nowrap" onclick="cxGps()">📍 내 위치</button></div>
@@ -637,7 +637,6 @@
         <div style="font-size:11px;color:var(--sub);margin-top:4px">22~04시 심야할증(23~02시 40%, 그 외 20%) · 시계외 30% — 인천시 중형택시 현행 요금이에요. 두 할증이 겹치면 더해져요(23시 시외 = 40%+30% = 70%, 22시·03시 = 20%+30% = 50%). 요금표는 대략값이라 실제 미터기와 다르면 위 값을 맞춰 주세요. 거리는 직선거리×1.3 (도로 환산)이에요.</div>
       </details>
     </details>
-    <button type="button" class="cxgo" onclick="cxJudgeDo()">🧭 판단하기</button>
   </div>
   <div id="cxRes"></div>
   <div id="cxSeoul"></div>
@@ -2297,8 +2296,8 @@ function cxIdleHtml(){
   const c=st.calc||{},L=cxLoc();
   const wrap=t=>`<div class="cxjr idle"><div class="cxjh">🧭 판단 결과</div><div class="cxjw">${t}</div></div>`;
   if(c.badDest)return wrap(`🔎 <b>${esc(c.badDest)}</b> — 목록에 없어요.<br>거점·스팟 이름으로 넣어 주세요 (사당, 잠실, 홍대, 일산).`);
-  if(c.dest||L.ll)return wrap(`바뀐 값이 있어요. <b>🧭 판단하기</b>를 한 번 더 눌러 주세요.`);
-  return wrap(`📍 <b>내 위치</b>를 누르거나 <b>내가 가는 지역</b>을 넣고 <b>판단하기</b>를 누르면, 인천 복귀와 시외 영업 중 나은 쪽 <b>하나</b>와 <b>도착지 한 곳</b>을 여기에 보여 드려요.`);
+  if(c.dest||L.ll)return wrap(`바뀐 값이 있어요. <b>기준 시간대</b>를 한 번 더 눌러 주세요.`);
+  return wrap(`📍 <b>내 위치</b>를 누르거나 <b>내가 가는 지역</b>을 넣고 <b>기준 시간대</b>를 누르면, 인천 복귀와 시외 영업 중 나은 쪽 <b>하나</b>와 <b>도착지 한 곳</b>을 여기에 보여 드려요.`);
 }
 function cxResHtml(P){
   if(!P||P.mode==='none')return cxIdleHtml();
@@ -2663,7 +2662,8 @@ function cxRngPaint(){
 }
 function cxRng(id){
   st.calc=st.calc||{};st.calc.rng=(id==='dawn'?'dawn':'night');save();
-  cxRngPaint();cxCalc(true);
+  cxRngPaint();
+  cxJudgeDo();
 }
 // '00시 출근 전 미리 출발'은 목적지 없이 📍 내 위치가 인천 안일 때만 보여 줘요
 function cxModePaint(){
