@@ -2562,7 +2562,7 @@ function cxDestHtml(){
     +`<span class="dzv"><b>${esc(t.nm)}</b><span>${r1(t.km)}km · 약 ${t.min}분</span></span></button>`;
   let out=row('back','①','↩️ 인천 복귀',P.back);
   if(P.mode==='two')out+=row('work','②','🚕 시외 영업',P.work);
-  out+=`<a class="dzg" href="${patrolUrl([[tgt.nm,tgt.ll[0],tgt.ll[1]]])}" onclick="return navCheck(event)">🧭 ${esc(tgt.nm)} 안내<small>네이버지도</small></a>`;
+  out+=`<a class="dzg" href="${navUrlAt(tgt.nm,tgt.ll)}" onclick="return navCheck(event)">🧭 ${esc(tgt.nm)} 안내<small>네이버지도</small></a>`;
   if(P.mode==='two')
     out+=`<div class="ndh d2">🚕 이 지역 주요 스팟 <small>${esc(P.hubN)} · ${esc(P.rngN)}에 손님이 서는 곳부터</small></div>`
       +(P.spots.length?P.spots.map(o=>`<div class="dzs"><b>${esc(o.nm)}</b><span>${r1(o.km)}km · 약 ${o.min}분</span>${o.sub?`<small>${esc(o.sub)}</small>`:''}</div>`).join('')
