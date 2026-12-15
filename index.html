@@ -557,23 +557,31 @@
   #cxNext .nxb:active{background:#02a94b}
   #cxNext .nxq{font-size:11.5px;color:var(--sub);line-height:1.45;margin-top:3px}
   #cxNext .nxq b{color:var(--tx)}
-  /* 🧭 손님 목적지 — 가는 곳을 넣거나 지도에서 스팟을 찍으면 ① 인천 복귀 ② 이 지역 주요 스팟 */
+  /* 🧭 손님 목적지 — 치면 바로 큰 두 줄(① 인천 복귀 ② 시외 영업), 줄을 누르면 안내 버튼 하나가 그 줄로 */
   #cxDestBox{margin:8px 0 0;padding:0}
   #cxDestBox .nwh{font-size:12.5px;margin-bottom:4px}
   #cxDestBox .nwh small{display:block;margin:1px 0 0;font-size:10.5px;font-weight:400;line-height:1.3}
   #cxDestBox .cxsea{margin:0}
-  #cxDestBox .cxsea input{font-size:13px;padding:10px 11px}
+  #cxDestBox .cxsea input{font-size:15px;padding:11px 12px}
+  #cxDestBox .dzr{display:flex;flex-direction:column;gap:2px;width:100%;margin-top:7px;padding:9px 11px;min-height:58px;border:1px solid var(--line);background:#101a24;border-radius:10px;color:var(--tx);text-align:left;font-family:inherit;-webkit-tap-highlight-color:transparent}
+  #cxDestBox .dzr .dzh{font-size:11.5px;font-weight:800;color:var(--sub);word-break:keep-all}
+  #cxDestBox .dzr .dzv{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;min-width:0}
+  #cxDestBox .dzr .dzv b{font-size:16.5px;font-weight:800;color:var(--tx);word-break:keep-all}
+  #cxDestBox .dzr .dzv span{font-size:12px;font-weight:700;color:#8fb3d9;font-variant-numeric:tabular-nums;word-break:keep-all}
+  #cxDestBox .dzr.on{border-color:var(--g);background:#16301f}
+  #cxDestBox .dzr.on .dzh{color:var(--g)}
+  #cxDestBox .dzr.on .dzv b{color:#d8ffe8}
+  #cxDestBox .dzg{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:7px;padding:13px 10px;min-height:50px;border-radius:10px;background:#03c75a;color:#fff;font-size:15px;font-weight:800;line-height:1.25;text-decoration:none;-webkit-tap-highlight-color:transparent}
+  #cxDestBox .dzg small{font-size:10.5px;font-weight:700;opacity:.85}
+  #cxDestBox .dzg:active{background:#02a94b}
   #cxDestBox .ndh{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;font-size:12px;font-weight:800;margin-top:7px}
   #cxDestBox .ndh small{font-size:10px;font-weight:400;color:var(--sub);word-break:keep-all}
   #cxDestBox .ndh.d2{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
-  #cxDestBox .ndh+.ni{border-top:0}
-  #cxDestBox .ni{align-items:center;gap:6px;margin-top:6px;padding:7px 0}
-  #cxDestBox .ni>div{min-width:0;font-size:12.5px;line-height:1.35}
-  #cxDestBox .ni b{font-size:14px;word-break:keep-all}
-  #cxDestBox .ni .sub{display:inline;margin:0 0 0 3px;font-size:11px;line-height:1.35;font-variant-numeric:tabular-nums;word-break:keep-all}
-  #cxDestBox .ni .sub.s{display:block;margin:1px 0 0 0;overflow-wrap:anywhere}
-  #cxDestBox .nxb{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:38px;min-width:72px;padding:0 8px;border-radius:9px;background:#03c75a;color:#fff;font-size:12px;font-weight:700;line-height:1.1;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
-  #cxDestBox .nxb:active{background:#02a94b}
+  #cxDestBox .dzs{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;padding:6px 1px;border-bottom:1px dashed #223142;font-size:13px;line-height:1.4}
+  #cxDestBox .dzs:last-child{border-bottom:0}
+  #cxDestBox .dzs b{font-size:13.5px;word-break:keep-all}
+  #cxDestBox .dzs span{font-size:11px;font-weight:700;color:#8fb3d9;font-variant-numeric:tabular-nums}
+  #cxDestBox .dzs small{flex:1 0 100%;font-size:10.5px;color:var(--sub);line-height:1.35;overflow-wrap:anywhere}
   #cxDestBox .nxq{font-size:11.5px;color:var(--sub);line-height:1.45;margin-top:4px}
   #cxDestBox .nxq b{color:var(--tx)}
   #cxDestBox .hsp{margin:6px 0 0;padding:7px 9px}
@@ -666,7 +674,7 @@
     <div class="mfx"><b>📍 내 위치 · 시외 거점</b> <small>내 위치로 인천/시외를 스스로 판단해요</small></div>
     <div class="mfrow"><div><button type="button" class="mfnear" style="margin:0;padding:11px 12px;min-width:108px" onclick="cxGps()">📍 내 위치</button></div><div style="flex:2"><select id="cxHub" onchange="cxHubPick()"></select></div></div>
     <div id="cxDestBox">
-      <div class="nwh">🧭 손님 목적지 <small>가는 곳을 넣으면 도착 전에 ① 인천 복귀 ② 이 지역 주요 스팟을 미리 봐요</small></div>
+      <div class="nwh">🧭 손님 목적지 <small>가는 곳을 넣으면 도착 전에 ① 인천 복귀 ② 시외 영업 거점을 미리 봐요</small></div>
       <div class="cxsea"><input id="cxDestIn" type="search" placeholder="손님 가는 곳 · 사당, 잠실, 홍대, 일산" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" oninput="cxDestInput()"></div>
       <div id="cxDestRes"></div>
       <div id="cxDestBody"></div>
@@ -2437,7 +2445,9 @@ function cxDestPaint(){
     +`</div></div>`;
 }
 function cxDestSet(nm,lat,lng,hub){
-  st.calc=st.calc||{};st.calc.dest={nm:nm,lat:lat,lng:lng,hub:hub||''};save();
+  st.calc=st.calc||{};st.calc.dest={nm:nm,lat:lat,lng:lng,hub:hub||''};
+  st.calc.destSel='back';   // 목적지를 새로 잡으면 ① 인천 복귀부터 골라 둬요
+  save();
 }
 function cxDestHitsClear(){
   cxDestQ='';cxDestHits=[];
@@ -2499,42 +2509,66 @@ function destSpotW(sp,rng){
   const t=sp[0]+' '+(sp[3]||''),w=DEST_SW[rng==='dawn'?'dawn':'night'];
   return w[0].test(t)?2:(w[1].test(t)?1:0);
 }
-function destRow(nm,km,min,btn,url,sub){
-  return `<div class="ni"><div><b>${esc(nm)}</b> <span class="sub">${r1(km)}km · 약 ${min}분</span>`
-    +(sub?`<span class="sub s">${esc(sub)}</span>`:'')
-    +`</div><a class="nxb" href="${url}" onclick="return navCheck(event)">${btn}</a></div>`;
+// 🧭 손님 목적지 → 큰 두 줄. ① 인천 복귀 ② 시외 영업 거점 — 누르면 아래 안내 버튼 하나가 그 줄로 따라가요.
+//  거리·시간 식은 위와 같은 것(직선×1.3 · 평균속도 spdF)만 그대로 쓰고 새 계산은 만들지 않았어요.
+function cxDestSelKind(){
+  const c=st.calc||{};
+  return c.destSel==='work'?'work':'back';
 }
-function cxDestHtml(){
+function cxDestRow(kind){          // 줄을 눌러 고르기 — 고른 줄의 좌표로 안내 버튼이 바뀌어요
+  st.calc=st.calc||{};
+  if(cxDestSelKind()===kind)return;
+  st.calc.destSel=kind;save();cxCalc(true);
+}
+function cxDestPlan(){
   const d=st.calc&&st.calc.dest;
-  if(!d||!isFinite(d.lat)||!isFinite(d.lng))
-    return `<div class="nxq">손님 가는 곳을 넣으면 도착 전에 <b>① 인천 복귀</b>와 <b>② 이 지역 주요 스팟</b>이 떠요. 🗺️ 지도에서 스팟 점을 눌러도 목적지로 잡혀요.</div>`;
+  if(!d||!isFinite(d.lat)||!isFinite(d.lng))return null;
   const ll=[d.lat,d.lng],spd=spdF(),rng=cxRngId(),rngN=(CRNG.find(x=>x.id===rng)||CRNG[0]).n;
   const mins=km=>Math.max(1,Math.round(km/spd*60));
-  const A=areaOfPos(ll[0],ll[1]),inInc=!!(A.k!=='out'&&N[A.k]);
-  let out='';
-  if(inInc){   // 목적지가 이미 인천 — 복귀할 게 없으니 그 권역 스팟만(인천 수요 모델 그대로 적용)
-    const rows=(N[A.k].spots||[]).filter(s=>SPOT_LL[s])
-      .map(s=>({s:s,km:havc(ll[0],ll[1],SPOT_LL[s][0],SPOT_LL[s][1])*1.3,d:spotScore(A.k,s)}))
-      .sort((a,b)=>b.d-a.d||a.km-b.km).slice(0,3);
-    return `<div class="ndh">📍 인천 ${N[A.k].n} 부근 <small>이미 인천이라 복귀는 없어요 · ${esc(slotName())} 수요 순</small></div>`
-      +rows.map(o=>destRow(o.s,o.km,mins(o.km),'🧭 안내',navUrlAt(o.s,SPOT_LL[o.s]))).join('');
+  const A=areaOfPos(ll[0],ll[1]);
+  if(A.k!=='out'&&N[A.k]){   // 목적지가 이미 인천 — 복귀할 게 없으니 그 권역 스팟만(인천 수요 모델 그대로)
+    const spots=(N[A.k].spots||[]).filter(s=>SPOT_LL[s])
+      .map(s=>({nm:s,km:havc(ll[0],ll[1],SPOT_LL[s][0],SPOT_LL[s][1])*1.3,d:spotScore(A.k,s)}))
+      .sort((a,b)=>b.d-a.d||a.km-b.km).slice(0,3).map(o=>({nm:o.nm,km:o.km,min:mins(o.km),sub:''}));
+    return {mode:'in',area:N[A.k].n,spots:spots};
   }
-  // ① 인천 복귀 — 목적지에서 가장 가까운 인천 권역 중심(직선×1.3) 한 곳 + 대안 한 곳
-  const back=Object.keys(N).filter(k=>LL[k]).map(k=>({k:k,km:havc(ll[0],ll[1],LL[k][0],LL[k][1])*1.3})).sort((a,b)=>a.km-b.km).slice(0,2);
-  out+=`<div class="ndh">① ↩️ 인천 복귀 <small>${esc(d.nm)}에서 가장 가까운 인천</small></div>`
-    +back.map((x,i)=>destRow((i?'대안 · ':'')+N[x.k].n,x.km,mins(x.km),'🧭 복귀 안내',navUrlAt('인천 '+N[x.k].n,LL[x.k]))).join('');
-  // ② 이 지역 주요 스팟 — 목적지가 속한(가장 가까운) 시외 거점, 거점 주변이 아니면 가까운 2곳을 합쳐 가까운 순
-  const hs=HUBS.map(h=>({h:h,km:havc(ll[0],ll[1],h[1],h[2])*1.3})).sort((a,b)=>a.km-b.km);
-  if(!hs.length||hs[0].km>DEST_FAR_KM){
-    out+=`<div class="ndh d2">② 🚕 이 지역 주요 스팟</div><div class="nxq">먼 곳이에요 — 엉뚱한 거점을 붙이지 않고 <b>복귀 기준으로만</b> 봐요. 인천까지 ${r1(back[0].km)}km · 약 ${Math.round(back[0].km/spd)}시간이에요.</div>`;
-    return out;
-  }
+  // ① 인천 복귀 — 목적지에서 가장 가까운 인천 권역 중심
+  const b=Object.keys(N).filter(k=>LL[k]).map(k=>({k:k,km:havc(ll[0],ll[1],LL[k][0],LL[k][1])*1.3})).sort((x,y)=>x.km-y.km)[0];
+  const back={nm:'인천 '+N[b.k].n,km:b.km,min:mins(b.km),ll:LL[b.k]};
+  // ② 시외 영업 — 그 자리에서 가장 가까운 시외 거점. 이미 그 거점 위면 거기서 손님이 서는 스팟
+  const hs=HUBS.map(h=>({h:h,km:havc(ll[0],ll[1],h[1],h[2])*1.3})).sort((x,y)=>x.km-y.km);
+  if(!hs.length||hs[0].km>DEST_FAR_KM)return {mode:'far',back:back,spots:[]};
   const use=hs[0].km<=DEST_NEAR_KM?[hs[0].h]:[hs[0].h,hs[1].h],spots=[];
   use.forEach(h=>(hubSpotList(h)||[]).forEach(sp=>{if(destNorm(sp[0])!==destNorm(d.nm))spots.push({h:h,sp:sp,km:havc(ll[0],ll[1],sp[1],sp[2])*1.3})}));   // 목적지 스팟 자신은 빼요
-  const top=(use.length>1?spots.sort((a,b)=>a.km-b.km):spots.sort((a,b)=>destSpotW(b.sp,rng)-destSpotW(a.sp,rng)||a.km-b.km)).slice(0,use.length>1?4:3);
-  out+=`<div class="ndh d2">② 🚕 이 지역 주요 스팟 <small>${esc(use.map(h=>h[0]).join(' · '))} · ${esc(rngN)}에 손님이 서는 곳부터</small></div>`;
-  out+=top.length?top.map(o=>destRow(o.sp[0],o.km,mins(o.km),'🧭 안내',navUrlAt(o.sp[0],[o.sp[1],o.sp[2]]),o.sp[3])).join('')
-    :`<div class="nxq">이 거점 주변 스팟 목록이 비어 있어요.</div>`;
+  const top=(use.length>1?spots.slice().sort((a,b)=>a.km-b.km):spots.slice().sort((a,b)=>destSpotW(b.sp,rng)-destSpotW(a.sp,rng)||a.km-b.km)).slice(0,use.length>1?4:3);
+  const work=(hs[0].km<=0.5&&top.length)
+    ?{nm:top[0].sp[0],km:top[0].km,min:mins(top[0].km),ll:[top[0].sp[1],top[0].sp[2]]}
+    :{nm:hs[0].h[0],km:hs[0].km,min:mins(hs[0].km),ll:[hs[0].h[1],hs[0].h[2]]};
+  return {mode:'two',back:back,work:work,hubN:use.map(h=>h[0]).join(' · '),rngN:rngN,
+    spots:top.map(o=>({nm:o.sp[0],km:o.km,min:mins(o.km),sub:o.sp[3]||''}))};
+}
+function cxDestHtml(){
+  const P=cxDestPlan();
+  if(!P)
+    return `<div class="nxq">손님 가는 곳을 넣으면 도착 전에 <b>① 인천 복귀</b>와 <b>② 시외 영업 거점</b>이 떠요. 🗺️ 지도에서 스팟 점을 눌러도 목적지로 잡혀요.</div>`;
+  if(P.mode==='in')
+    return `<div class="ndh">📍 인천 ${esc(P.area)} 부근 <small>이미 인천이라 복귀는 없어요 · ${esc(slotName())} 수요 순</small></div>`
+      +(P.spots.length?P.spots.map(o=>`<div class="dzs"><b>${esc(o.nm)}</b><span>${r1(o.km)}km · 약 ${o.min}분</span></div>`).join('')
+        :`<div class="nxq">이 권역 스팟 목록이 비어 있어요.</div>`);
+  const sel=(P.mode==='two'&&cxDestSelKind()==='work')?'work':'back';
+  const tgt=sel==='work'?P.work:P.back;
+  const row=(kind,no,label,t)=>`<button type="button" class="dzr${sel===kind?' on':''}" aria-pressed="${sel===kind}" onclick="cxDestRow('${kind}')">`
+    +`<span class="dzh">${no} ${label}${sel===kind?' ✔':''}</span>`
+    +`<span class="dzv"><b>${esc(t.nm)}</b><span>${r1(t.km)}km · 약 ${t.min}분</span></span></button>`;
+  let out=row('back','①','↩️ 인천 복귀',P.back);
+  if(P.mode==='two')out+=row('work','②','🚕 시외 영업',P.work);
+  out+=`<a class="dzg" href="${patrolUrl([[tgt.nm,tgt.ll[0],tgt.ll[1]]])}" onclick="return navCheck(event)">🧭 ${esc(tgt.nm)} 안내<small>네이버지도</small></a>`;
+  if(P.mode==='two')
+    out+=`<div class="ndh d2">🚕 이 지역 주요 스팟 <small>${esc(P.hubN)} · ${esc(P.rngN)}에 손님이 서는 곳부터</small></div>`
+      +(P.spots.length?P.spots.map(o=>`<div class="dzs"><b>${esc(o.nm)}</b><span>${r1(o.km)}km · 약 ${o.min}분</span>${o.sub?`<small>${esc(o.sub)}</small>`:''}</div>`).join('')
+        :`<div class="nxq">이 거점 주변 스팟 목록이 비어 있어요.</div>`);
+  else
+    out+=`<div class="nxq">먼 곳이에요 — 엉뚱한 거점을 붙이지 않고 <b>복귀 기준으로만</b> 봐요. 인천까지 ${r1(P.back.km)}km · 약 ${P.back.min}분이에요.</div>`;
   return out;
 }
 
