@@ -502,29 +502,23 @@
   .prb .pl{display:inline-block;padding:0 5px;margin:0 1px;border-radius:6px;background:var(--c,#9fb6cc);color:#08111a;font-weight:800;font-size:12px;line-height:1.6;white-space:nowrap}
   .prb i{font-style:normal;color:#7f9db9;font-weight:500;margin:0 1px}
   .prb em{font-style:normal;font-weight:700}
-  /* 🛣 내가 만든 순찰 루트 — 진입·만들기 모드 (기존 순찰 카드 톤 그대로) */
-  .mphint{font-size:12.5px;color:var(--sub);line-height:1.45;margin:8px 0 0}
-  .mpc{margin-top:8px}
-  .mpadd{display:block;width:100%;padding:13px 10px;border:1px solid #2f4b66;background:#142230;color:#dce8f4;border-radius:9px;font-size:14px;font-weight:700;font-family:inherit}
-  .mpadd:active{background:#1c3145}
-  .mpst{display:flex;gap:6px;margin-top:8px}
-  .mpst button{flex:1;padding:12px 8px;border:1px solid var(--line);background:#101a24;color:var(--sub);border-radius:9px;font-size:13.5px;font-weight:700;font-family:inherit}
-  .mpst button.on{background:#2a3a4b;border-color:var(--ac);color:#ffe08a}
-  .mpsel{width:100%;margin-top:8px;padding:12px 10px;border:1px solid var(--line);background:#101a24;color:var(--tx);border-radius:9px;font-size:15px;font-family:inherit}
-  .mprow{display:flex;align-items:center;gap:6px;margin-top:6px;background:#142230;border:1px solid #2f4b66;border-radius:9px;padding:7px 8px}
-  .mpno{flex:0 0 24px;height:24px;line-height:24px;text-align:center;border-radius:50%;background:#ffc933;color:#111;font-weight:800;font-size:12px}
-  .mpnm{flex:1;min-width:0;font-size:14px;font-weight:700;line-height:1.35;color:#dce8f4}
-  .mpnm small{font-weight:400;font-size:10.5px;color:var(--sub)}
-  .mpib{flex:0 0 38px;height:38px;padding:0;border:1px solid #3d5268;background:#101a24;color:var(--tx);border-radius:8px;font-size:15px;font-family:inherit;line-height:1}
-  .mpib:disabled{opacity:.32}
-  .mpib.del{color:#ff9a9a;border-color:#5c3030}
-  .mpname{width:100%;margin-top:10px;padding:13px 10px;border:1px solid var(--line);background:#101a24;color:var(--tx);border-radius:9px;font-size:15px;font-family:inherit}
-  .mpsave{display:block;width:100%;margin-top:8px;padding:14px;border:0;border-radius:9px;background:var(--ac);color:#111;font-weight:800;font-size:15px;font-family:inherit}
-  .mpcancel{display:block;width:100%;margin-top:6px;padding:12px;border:1px solid var(--line);background:transparent;color:var(--sub);border-radius:9px;font-size:13.5px;font-family:inherit}
-  .mpw{display:flex;flex-direction:column;gap:4px;min-width:0}
-  .mpe{display:flex;gap:4px}
-  .mpe button{flex:1;padding:9px 0;border:1px solid #3d5268;background:#101a24;color:#cfdce8;border-radius:8px;font-size:12.5px;font-family:inherit}
-  .bm-bn .bmn{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:22px;height:22px;line-height:22px;border-radius:50%;background:#ffc933;color:#111;font-weight:800;font-size:12px;text-align:center;border:2px solid #0a121b;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+  /* 🧭 지도에서 눌러 담은 순서 · 지도 바로 아래 안내 버튼 (기존 순찰 카드 톤 그대로) */
+  .ord{background:#101a24;border:1px solid #2f4b66;border-radius:12px;padding:9px 10px;margin:6px 0 8px}
+  .ordh{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12.5px;font-weight:700;color:var(--tx);line-height:1.35}
+  .ordh small{font-size:10.5px;font-weight:400;color:var(--sub)}
+  .ordx{flex:0 0 auto;padding:7px 11px;min-height:32px;border:1px solid #3d5268;background:#101a24;color:var(--sub);border-radius:8px;font-size:11.5px;font-family:inherit;-webkit-tap-highlight-color:transparent}
+  .ordx:active{background:#1c3145}
+  .ordcs{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px}
+  .ordc{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:6px 9px;border:1px solid #2f4b66;background:#142230;border-radius:16px;color:#dce8f4;font-size:12.5px;font-weight:700;font-family:inherit;-webkit-tap-highlight-color:transparent}
+  .ordc:active{background:#1c3145}
+  .ordc span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ordc i{font-style:normal;color:#ff9a9a;font-weight:800;font-size:11px}
+  .ordn{flex:0 0 17px;height:17px;line-height:17px;text-align:center;border-radius:50%;background:#ffc933;color:#111;font-weight:800;font-size:11px}
+  .ordarw{font-style:normal;color:#7f9db9;font-size:11px}
+  .ordgo{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;padding:14px 10px;min-height:52px;border-radius:10px;background:#03c75a;color:#fff;font-size:16px;font-weight:800;text-decoration:none;-webkit-tap-highlight-color:transparent}
+  .ordgo:active{background:#02a94b}
+  .ord-bn{pointer-events:none}
+  .ord-bn .ordbn{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:22px;height:22px;line-height:22px;border-radius:50%;background:#ffc933;color:#111;font-weight:800;font-size:12px;text-align:center;border:2px solid #0a121b;box-shadow:0 1px 4px rgba(0,0,0,.6)}
   .mfx{display:flex;align-items:baseline;gap:6px;font-size:13px;margin-top:2px}
   .mfx b{font-weight:700}
   .mfx small{font-size:10.5px;color:var(--sub);font-weight:400}
@@ -600,13 +594,13 @@
     <g id="arrows"></g><g id="nodes"></g>
   </svg>
   </div>
+  <div id="ordBar"></div>
   <div class="legend2"><i class="cd h"></i>강추 <i class="cd w"></i>추천 <i class="cd m"></i>보통 <i class="cd l"></i>한산 <span>· 점이 클수록·붉을수록 사람이 많이 모이는 곳</span></div>
   <div class="legend2"><i class="cw"></i>경유(지나가는 곳) <i class="cr"></i>이동경로</div>
   <div id="areaPanel"></div>
   <div class="info" id="info" style="display:none"></div>
   <div class="cards" id="cards"></div>
-  <div id="myPatrol"></div>
-  <p class="note">※ 여기 나오는 루트·소요시간은 실제 콜 통계가 아니라 새벽 도로 기준 대략치이고, 지역별 수요(점 색·크기)는 인천교통정보센터 「택시 승차 집중지역 TOP 50」(2026.08.05 평일 기준) 수요 지도만으로 만든 값이에요. 지도에서 <b>점</b>을 누르면 그 스팟의 지금 수요와 <b>🧭 네이버지도 안내</b>가 뜨고, <b>지역 이름표</b>를 누르면 그 지역 스팟이 펼쳐져요. 아래 <b>🔥 지금 핫한 곳</b>은 지금 시각·요일 수요만 보고 고른 인천 스팟 상위 10곳(한 동네 2곳까지)이고, 말풍선을 누르면 <b>🧭 네이버지도 안내</b>로 바로 이어져요. 시외로 나갈지 말지는 <b>🧭 시외</b> 탭에서 이동 손해와 인천 기대수입을 견줘 정하면 돼요. 달력 탭의 근무·매출 기록에서 나온 실측 시간당 단가가 시외 기대값에 자동으로 쓰여요.</p>
+  <p class="note">※ 여기 나오는 루트·소요시간은 실제 콜 통계가 아니라 새벽 도로 기준 대략치이고, 지역별 수요(점 색·크기)는 인천교통정보센터 「택시 승차 집중지역 TOP 50」(2026.08.05 평일 기준) 수요 지도만으로 만든 값이에요. 지도에서 <b>점</b>을 누르면 누른 순서대로 담겨 1·2·3이 찍히고, <b>지도 바로 아래 버튼 하나</b>로 그 순서대로 안내해요(담은 점을 다시 누르면 빠져요). <b>지역 이름표</b>를 누르면 그 지역 스팟이 펼쳐져요. 아래 <b>🔥 지금 핫한 곳</b>은 지금 시각·요일 수요만 보고 고른 인천 스팟 상위 10곳(한 동네 2곳까지)이고, 말풍선을 누르면 <b>🧭 네이버지도 안내</b>로 바로 이어져요. 시외로 나갈지 말지는 <b>🧭 시외</b> 탭에서 이동 손해와 인천 기대수입을 견줘 정하면 돼요. 달력 탭의 근무·매출 기록에서 나온 실측 시간당 단가가 시외 기대값에 자동으로 쓰여요.</p>
 </div>
 
 <div id="viewOut" style="display:none">
@@ -616,7 +610,7 @@
       <div><button type="button" class="mfnear" style="margin:0;width:auto;padding:12px 14px;white-space:nowrap" onclick="cxGps()">📍 내 위치</button></div>
       <div id="cxWhere" style="min-width:0"></div>
     </div>
-    <label class="cxlbl" for="cxDestIn">내가 가는 지역<small>손님이 내려 줄 곳 — 이름을 치거나, 🗺️ 경로 탭 지도에서 점을 찍어도 잡혀요</small></label>
+    <label class="cxlbl" for="cxDestIn">내가 가는 지역<small>손님이 내려 줄 곳 — 이름을 치면 후보가 떠요</small></label>
     <div class="cxsea big"><input id="cxDestIn" type="search" placeholder="예) 광명, 사당, 잠실, 홍대" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" oninput="cxDestInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();cxJudgeDo()}"></div>
     <div id="cxDestRes"></div>
     <label class="cxlbl" for="cxHub">시외 영업 거점</label>
@@ -1446,7 +1440,7 @@ const HEX_MX=111320*Math.cos(HEX_LAT0*Math.PI/180),HEX_MY=110574;   // 경도·�
 const HEX_SPLIT=13;                                                  // 이 배율 이상 확대하면 스팟 점 옆에 이름표도
 const DOT_R={'sp-hot':9,'sp-warm':7,'sp-mid':5.5,'sp-low':4.5};      // 수요별 점 반지름(px): 강추 > 추천 > 보통 > 한산
 const DOT_F={'sp-hot':1,'sp-warm':.98,'sp-mid':.94,'sp-low':.82};    // 수요별 채움 진하기
-let lmap=null,areaLayer=null,arrowLayer=null,spotLayer=null,wayLayer=null,selLayer=null,bmLayer=null,gpsMark=null,gpsAcc=null,_tileErr=0;
+let lmap=null,areaLayer=null,arrowLayer=null,spotLayer=null,wayLayer=null,selLayer=null,ordLayer=null,gpsMark=null,gpsAcc=null,_tileErr=0;
 const areaMk={},spotMk={},SPOT_AREA={};
 Object.keys(N).forEach(k=>(N[k].spots||[]).forEach(sp=>{SPOT_AREA[sp]=k}));
 const lmapOn=()=>!!(lmap&&typeof L!=='undefined');
@@ -1508,12 +1502,12 @@ function initMap(){
     areaLayer=L.layerGroup().addTo(lmap);     // 3) 15개 권역 이름표(점 위, 늘 보임)
     wayLayer=L.layerGroup().addTo(lmap);      // 4) 경유(지나가는 곳) 점
     selLayer=L.layerGroup().addTo(lmap);      // 5) 고른 추천 스팟 강조(노란 점선·링·이름표)
-    bmLayer=L.layerGroup().addTo(lmap);       // 6) 내가 만든 경로의 1·2·3 순번과 이어지는 선(맨 위)
+    ordLayer=L.layerGroup().addTo(lmap);      // 6) 지도에서 눌러 담은 곳의 1·2·3 순번과 이어지는 점선(맨 위)
     mapStart();
     lmap.on('zoomend',()=>renderMap());
     // 지도를 빈 곳을 누를 때 — 만들기 모드일 때만 담기로 쓰고, 아닐 때는 아무것도 하지 않아요
-    lmap.on('click',ev=>{try{bmMapClick(ev)}catch(e){}});
-    lmap.on('click',ev=>{try{cxDestMapClick(ev)}catch(e){}});   // 🧭 목적지 칸이 쓰이는 중이면 찍은 자리 가까운 스팟·거점을 목적지로
+    // 지도 빈 곳을 누르면 가까운 스팟(0.85km 안)으로 맞춰 담아요 — 그 밖이면 무시(오작동 방지)
+    lmap.on('click',ev=>{try{ordMapClick(ev)}catch(e){}});
   }catch(e){
     lmap=null;
     if(box)box.style.display='none';
@@ -1666,6 +1660,7 @@ function areaLbIcon(k,dx,dy){
   return L.divIcon({className:'area-lb'+(sel?' sel':''),html:'<span class="alb lmap-lb'+(sel?' on':'')+'"'+off+'>'+N[k].n+(sel?' ·여기':'')+'</span>',iconSize:[0,0],iconAnchor:[0,0]});
 }
 // 점 팝업: 스팟 이름 · 권역 · 지금 수요 + (출발 지역이 있으면) 이동·대기 + ▶ 여기로 출발 하나
+//  (2026-12-15부터 지도에서 점을 누르면 팝업 대신 '순서대로 담기'가 열려요 — 이 함수는 지금 안 씀, 되살릴 때를 위해 남겨 둡니다)
 // (2026-12-09: ▶ 여기로 출발이 타이머와 네이버지도 길안내를 함께 시작하므로 🧭 네이버지도 버튼은 뺐어요)
 function spotPopupHtml(k,sp){
   const d=spotScore(k,sp),t=tierOf(d);
@@ -1759,7 +1754,7 @@ function arrLabelPos(ll,txt){
 // 수요 점 스타일: 뜨거울수록 크고 진한 채움 + 어두운/밝은 테두리로 다크 지도 위에서 또렷하게
 // (고른 출발 지역의 스팟은 노란 테두리로 '여기 스팟' 표시)
 function dotStyle(t,sel){
-  const st={radius:DOT_R[t],fillColor:SPOT_C[t],fillOpacity:DOT_F[t],color:'#0a121b',weight:1.3,opacity:.92};
+  const st={radius:DOT_R[t],fillColor:SPOT_C[t],fillOpacity:DOT_F[t],color:'#0a121b',weight:1.3,opacity:.92,bubblingMouseEvents:false};
   if(sel){st.color='#ffc933';st.weight=2.2;st.opacity=1}
   else if(t==='sp-hot'){st.color='#fff4f4';st.weight=1.5}
   else if(t==='sp-low'){st.color='#9fb0c4';st.weight=1;st.opacity=.8}
@@ -1791,10 +1786,10 @@ function renderSpotDots(selK,z){
     let m=spotMk[o.sp];
     if(!m){
       m=L.circleMarker(SPOT_LL[o.sp],dotStyle(t,sel));
-      // 팝업 내용은 점을 누를 때 그때그때 만듦(시간대·비·출발 지역이 바뀌어도 최신)
-      m.bindPopup(()=>spotPopupHtml(o.k,o.sp),{maxWidth:250,minWidth:200,closeButton:true});
-      // 만들기 모드에서는 점을 누를 때 팝업 대신 경유지로 담아요 (모드를 끄면 원래 팝업대로 돌아감)
-      m.on('click',()=>{if(BM){if(m.closePopup)m.closePopup();bmAdd(o.sp)}else{cxMapTapAt=Date.now();cxDestMapSpot(o.sp)}});   // 🧭 목적지 칸이 쓰이는 중이면 이 스팟을 손님 목적지로
+      // (2026-12-15) 점을 누를 때 팝업은 띄우지 않아요 — 누르면 바로 순서대로 담기고 지도 아래 버튼으로 안내해요
+      //  (팝업이 혼자 지도를 밀어내(autoPan) 다음 터치가 엉뚱한 곳으로 가서 없앴어요)
+      // 점을 누르면 누른 순서대로 담기고(다시 누르면 빼기) 지도 아래 버튼 하나로 안내해요
+      m.on('click',()=>{ordTapAt=Date.now();ordToggle(o.sp)});
       spotMk[o.sp]=m;m._t=t;m._sel=sel;m._r=r;
     }else if(m._t!==t||m._sel!==sel){
       const st=dotStyle(t,sel);
@@ -1839,7 +1834,16 @@ function renderMap(){
     let m=areaMk[k];
     if(!m){
       m=L.marker(LL[k],{icon:areaLbIcon(k,dx,dy),zIndexOffset:900,riseOnHover:true});
-      m.on('click',()=>{if(BM)bmAdd(topSpotOf(k));else pickArea(k)});areaMk[k]=m;m._sel=sel;m._pos=pos;
+      m.on('click',(e)=>{   // 지역 이름표를 누르면 지금처럼 그 권역 스팟이 펼쳐져요
+        //  다만 이름표가 스팟 점을 덮고 있어 손가락이 점 위에 있으면 그 점을 담아요 (이름표가 점 터치를 삼키지 않게)
+        let hit=null;
+        try{
+          const oe=e&&e.originalEvent,q=(oe&&lmap.mouseEventToContainerPoint)?lmap.mouseEventToContainerPoint(oe):null;
+          if(q){let bd=12;Object.keys(SPOT_LL).forEach(sp=>{const p=lmap.latLngToContainerPoint(SPOT_LL[sp]);const d=Math.hypot(p.x-q.x,p.y-q.y);if(d<bd){bd=d;hit=sp}})}
+        }catch(err){}
+        if(hit){ordTapAt=Date.now();ordToggle(hit);return}
+        pickArea(k)
+      });areaMk[k]=m;m._sel=sel;m._pos=pos;
     }else if(m._sel!==sel||m._pos!==pos){m.setIcon(areaLbIcon(k,dx,dy));m._sel=sel;m._pos=pos}
     m.addTo(areaLayer);
   });
@@ -1880,13 +1884,13 @@ function renderMap(){
     });
   }
 
-  // 4) 내가 만든 경로 만들기 — 담은 곳에 1·2·3 순번과 이어지는 선을 지도 위에 그려요
-  if(bmLayer){
-    bmLayer.clearLayers();
-    if(BM&&BM.pts&&BM.pts.length){
-      const bp=BM.pts.map(p=>[p[1],p[2]]);
-      if(bp.length>1)L.polyline(bp,{color:'#ffc933',weight:3,opacity:.85,dashArray:'8 6',lineCap:'round',lineJoin:'round'}).addTo(bmLayer);
-      BM.pts.forEach((p,i)=>L.marker([p[1],p[2]],{icon:L.divIcon({className:'bm-bn',html:'<span class="bmn">'+(i+1)+'</span>',iconSize:[0,0],iconAnchor:[0,0]}),interactive:false,keyboard:false,zIndexOffset:1000}).addTo(bmLayer));
+  // 4) 지도에서 눌러 담은 곳 — 노란 순번 배지와 이어지는 점선을 바로 그려요
+  if(ordLayer){
+    ordLayer.clearLayers();
+    if(ORD.length){
+      const op=ORD.map(o=>[o.lat,o.lng]);
+      if(op.length>1)L.polyline(op,{color:'#ffc933',weight:3,opacity:.85,dashArray:'8 6',lineCap:'round',lineJoin:'round',interactive:false}).addTo(ordLayer);   // 선이 스팟 점 터치를 가로채지 않게
+      ORD.forEach((o,i)=>L.marker([o.lat,o.lng],{icon:L.divIcon({className:'ord-bn',html:'<span class="ordbn">'+(i+1)+'</span>',iconSize:[0,0],iconAnchor:[0,0]}),interactive:false,keyboard:false,zIndexOffset:1000}).addTo(ordLayer));
     }
   }
 
@@ -2173,7 +2177,7 @@ const FAR_CITY=[['부산',35.1800,129.0768],['대구',35.7955,128.5270],['광주
  ['울산',35.5377,129.3280],['창원',35.2280,128.6819],['전주',35.8397,127.1293],['청주',36.6283,127.4913],
  ['천안',36.8161,127.1078],['강릉',37.7520,128.8760],['춘천',37.8805,127.7278],['원주',37.3438,127.9333],
  ['포항',36.0178,129.3609],['여수',34.7610,127.6629],['목포',34.7990,126.3895],['제주',33.5043,126.5198]];
-let cxDestQ='',cxDestHits=[],cxMapTapAt=0,cxGpsBusy=false;
+let cxDestQ='',cxDestHits=[],cxGpsBusy=false;
 const destNorm=s=>String(s==null?'':s).replace(/\s+/g,'').toLowerCase();
 function cxKm(a,b){return Math.round(havc(a[0],a[1],b[0],b[1])*ROAD*10)/10}
 function cxMinOf(km){return Math.max(1,Math.round(km/spdF()*60))}
@@ -2387,49 +2391,8 @@ function cxDestPick(j){
   const el=document.getElementById('cxDestIn');if(el){el.value=x.nm;el.blur()}   // 운전 중이라 키보드는 바로 닫아요
   cxDestHitsClear();cxJudgeDo();   // 고르면 바로 판단해요 (버튼 한 번 더 안 눌러도 되게) · 화면은 끌고 가지 않아요
 }
-// 지도에서 찍은 자리 → 앱에 좌표가 있는 스팟(0.6km 안)·시외 거점(3km 안)만 목적지로 인정해요.
-//  그 밖이면 임의 좌표를 목적지로 성글지 않고 '가까운 스팟' 이름만 알려 줘요(엉뚱한 좌표 방지).
-function cxDestNearest(ll){
-  let b=null;
-  Object.keys(SPOT_LL).forEach(sp=>{const p=SPOT_LL[sp],d=havc(ll[0],ll[1],p[0],p[1]);if(!b||d<b.d)b={nm:sp,ll:p,d:d}});
-  return b;
-}
-function cxDestSnap(ll){
-  const s=cxDestNearest(ll);
-  if(s&&s.d<=GEO_SPOT_KM)return {nm:s.nm,lat:s.ll[0],lng:s.ll[1],hub:''};
-  let bh=null;
-  HUBS.forEach(h=>{const d=havc(ll[0],ll[1],h[1],h[2]);if(!bh||d<bh.d)bh={h:h,d:d}});
-  if(bh&&bh.d<=3)return {nm:bh.h[0],lat:bh.h[1],lng:bh.h[2],hub:bh.h[0]};
-  return null;
-}
-function cxDestMapSet(ll){
-  if(!cxDestMode())return;
-  const r=cxDestSnap(ll);
-  if(!r){
-    const n=cxDestNearest(ll);
-    toast(n?`🧭 손님 목적지로 잡기엔 너무 멀어요 — 가까운 스팟: ${n.nm} (${r1(n.d)}km)`:'🧭 여기 근처엔 앱에 넣어 둔 스팟·거점이 없어요');
-    return;
-  }
-  cxDestSet(r.nm,r.lat,r.lng,r.hub);
-  const el=document.getElementById('cxDestIn');if(el)el.value=r.nm;
-  cxDestHitsClear();
-  try{setView('out')}catch(e){}   // 찍자마자 판단 결과가 보이게 시외 탭으로 (그 위에서 더 스크롤하지 않아요)
-  cxJudgeDo();
-  toast(`🧭 내가 가는 지역: ${r.nm} — 인천 복귀·시외 영업을 판단했어요`);
-}
-// 지도 스팟 점을 누르면 그 스팟이 목적지로 (목적지 칸이 비어 있으면 지금 동작 그대로예요)
-function cxDestMapSpot(sp){
-  if(BM||!cxDestMode())return;   // 경로 만들기 모드가 켜져 있으면 그쪽이 우선
-  const ll=SPOT_LL[sp];if(!ll)return;
-  cxDestMapSet(ll);
-}
-function cxDestMapClick(e){
-  if(BM)return;                          // 경로 만들기 모드(경유지 담기)가 켜져 있으면 지도 누르기는 그쪽 몫
-  if(Date.now()-cxMapTapAt<500)return;   // 스팟 점을 누를 때 지도 클릭이 한 번 더 들어오는 걸 막아요
-  if(!cxDestMode())return;
-  const ll=(e&&e.latlng)?[e.latlng.lat,e.latlng.lng]:null;
-  if(ll)cxDestMapSet(ll);
-}
+// (2026-12-15) 지도에서 점을 누르는 일은 🗺️ 경로 탭의 '순서대로 안내'(ordToggle) 몫이에요.
+//  예전엔 목적지 칸이 차 있으면 지도 클릭이 시외 탭 목적지를 잡아 화면이 튕겼는데, 그 길을 없앴어요.
 // 지역 스팟 순서 — 시외 스팟에는 인천 수요 모델(DEM)이 없어서, 이름·특징 낱말로 그 시간대(밤/새벽)에
 //  손님이 서는 곳인지만 봐요(2=그 시간대 대표, 1=흔한 곳, 0=그 외). 같은 값이면 가까운 순.
 const DEST_SW={night:[/클럽|유흥|먹자|회식|골목|로데오|번화|술/,/역|출구|광장|터미널|시장|상권|몰|거리/],
@@ -2776,124 +2739,53 @@ function patrolHtml(){
          `<div class="prtn"><div class="prh">↩ 반대 방향 <small>같은 길을 거꾸로 도는 루트 — 되돌아오지 않아도 돼요</small></div><div class="prg">`+btns(rev)+`</div></div>`;
 }
 
-// ---- 🛣 내가 만든 순찰 루트 (2026-12-15) ----
-//  승열님: "경로를 추가하는 형태도 가능한가?" · "내 위치를 누르고 … 거기를 경유해서 다른 데를 가고 싶은 거야"
-//  지도(🗺️ 경로 탭)에서 스팟 점·지역 이름표를 누른 순서 그대로 경유지가 되고, 마지막에 담은 곳이 도착지예요.
-//  안내 URL은 기존 순찰 루트와 똑같이 patrolUrl()(네이버지도 route/car + v1~v5)을 그대로 씁니다.
-const MYKEY='taxi-routes:mine';   // 이번에 늘어난 저장 이름공간은 이것 하나뿐이에요(taxi-cal2:*·요금 설정은 그대로)
-const MP_MAX=6;                  // 경유지 5곳 + 도착지 1곳 = 네이버지도 route/car 의 v1~v5 한계
-const MP_SNAP_KM=0.6;            // 지도에서 누른 자리와 스팟이 이 안이면 그 스팟으로 맞춰 담아요
-let MYROUTES=[];
-try{const a=JSON.parse(localStorage.getItem(MYKEY)||'[]');if(Array.isArray(a))MYROUTES=a.filter(x=>x&&x.n&&Array.isArray(x.pts)&&x.pts.length>1)}catch(e){MYROUTES=[]}
-function mySave(){try{localStorage.setItem(MYKEY,JSON.stringify(MYROUTES))}catch(e){}}
-let BM=null;   // 만들기·고치기 중인 경로 {id,n,start:'me'|'',pts:[[이름,위도,경도],…]} — 끝나면 비워요
-// 서울 순찰 거점은 기존 PATROLS 좌표를 그대로 빌려 씁니다(새로 만든 데이터 없음)
-const MP_SEOUL=(()=>{const seen={},out=[];PATROLS.forEach(p=>p.pts.forEach(x=>{if(!seen[x[0]]){seen[x[0]]=1;out.push(x)}}));return out})();
-function mpEsc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-function mpLL(sp){if(SPOT_LL[sp])return SPOT_LL[sp];const f=MP_SEOUL.find(p=>p[0]===sp);return f?[f[1],f[2]]:null}
-function myPath(rt){const n=(rt.pts||[]).map(p=>p[0]);return (rt.start==='me'?'내 위치 → ':'')+n.join(' → ')}
-function mpOpts(){
-  let h='<option value="">목록에서 고르기 (지도가 편해요)</option>';
-  Object.keys(N).forEach(k=>{
-    h+='<optgroup label="'+mpEsc(N[k].n)+' · '+mpEsc(N[k].sp)+'">';
-    (N[k].spots||[]).forEach(sp=>{h+='<option value="'+mpEsc(sp)+'">'+mpEsc(sp)+'</option>'});
-    h+='</optgroup>';
-  });
-  if(MP_SEOUL.length){h+='<optgroup label="서울 순찰 거점">';MP_SEOUL.forEach(p=>{h+='<option value="'+mpEsc(p[0])+'">'+mpEsc(p[0])+'</option>'});h+='</optgroup>'}
-  return h;
+// ---- 🧭 지도에서 누른 순서대로 바로 안내 (2026-12-15) ----
+//  승열님: "지도에 있는 스팟을 누르면 순서대로 네이버지도에 안내가 되도록" —
+//  저장·이름 짓기·고치기 없이, 지도에서 점을 누른 순서가 곧 경유지 순서(마지막이 도착지)예요.
+//  지도 바로 아래 버튼 하나: 1곳이면 그 곳으로(navUrlAt), 2곳 이상이면 경유지 순서대로(patrolUrl) 안내해요.
+const ORD_MAX=6;         // 경유지 5곳 + 도착지 1곳 = 네이버지도 route/car 의 v1~v5 한계
+const ORD_SNAP_KM=0.85;  // 지도 빈 곳을 눌렀을 때 이 안에 스팟이 있으면 그 스팟으로 맞춰 담아요
+let ORD=[];              // [{sp,lat,lng}] — 누른 순서 그대로
+let ordTapAt=0;          // 스팟 점을 누를 때 지도 클릭이 한 번 더 들어오는 걸 막는 시각
+function ordEsc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function ordIdx(sp){for(let i=0;i<ORD.length;i++)if(ORD[i].sp===sp)return i;return -1}
+// 점을 누르면 담기, 담긴 점을 다시 누르면 빼기 (dupOnly 는 지도 빈 곳 스냅용 — 빼지는 않아요)
+function ordToggle(sp,dupOnly){
+  const ll=SPOT_LL[sp];if(!ll)return;
+  const i=ordIdx(sp);
+  if(i>=0){
+    if(dupOnly){toast(sp+'은(는) 이미 담겨 있어요');return}
+    ORD.splice(i,1);ordPaint();renderMap();toast(sp+' 뺐어요');return;
+  }
+  if(ORD.length>=ORD_MAX){toast('최대 '+ORD_MAX+'곳까지 담을 수 있어요');return}
+  ORD.push({sp:sp,lat:+ll[0],lng:+ll[1]});
+  ordPaint();renderMap();toast(ORD.length+'번째 · '+sp);
 }
-function bmPaint(){
-  const el=document.getElementById('myPatrol');if(!el)return;
-  el.innerHTML=myPatrolHtml();
-  if(lmapOn())renderMap();   // 담은 곳에 1·2·3 순번과 이어지는 선을 지도에 다시 그려요
-}
-function bmScroll(){try{const el=document.getElementById('myPatrol');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
-// 만들기 진입·나가기 — 새 화면·새 탭 없이 이 칸 안에서만 갈아 끼워요
-// 진입하면 지도부터 보여 줘요 — 담는 일은 지도에서 하니까(패널은 지도 아래에 그대로 있어요)
-function bmOpen(){BM={id:null,n:'',start:'me',pts:[]};bmPaint();toMap();toast('지도에서 스팟을 순서대로 눌러 주세요')}
-function bmClose(){BM=null;bmPaint()}
-function bmStart(){if(!BM)return;BM.start=BM.start==='me'?'':'me';bmPaint()}
-function bmName(v){if(BM)BM.n=v}
-function bmAdd(sp){
-  if(!BM||!sp)return;
-  const ll=mpLL(sp);if(!ll){toast('그 스팟 위치를 찾지 못했어요');return}
-  if(BM.pts.some(p=>p[0]===sp)){toast(sp+'은(는) 이미 담겨 있어요');return}
-  if(BM.pts.length>=MP_MAX){toast('한 경로에 '+MP_MAX+'곳까지 담을 수 있어요(도착지 포함)');return}
-  BM.pts.push([sp,+ll[0],+ll[1]]);
-  bmPaint();
-  toast(BM.pts.length+'번째로 담았어요 · '+sp);
-}
-function bmRm(i){if(!BM||i<0||i>=BM.pts.length)return;BM.pts.splice(i,1);bmPaint()}
-function bmUp(i){if(!BM||i<=0||i>=BM.pts.length)return;const p=BM.pts;const t=p[i-1];p[i-1]=p[i];p[i]=t;bmPaint()}
-function bmDown(i){if(!BM||i<0||i>=BM.pts.length-1)return;const p=BM.pts;const t=p[i+1];p[i+1]=p[i];p[i]=t;bmPaint()}
-function bmSel(v){if(v)bmAdd(v)}
-function bmEdit(id){
-  const rt=MYROUTES.find(x=>x.id===id);if(!rt)return;
-  BM={id:rt.id,n:rt.n||'',start:rt.start==='me'?'me':'',pts:(rt.pts||[]).map(p=>[p[0],p[1],p[2]])};
-  bmPaint();bmScroll();
-}
-function bmDel(id){
-  const rt=MYROUTES.find(x=>x.id===id);if(!rt)return;
-  ask('「'+mpEsc(rt.n)+'」 경로를 지울까요?<br><small style="color:var(--sub)">'+mpEsc(myPath(rt))+'</small>',()=>{
-    MYROUTES=MYROUTES.filter(x=>x.id!==id);mySave();if(BM&&BM.id===id)BM=null;bmPaint();toast('지웠어요');
-  });
-}
-function bmSave(){
-  if(!BM)return;
-  if(BM.pts.length<2){toast('두 곳 이상 담아 주세요 — 마지막에 담은 곳이 도착지예요');return}
-  const auto=BM.pts[0][0]+'→'+BM.pts[BM.pts.length-1][0];
-  const rt={id:BM.id||('r'+Date.now().toString(36)+Math.floor(Math.random()*900+100)),n:(String(BM.n||'').trim()||auto).slice(0,28),start:BM.start==='me'?'me':'',pts:BM.pts.map(p=>[p[0],p[1],p[2]]),at:Date.now()};
-  const i=MYROUTES.findIndex(x=>x.id===rt.id);
-  if(i>=0)MYROUTES[i]=rt;else MYROUTES.push(rt);
-  mySave();BM=null;bmPaint();toast('저장했어요 · '+rt.n);
-}
-// 지도에서 빈 곳을 누르면: 0.6km 안에 스팟이 있으면 그 스팟으로 담고, 아니면 한 줄 안내만 (임의 좌표는 저장 안 함)
-function bmMapClick(e){
-  if(!BM||!e||!e.latlng)return;
+function ordRm(i){if(i<0||i>=ORD.length)return;ORD.splice(i,1);ordPaint();renderMap()}
+function ordClear(){if(!ORD.length)return;ORD=[];ordPaint();renderMap()}
+function ordPts(){return ORD.map(o=>[o.sp,o.lat,o.lng])}
+function ordHref(){return ORD.length>1?patrolUrl(ordPts()):(ORD.length?navUrlAt(ORD[0].sp,[ORD[0].lat,ORD[0].lng]):'')}
+// 지도 빈 곳을 누르면 0.85km 안의 스팟으로 맞춰 담아요 (그 밖이면 그냥 무시 — 오작동 방지)
+function ordMapClick(e){
+  if(!e||!e.latlng)return;
+  if(Date.now()-ordTapAt<500)return;
   const ll=[e.latlng.lat,e.latlng.lng];
   let best=null,bd=1e9;
   Object.keys(SPOT_LL).forEach(sp=>{const d=hav(ll,SPOT_LL[sp]);if(d<bd){bd=d;best=sp}});
-  if(best&&bd<=MP_SNAP_KM){bmAdd(best);return}
-  toast('여기는 스팟이 아니에요 — 가까운 스팟: '+(best||'없음')+(best?' ('+Math.round(bd*1000)+'m)':''));
+  if(best&&bd<=ORD_SNAP_KM)ordToggle(best,true);
 }
-function myPatrolHtml(){
-  // 만들기·고치기 모드: 담기·순서·이름·저장만 보여요
-  if(BM){
-    const last=BM.pts.length-1;
-    let rows;
-    if(!BM.pts.length){
-      rows='<p class="mphint">지도에서 담을 곳을 눌러 주세요. 누른 순서대로 1·2·3이 찍히고, 마지막이 도착지가 돼요.</p>';
-    }else{
-      rows=BM.pts.map((p,i)=>{
-        const tag=i===last?' · 도착지':(i===0&&BM.start!=='me'?' · 출발지':'');
-        return '<div class="mprow"><span class="mpno">'+(i+1)+'</span><span class="mpnm">'+mpEsc(p[0])+'<small>'+tag+'</small></span>'
-          +'<button type="button" class="mpib" onclick="bmUp('+i+')"'+(i===0?' disabled':'')+'>↑</button>'
-          +'<button type="button" class="mpib" onclick="bmDown('+i+')"'+(i===last?' disabled':'')+'>↓</button>'
-          +'<button type="button" class="mpib del" onclick="bmRm('+i+')">✕</button></div>';
-      }).join('');
-    }
-    return '<div class="prtn"><div class="prh">'+(BM.id?'✏️ 경로 고치기':'➕ 내 경로 만들기')
-      +'<small>지도에서 스팟 점이나 지역 이름표를 누르면 1·2·3 순서로 담겨요. 마지막에 담은 곳이 도착지예요.</small></div>'
-      +'<div class="mpst"><button type="button" class="'+(BM.start==='me'?'on':'')+'" onclick="bmStart()">📍 내 위치에서 출발</button></div>'
-      +'<select class="mpsel" onchange="bmSel(this.value)">'+mpOpts()+'</select>'
-      +rows
-      +'<input class="mpname" type="text" placeholder="경로 이름 (예: 강남 야간 순찰)" value="'+mpEsc(BM.n)+'" oninput="bmName(this.value)" autocomplete="off" enterkeyhint="done">'
-      +'<button type="button" class="mpsave" onclick="bmSave()">💾 저장</button>'
-      +'<button type="button" class="mpcancel" onclick="bmClose()">취소</button></div>';
-  }
-  const card=rt=>`<a class="prb" href="${patrolUrl(rt.pts)}" onclick="return navCheck(event)"><span>${mpEsc(rt.n)}</span><small>${prPath(myPath(rt))}</small></a>`;
-  let h='<div class="prtn"><div class="prh">🛣 내가 만든 순찰 루트 <small>내 위치에서 출발해 지도에서 누른 순서대로 도는 경로 · 누르면 네이버지도 길찾기가 열려요 · 기본 서울 루트 4개는 🧭 시외 탭 아래에 있어요</small></div>';
-  if(MYROUTES.length){
-    h+='<div class="prg">'+MYROUTES.map(rt=>`<div class="mpw">${card(rt)}<div class="mpe"><button type="button" onclick="bmEdit('${rt.id}')">✏️ 고치기</button><button type="button" onclick="bmDel('${rt.id}')">🗑</button></div></div>`).join('')+'</div>';
-  }else{
-    h+='<p class="mphint">아직 만든 경로가 없어요. 지도에서 순서대로 누르면 경로가 돼요.</p>';
-  }
-  h+='<div class="mpc"><button type="button" class="mpadd" onclick="bmOpen()">➕ 내 경로 만들기</button></div></div>';
-  if(MYROUTES.length){
-    h+='<div class="prtn"><div class="prh">↩ 반대 방향 <small>내가 만든 경로를 거꾸로 도는 길이에요</small></div><div class="prg">'
-      +MYROUTES.map(rt=>{const r={n:rt.n,start:'',pts:rt.pts.slice().reverse()};return `<a class="prb" href="${patrolUrl(r.pts)}" onclick="return navCheck(event)"><span>↩ ${mpEsc(r.n)}</span><small>↩ ${prPath(myPath(r))}</small></a>`}).join('')+'</div></div>';
-  }
-  return h;
+function ordPaint(){
+  const el=document.getElementById('ordBar');if(!el)return;
+  el.innerHTML=ordBarHtml();
+}
+function ordBarHtml(){
+  if(!ORD.length)return '';
+  const one=ORD.length===1;
+  const chips=ORD.map((o,i)=>'<button type="button" class="ordc" onclick="ordRm('+i+')" aria-label="'+ordEsc(o.sp)+' 빼기"><b class="ordn">'+(i+1)+'</b><span>'+ordEsc(o.sp)+'</span><i>✕</i></button>').join(one?'':'<i class="ordarw">→</i>');
+  return '<div class="ord"><div class="ordh"><span>🧭 '+(one?'담은 곳':'누른 순서')+(one?'':' <small>마지막이 도착지</small>')+'</span>'
+    +'<button type="button" class="ordx" onclick="ordClear()">초기화</button></div>'
+    +'<div class="ordcs">'+chips+'</div>'
+    +'<a class="ordgo" href="'+ordHref()+'" onclick="return navCheck(event)">🧭 '+(one?'안내':'순서대로 안내')+'</a></div>';
 }
 
 // 좌표로 네이버지도 내비게이션(자동차 길안내) 바로 열기
@@ -3113,7 +3005,7 @@ function renderRoute(){
   const info=document.getElementById('info');
   info.style.display='none';
   document.getElementById('cards').innerHTML=cardsHtml();   // 🔥 지금 핫한 곳 (스팟 10곳 말풍선)
-  const mpBox=document.getElementById('myPatrol');if(mpBox)mpBox.innerHTML=myPatrolHtml();   // 🛣 내가 만든 순찰 루트 + 만들기
+  ordPaint();   // 지도에서 눌러 담은 곳 · 지도 바로 아래 순서대로 안내 버튼
   renderMap();   // 실제 도로 지도(Leaflet)도 같이 갱신
 }
 
