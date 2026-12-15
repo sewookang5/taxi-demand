@@ -3098,7 +3098,8 @@ function bmPaint(){
 }
 function bmScroll(){try{const el=document.getElementById('myPatrol');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
 // 만들기 진입·나가기 — 새 화면·새 탭 없이 이 칸 안에서만 갈아 끼워요
-function bmOpen(){BM={id:null,n:'',start:'me',pts:[]};bmPaint();bmScroll();toast('지도에서 스팟을 순서대로 눌러 주세요')}
+// 진입하면 지도부터 보여 줘요 — 담는 일은 지도에서 하니까(패널은 지도 아래에 그대로 있어요)
+function bmOpen(){BM={id:null,n:'',start:'me',pts:[]};bmPaint();toMap();toast('지도에서 스팟을 순서대로 눌러 주세요')}
 function bmClose(){BM=null;bmPaint()}
 function bmStart(){if(!BM)return;BM.start=BM.start==='me'?'':'me';bmPaint()}
 function bmName(v){if(BM)BM.n=v}
