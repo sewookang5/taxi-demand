@@ -2356,10 +2356,14 @@ function cxResHtml(P){
     +`</div>`;
 }
 function cxDestIndex(){
-  // 거점 33곳의 주변 스팟 81곳 + 거점 이름 + 먼 도시 16곳 — 앱에 이미 있는 이름·좌표만 씁니다(네트워크 없음)
+  // 거점 33곳의 주변 스팟 + 거점 이름 + 먼 도시 16곳 (스팟이 1곳뿐이고 거점과 500m 안이면 거점 1줄만 표시)
   const out=[];
-  HUBS.forEach(h=>(hubSpotList(h)||[]).forEach(sp=>out.push({nm:sp[0],ll:[sp[1],sp[2]],hub:h[0],tag:h[0]})));
-  HUBS.forEach(h=>out.push({nm:h[0],ll:[h[1],h[2]],hub:h[0],tag:'거점'}));
+  HUBS.forEach(h=>{
+    const sps=hubSpotList(h)||[];
+    const sameOnly=sps.length===1&&distKm(h[1],h[2],sps[0][1],sps[0][2])<0.5;
+    if(!sameOnly)sps.forEach(sp=>out.push({nm:sp[0],ll:[sp[1],sp[2]],hub:h[0],tag:h[0]}));
+    out.push({nm:h[0],ll:[h[1],h[2]],hub:h[0],tag:'거점'});
+  });
   Object.keys(N).forEach(k=>{if(LL[k])out.push({nm:N[k].n,ll:LL[k],hub:'',tag:'인천'})});   // 인천 권역 이름(계양·부평·구월…)
   FAR_CITY.forEach(c=>out.push({nm:c[0],ll:[c[1],c[2]],hub:'',tag:'먼 곳'}));
   return out;
