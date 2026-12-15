@@ -1819,14 +1819,24 @@ function renderMap(){
     candLb.push({k:k,p:p,w:String(N[k].n).length*10.5+12});
   });
   candLb.sort((a,b)=>((N[b.k].spots||[]).length||0)-((N[a.k].spots||[]).length||0));
+  // 이름표가 스팟 점을 덮으면 그 점을 누를 수 없어요 — 자리를 고를 때 다른 이름표와 함께 점도 피해요
+  const dotAt=[];
+  try{Object.keys(SPOT_LL).forEach(sp=>{const p=lmap.latLngToContainerPoint(SPOT_LL[sp]);dotAt.push({x:p.x,y:p.y,r:(spotMk[sp]&&spotMk[sp]._r)||6})})}catch(e){}
+  let ctlBox=null;   // 🔒 지도 잠금 · 🗺 전체 버튼 자리 — 이름표가 그 밑으로 숨지 않게
+  try{const cb=document.querySelector('.map .mapctl'),mb=document.getElementById('lmap');
+    if(cb&&mb){const r=cb.getBoundingClientRect(),m=mb.getBoundingClientRect();ctlBox={x:r.left-m.left-3,y:r.top-m.top-3,w:r.width+6,h:r.height+6}}}catch(e){}
+  const hitDot=(x,y,w)=>dotAt.some(d=>x-2<d.x+d.r&&d.x-d.r<x+w+2&&y-2<d.y+d.r&&d.y-d.r<y+20)
+    ||(ctlBox&&x<ctlBox.x+ctlBox.w&&ctlBox.x<x+w&&y<ctlBox.y+ctlBox.h&&ctlBox.y<y+18);
   candLb.forEach(c=>{
     let dx=0,dy=-12;                        // 이름표는 권역 중심의 핫 점을 가리지 않게 살짝 위에
     if(c.p){
       const bx=c.p.x-c.w/2,by=c.p.y-9;
-      const hit=(x,y)=>placedLb.some(o=>x<o.x+o.w&&o.x<x+c.w&&y<o.y+o.h&&o.y<y+18);
+      const hit=(x,y)=>placedLb.some(o=>x<o.x+o.w&&o.x<x+c.w&&y<o.y+o.h&&o.y<y+18)||hitDot(x,y,c.w);
       if(hit(bx,by+dy)){
-        const ty=[[0,-24],[0,6],[0,24],[-26,-12],[26,-12],[-26,6],[26,6],[0,-36],[0,36]];
-        for(let i=0;i<ty.length;i++){if(!hit(bx+ty[i][0],by+ty[i][1])){dx=ty[i][0];dy=ty[i][1];break}}
+        const ty=[[0,-24],[0,6],[0,24],[-26,-12],[26,-12],[-26,6],[26,6],[0,-36],[0,36],[-40,-24],[40,-24],[-40,24],[40,24],[-52,-12],[52,-12],[0,-48],[0,48]];
+        const MS=lmap.getSize?lmap.getSize():{x:0,y:0};
+        const inBox=(x,y)=>!MS.x||(x>=2&&x+c.w<=MS.x-2&&y>=2&&y+18<=MS.y-2);
+        for(let i=0;i<ty.length;i++){if(inBox(bx+ty[i][0],by+ty[i][1])&&!hit(bx+ty[i][0],by+ty[i][1])){dx=ty[i][0];dy=ty[i][1];break}}
       }
       placedLb.push({x:bx+dx,y:by+dy,w:c.w,h:18});
     }
@@ -1836,10 +1846,12 @@ function renderMap(){
       m=L.marker(LL[k],{icon:areaLbIcon(k,dx,dy),zIndexOffset:900,riseOnHover:true});
       m.on('click',(e)=>{   // 지역 이름표를 누르면 지금처럼 그 권역 스팟이 펼쳐져요
         //  다만 이름표가 스팟 점을 덮고 있어 손가락이 점 위에 있으면 그 점을 담아요 (이름표가 점 터치를 삼키지 않게)
-        let hit=null;
+        let hit=null,hitR=7;
         try{
           const oe=e&&e.originalEvent,q=(oe&&lmap.mouseEventToContainerPoint)?lmap.mouseEventToContainerPoint(oe):null;
-          if(q){let bd=12;Object.keys(SPOT_LL).forEach(sp=>{const p=lmap.latLngToContainerPoint(SPOT_LL[sp]);const d=Math.hypot(p.x-q.x,p.y-q.y);if(d<bd){bd=d;hit=sp}})}
+          if(q){let bd=1e9;Object.keys(SPOT_LL).forEach(sp=>{const p=lmap.latLngToContainerPoint(SPOT_LL[sp]);const d=Math.hypot(p.x-q.x,p.y-q.y);
+            if(d<bd){bd=d;hit=sp;hitR=(spotMk[sp]&&spotMk[sp]._r)||7}})
+            if(hit&&bd>hitR+3)hit=null}   // 점 원(반지름+3px) 안을 눌렀을 때만 그 점으로
         }catch(err){}
         if(hit){ordTapAt=Date.now();ordToggle(hit);return}
         pickArea(k)
