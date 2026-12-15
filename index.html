@@ -1850,7 +1850,7 @@ function renderSpotDots(selK,z){
       // 팝업 내용은 점을 누를 때 그때그때 만듦(시간대·비·출발 지역이 바뀌어도 최신)
       m.bindPopup(()=>spotPopupHtml(o.k,o.sp),{maxWidth:250,minWidth:200,closeButton:true});
       // 만들기 모드에서는 점을 누를 때 팝업 대신 경유지로 담아요 (모드를 끄면 원래 팝업대로 돌아감)
-      m.on('click',()=>{if(BM){if(m.closePopup)m.closePopup();bmAdd(o.sp)}else cxDestMapSpot(o.sp)});   // 🧭 목적지 칸이 쓰이는 중이면 이 스팟을 손님 목적지로
+      m.on('click',()=>{if(BM){if(m.closePopup)m.closePopup();bmAdd(o.sp)}else{cxMapTapAt=Date.now();cxDestMapSpot(o.sp)}});   // 🧭 목적지 칸이 쓰이는 중이면 이 스팟을 손님 목적지로
       spotMk[o.sp]=m;m._t=t;m._sel=sel;m._r=r;
     }else if(m._t!==t||m._sel!==sel){
       const st=dotStyle(t,sel);
