@@ -471,6 +471,17 @@
   .cxda:active{background:#02a94b}
   .cxda small{font-size:10.5px;font-weight:700;opacity:.85}
   .cxjm{font-size:10.5px;color:var(--sub);line-height:1.5;margin-top:7px;word-break:keep-all}
+  /* 🚕 시외 영업 ↔ ↩️ 인천 복귀 — 결과 카드 안 전환 버튼 2개(추천한 쪽이 초록으로 켜져 있어요) */
+  .cxfl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0 8px}
+  .cxflb{min-height:42px;padding:9px 6px;border:1px solid #2f4b66;background:#101a24;color:var(--sub);border-radius:9px;font-size:12.5px;font-weight:700;font-family:inherit;line-height:1.25;-webkit-tap-highlight-color:transparent}
+  .cxflb.on{background:#16301f;border-color:var(--g);color:var(--g);font-weight:800}
+  .cxflb:active{background:#1c3145}
+  /* 🧭 서울 거점 순서대로 — 순찰 루트 바로 위 칩 줄(누른 순서가 번호로 붙어요) */
+  .socsn{display:inline-block;min-width:16px;height:16px;line-height:16px;text-align:center;border-radius:50%;background:#ffc933;color:#111;font-weight:800;font-size:10.5px;margin-right:4px;vertical-align:1px}
+  .socl{font-size:11.5px;font-weight:700;color:#8fb3d9;line-height:1.45;margin-top:7px;word-break:keep-all}
+  .socbr{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .socbr .socl{margin-top:7px;flex:1;min-width:0}
+  .socbr .ordx{margin-top:6px}
   .cxrng{display:flex;align-items:center;gap:6px}
   .cxrng>span{font-size:11px;color:var(--sub);flex:0 0 auto}
   .cxrng .seg{margin:0;flex:1;display:flex;gap:6px}
@@ -505,7 +516,7 @@
   /* 🧭 지도에서 눌러 담은 순서 · 지도 바로 아래 안내 버튼 (기존 순찰 카드 톤 그대로) */
   .ord{background:#101a24;border:1px solid #2f4b66;border-radius:12px;padding:9px 10px;margin:6px 0 8px}
   .ordh{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12.5px;font-weight:700;color:var(--tx);line-height:1.35}
-  .ordh small{font-size:10.5px;font-weight:400;color:var(--sub)}
+  .ordh small{font-size:10.5px;font-weight:400;color:var(--sub);word-break:keep-all}
   .ordx{flex:0 0 auto;padding:7px 11px;min-height:32px;border:1px solid #3d5268;background:#101a24;color:var(--sub);border-radius:8px;font-size:11.5px;font-family:inherit;-webkit-tap-highlight-color:transparent}
   .ordx:active{background:#1c3145}
   .ordcs{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px}
@@ -629,6 +640,7 @@
     <button type="button" class="cxgo" onclick="cxJudgeDo()">🧭 판단하기</button>
   </div>
   <div id="cxRes"></div>
+  <div id="cxSeoul"></div>
   <div id="cxPatrol"></div>
 </div>
 
@@ -1975,7 +1987,6 @@ const HUB_SPOTS={
  '서울 강남':[
   ['강남역 10번출구',37.498634,127.027025,'클럽·먹자골목 입구'],
   ['신논현역 교보사거리',37.504499,127.024603,'교보타워 사거리'],
-  ['역삼역 먹자골목',37.501657,127.036296,'역삼 골목 회식'],
  ],
  '서울 역삼·선릉':[
   ['선릉역 5번출구',37.504382,127.04774,'선릉 먹자골목 쪽'],
@@ -1989,12 +2000,10 @@ const HUB_SPOTS={
  ],
  '서울 고속터미널':[
   ['고속터미널 경부선',37.506222,127.004994,'경부선 하차장'],
-  ['고속터미널 호남선',37.50385,127.005347,'호남선 하차장'],
   ['신반포역 먹자골목',37.503601,126.996418,'신반포 상권'],
  ],
  '서울 사당':[
   ['사당역 4번출구',37.475119,126.981479,'과천·수원 방면 환승'],
-  ['사당역 14번출구',37.476689,126.982388,'방배 먹자골목'],
   ['이수역 먹자골목',37.482355,126.981979,'이수역 골목'],
  ],
  '서울 여의도':[
@@ -2004,12 +2013,10 @@ const HUB_SPOTS={
  ],
  '서울 영등포':[
   ['영등포역 먹자골목',37.516123,126.906874,'역 앞 먹자골목'],
-  ['타임스퀘어 앞',37.517209,126.904037,'쇼핑몰 정문'],
   ['당산역 사거리',37.534844,126.902635,'당산 사거리'],
  ],
  '서울 목동·오목교':[
   ['오목교역 먹자골목',37.524113,126.875703,'오목교 7번출구'],
-  ['오목교역 3번출구',37.524713,126.876106,'학원가 쪽'],
   ['목동역 사거리',37.52593,126.86542,'목동 사거리'],
  ],
  '서울 홍대·마포':[
@@ -2024,7 +2031,6 @@ const HUB_SPOTS={
  ],
  '서울역':[
   ['서울역 1번출구',37.555049,126.9717,'역 광장·KTX'],
-  ['서울역 15번출구',37.553457,126.969278,'공항철도 쪽'],
   ['남대문시장',37.55767,126.97656,'시장 입구'],
  ],
  '서울 구로·가산':[
@@ -2039,8 +2045,6 @@ const HUB_SPOTS={
  ],
  '김포공항':[
   ['김포공항역 1번출구(국내선)',37.56152,126.800873,'국내선 청사 쪽'],
-  ['김포공항역 3번출구(국제선)',37.562574,126.801822,'국제선 청사 쪽'],
-  ['롯데몰 김포공항',37.562409,126.802967,'롯데몰 정문'],
  ],
  '김포 풍무·사우':[
   ['풍무역',37.61212,126.73261,'풍무역 상권'],
@@ -2050,11 +2054,9 @@ const HUB_SPOTS={
  '김포 장기·운양':[
   ['장기역 2번출구',37.644278,126.668454,'장기역 상가'],
   ['운양역',37.653809,126.683938,'운양역 광장'],
-  ['홈플러스 장기점',37.644289,126.666446,'홈플러스 앞'],
  ],
  '김포 구래·마산':[
   ['구래역 1번출구',37.645348,126.62819,'구래 상권 중심'],
-  ['구래역 3번출구',37.645512,126.629743,'구래 먹자골목'],
   ['마산역',37.64071,126.643075,'마산역 앞'],
   ['양촌역',37.641683,126.614593,'양촌역 앞'],
  ],
@@ -2065,12 +2067,10 @@ const HUB_SPOTS={
  ],
  '부천역':[
   ['부천역 북부광장',37.484821,126.78286,'만남의 광장'],
-  ['부천역 남부광장',37.483381,126.78231,'남부광장·버스'],
   ['부천대학교 먹자골목',37.489425,126.778718,'부천대 앞'],
  ],
  '부천 송내역':[
   ['송내역 1번출구',37.487383,126.753183,'역 광장·환승'],
-  ['송내역 3번출구',37.487817,126.753858,'먹자골목 쪽'],
   ['부개역',37.488327,126.740153,'부개역 상권'],
  ],
  '부천 옥길·범박':[
@@ -2080,17 +2080,12 @@ const HUB_SPOTS={
  ],
  '광명 KTX':[
   ['광명역 KTX',37.41638,126.884698,'KTX 하차장'],
-  ['광명역복합터미널',37.418536,126.886089,'시외버스 터미널'],
-  ['AK플라자 광명점',37.418547,126.882775,'AK플라자 앞'],
  ],
  '광명 철산':[
   ['철산역 4번출구',37.476394,126.868411,'철산 상업지구'],
-  ['철산역 1번출구',37.476106,126.868624,'철산역 광장'],
-  ['가산디지털단지역 8번출구',37.479826,126.881136,'가산 IT단지'],
  ],
  '시흥 은계·신천':[
   ['신천역 3번출구',37.439088,126.786811,'은계지구 입구'],
-  ['신천역 1번출구',37.439954,126.787294,'버스환승 쪽'],
   ['시흥대야역',37.449619,126.792761,'대야역 상권'],
  ],
  '시흥 배곧':[
@@ -2106,29 +2101,24 @@ const HUB_SPOTS={
  ],
  '안산 중앙':[
   ['안산중앙역 1번출구',37.316186,126.838811,'중앙역 상권'],
-  ['안산중앙역 2번출구',37.315788,126.839007,'역 앞 사거리'],
   ['안산문화광장',37.310468,126.829915,'문화광장'],
   ['고잔역',37.316765,126.823421,'고잔역 상권'],
  ],
  '안양 평촌':[
   ['평촌역 2번출구',37.39442,126.963637,'평촌역 학원가'],
   ['범계역 2번출구',37.39021,126.951834,'범계 로데오'],
-  ['범계역 8번출구',37.389845,126.949671,'범계 먹자골목'],
  ],
  '수원역':[
   ['수원역 4번출구',37.267478,126.999925,'AK플라자 쪽'],
-  ['수원역환승센터',37.265618,126.9987,'버스 환승센터'],
   ['남문로데오시장',37.274761,127.015529,'남문 로데오'],
  ],
  '판교':[
   ['판교역 1번출구',37.395352,127.111493,'테크노밸리 쪽'],
-  ['현대백화점 판교점',37.3928,127.111991,'백화점 정문'],
   ['유스페이스1',37.400564,127.106656,'오피스 야근 수요'],
  ],
  '고양 화정·원당':[
   ['화정역 4번출구',37.634753,126.833056,'화정 로데오'],
   ['원당역',37.652701,126.843309,'원당역 상권'],
-  ['세이브존 화정점',37.63432,126.831342,'세이브존 앞'],
  ],
  '일산 킨텍스':[
   ['킨텍스 제1전시장',37.669158,126.745596,'전시장 정문'],
@@ -2274,13 +2264,17 @@ function cxJudgePlan(){
   });
   works.sort((a,b)=>b.beMin-a.beMin);
   const W=works[0]||null;
-  if(!W)return Object.assign(base,{work:null,pick:'back'});
+  if(!W)return Object.assign(base,{work:null,pick:'back',pickAuto:'back'});
   // 도착지는 그 거점의 '손님이 서는 스팟' 하나 — 거점 이름표가 아니라 바로 안내할 수 있는 자리로
   let dst=null;
   const sp=(hubSpotList(W.h)||[]).map(x=>({nm:x[0],ll:[x[1],x[2]],km:cxKm(ref,[x[1],x[2]]),w:destSpotW(x,rng),sub:x[3]||''}))
     .sort((a,b)=>b.w-a.w||a.km-b.km)[0];
   if(sp)dst={nm:sp.nm,ll:sp.ll,km:sp.km,min:cxMinOf(sp.km),sub:sp.sub};
-  return Object.assign(base,{work:W,pick:(W.beMin>=10?'work':'back'),pickedHub:!!picked,
+  // 앱이 고른 쪽(pickAuto)과 승열님이 카드에서 돌린 쪽(st.calc.flip) — 돌렸으면 그 쪽을 그대로 따라가요
+  const pickAuto=(W.beMin>=10?'work':'back');
+  const flip=(st.calc&&(st.calc.flip==='work'||st.calc.flip==='back'))?st.calc.flip:'';
+  const pick=flip||pickAuto;
+  return Object.assign(base,{work:W,pick:pick,pickAuto:pickAuto,pickedHub:!!picked,
     workDest:dst||{nm:W.nm,ll:W.ll,km:W.km,min:W.min,sub:''}});
 }
 // [🧭 판단하기] — 입력을 그대로 믿고(치는 중인 이름이 있으면 첫 후보로) 판단해 카드를 그려요
@@ -2288,6 +2282,7 @@ function cxJudgeDo(){
   const c=st.calc=st.calc||{},el=document.getElementById('cxDestIn');
   const q=el?String(el.value||'').trim():'';
   c.badDest='';
+  c.flip='';   // 새로 판단할 때는 앱이 고른 쪽부터 보여 줘요
   if(q&&(!c.dest||destNorm(c.dest.nm)!==destNorm(q))){
     const hits=cxDestFind(q);
     if(hits.length){cxDestSet(hits[0].nm,hits[0].ll[0],hits[0].ll[1],hits[0].hub);if(el)el.value=hits[0].nm;cxDestHitsClear();}
@@ -2322,25 +2317,37 @@ function cxResHtml(P){
     const W=P.work;
     if(P.pick==='work'){
       col=W.beMin>=40?'var(--g)':'var(--ac)';bg=W.beMin>=40?'#16301f':'#3a2f12';
-      v=W.beMin>=40?'🚕 시외 영업 쪽이 나아요':'🟡 조건부 — 시외 영업';
+      v=(P.pickAuto==='back')?'🚕 시외 영업으로 갑니다':(W.beMin>=40?'🚕 시외 영업 쪽이 나아요':'🟡 조건부 — 시외 영업');
       dst=P.workDest;
       const leg=dst.km<=0.6?`${esc(P.refNm)} 자리에서 콜을 기다리는 쪽이에요`
         :`${esc(P.refNm)} → ${esc(dst.nm)} <b>${r1(dst.km)}km · 약 ${cxDur(dst.min)}</b>${W.pre?' (미리 출발 반영)':''}`;
-      why=`${leg}. 인천 가는 콜 한 건(${won(W.cb)})이면 ${bw}(${esc(P.backNm)} ${r1(P.backKm)}km)보다 <b>+${won(W.gain)}</b> — <b>${Math.floor(W.beMin)}분</b> 안에 콜이 잡히면 이득, 넘으면 ${bw}가 나아요.`;
+      const cmp=W.gain>=0?`<b>+${won(W.gain)}</b> 더 남지만`:`<b>${won(Math.abs(W.gain))}</b> 모자라지만`;
+      why=(P.pickAuto!=='work')
+        ?`${leg}. 인천 가는 콜 한 건(${won(W.cb)})이면 ${bw}(${esc(P.backNm)} ${r1(P.backKm)}km)보다 ${cmp} 시외 영업으로 가는 걸로 잡았어요.`
+        :`${leg}. 인천 가는 콜 한 건(${won(W.cb)})이면 ${bw}(${esc(P.backNm)} ${r1(P.backKm)}km)보다 <b>+${won(W.gain)}</b> — <b>${Math.floor(W.beMin)}분</b> 안에 콜이 잡히면 이득, 넘으면 ${bw}가 나아요.`;
       other=`↩️ ${bw} ${esc(P.backNm)} ${r1(P.backKm)}km · 약 ${cxDur(P.backMin)}`;
     }else{
       col='#ff8a85';bg='#3a1b1b';
-      v=`↩️ ${bw} 쪽이 나아요`;
+      v=(P.pickAuto==='work')?`↩️ ${bw}로 갑니다`:`↩️ ${bw} 쪽이 나아요`;
       dst={nm:P.backNm,ll:P.backLL,km:P.backKm,min:P.backMin};
-      why=`${esc(P.refNm)} → ${esc(dst.nm)} <b>${r1(dst.km)}km · 약 ${cxDur(dst.min)}</b> ${bw}가 나아요. 시외 영업은 ${esc(W.nm)} ${r1(W.km)}km + 콜 뒤 인천까지 ${cxDur(W.retMin)}라, 콜 한 건(${won(W.cb)})으로 <b>${won(Math.abs(W.gain))}</b> 모자라요`
-        +(W.beMin>0?` (기다릴 여유 ${Math.floor(W.beMin)}분뿐)`:'' )+'.';
+      const cmp=W.gain>=0?`<b>+${won(W.gain)}</b> 더 남지만`:`<b>${won(Math.abs(W.gain))}</b> 모자라지만`;
+      why=(P.pickAuto==='work')
+        ?`${esc(P.refNm)} → ${esc(dst.nm)} <b>${r1(dst.km)}km · 약 ${cxDur(dst.min)}</b>. 시외 영업은 ${esc(W.nm)} ${r1(W.km)}km + 콜 뒤 인천까지 ${cxDur(W.retMin)}, 콜 한 건(${won(W.cb)})이면 ${cmp} ${bw}로 가는 걸로 잡았어요.`
+        :`${esc(P.refNm)} → ${esc(dst.nm)} <b>${r1(dst.km)}km · 약 ${cxDur(dst.min)}</b> ${bw}가 나아요. 시외 영업은 ${esc(W.nm)} ${r1(W.km)}km + 콜 뒤 인천까지 ${cxDur(W.retMin)}라, 콜 한 건(${won(W.cb)})으로 <b>${won(Math.abs(W.gain))}</b> 모자라요`
+          +(W.beMin>0?` (기다릴 여유 ${Math.floor(W.beMin)}분뿐)`:'' )+'.';
       other=`🚕 ${esc(W.nm)} ${r1(W.km)}km · 약 ${cxDur(W.min)} · 콜 ${won(W.cb)}`;
     }
   }
   const meta=`${other} · 🏙 인천 영업 ${won(P.B)}/시간 (${P.srcShort})`
     +(P.mode==='out'&&P.work?` · ${P.pickedHub?'고른 거점':'자동 거점'} ${esc(P.work.nm)}`:'');
+  // 두 쪽 다 갈 수 있을 때만 — 앱 추천과 상관없이 반대쪽으로 바꾸는 2버튼(도착지·안내가 같이 바뀌어요)
+  const fl=(P.mode==='out'&&P.work)
+    ?`<div class="cxfl"><button type="button" class="cxflb${P.pick==='work'?' on':''}" onclick="cxFlip('work')">🚕 시외 영업</button>`
+     +`<button type="button" class="cxflb${P.pick==='back'?' on':''}" onclick="cxFlip('back')">↩️ ${bw}</button></div>`
+    :'';
   return `<div class="cxjr" style="background:${bg};border-color:${col}">`
     +`<div class="cxk">🧭 판단 <span>${P.rngO.ico} ${P.rngN} · ${P.dateLbl}</span></div>`
+    +fl
     +`<div class="cxjv" style="color:${col}">${v}</div>`
     +`<div class="cxjw">${why}</div>`
     +`<div class="cxd"><span class="cxjl">도착지</span><span class="cxdnm">${esc(dst.nm)}</span><span class="cxdkm">${dst.km<0.3?'지금 자리':r1(dst.km)+'km · 약 '+cxDur(dst.min)}</span></div>`
@@ -2437,10 +2444,19 @@ function cxFareFor(km,h){
   const f=cxFpGet(),nr=cxNight(h),or=f.out?0.30:0,sur=1+nr+or;
   return {fare:Math.round((f.base+Math.max(0,km-f.baseKm)*f.per)*sur/100)*100,sur,nr,or,f,night:nr>0};
 }
-// 시외 영업 거점을 직접 고르면(빈 값 = 자동) 그 거점 기준으로 다시 판단해요
+// 시외 영업 거점을 직접 고르면(빈 값 = 자동) 그 거점 기준으로 바로 다시 판단해요
+//  결과를 보고 있던 중이면 [판단하기]를 다시 누르지 않아도 카드·도착지·[🧭 출발 안내]가 새 거점으로 바뀝니다 (2026-12-15)
 function cxHubPick(){
   const sel=document.getElementById('cxHub'),c=st.calc=st.calc||{};
-  c.hub=sel?sel.value:'';c.judged='';save();cxCalc(true);
+  const was=!!c.judged;          // 결과 카드를 보고 있었는지
+  c.hub=sel?sel.value:'';c.flip='';   // 거점을 바꿨으니 앱 추천부터 다시
+  c.judged=was?cxSig():'';
+  save();cxCalc(true);
+}
+// 결과 카드 안 [🚕 시외 영업]·[↩️ 인천 복귀] — 앱 추천과 상관없이 그 쪽으로 도착지·안내를 바꿔요
+function cxFlip(p){
+  const c=st.calc=st.calc||{};
+  c.flip=(p==='back'?'back':'work');save();cxCalc(true);
 }
 // 📍 내 위치 — 좌표를 잡아 상태 줄만 바꾸고, 화면은 끌고 가지 않아요(자동 스크롤 없음).
 //  마지막으로 아는 좌표가 있으면 그걸로 먼저 그려 두고, GPS가 오면 값만 새 좌표로 바꿉니다.
@@ -2623,6 +2639,7 @@ function calAutoLoad(){calSync(true);calFillFromJson()}
 function cxInit(){
   st.calc=st.calc||{};
   cxHubInit();
+  socPaint();   // 🧭 서울 거점 순서대로(기존 순찰 루트 바로 위)
   const pEl=document.getElementById('cxPatrol');if(pEl)pEl.innerHTML=patrolHtml();   // 🛣 서울 순찰 루트 4개(그대로)
   const di=document.getElementById('cxDestIn');if(di&&st.calc.dest&&st.calc.dest.nm)di.value=st.calc.dest.nm;
   cxRngPaint();
@@ -2751,6 +2768,49 @@ function patrolHtml(){
          `<div class="prtn"><div class="prh">↩ 반대 방향 <small>같은 길을 거꾸로 도는 루트 — 되돌아오지 않아도 돼요</small></div><div class="prg">`+btns(rev)+`</div></div>`;
 }
 
+// ---- 🧭 서울 거점도 순서대로 툭툭 찍어 바로 안내 (2026-12-15) ----
+//  고정 순찰 루트는 첫 출발점부터 묶여 있어, 신촌에서 손님을 내리고 명동으로 가려 해도 홍대까지 돌아가야 해요.
+//  그래서 서울 거점을 누른 순서 그대로(마지막이 도착지) 안내하는 칩 줄을 순찰 루트 바로 위에 둡니다.
+//  기존 순찰 루트 4개(+반대 방향 4개)는 그대로 두고, 이 방식이 맘에 들면 나중에 정리하기로 했어요("기존 거 두고 일단 해보자").
+//  좌표·이름은 순찰 루트와 같은 값이라 안내가 기존 루트와 같은 앱·같은 형식(navUrlAt·patrolUrl)으로 열려요.
+const SEOUL_ORD=[
+ ['사당','사당역',37.4766,126.9816],['강남','강남역',37.4979,127.0276],['역삼·선릉','선릉역',37.5045,127.0489],
+ ['봉은사','봉은사역',37.5143,127.0603],['잠실','잠실역',37.5133,127.1001],['고속터미널','고속터미널역',37.5049,127.0049],
+ ['이태원','이태원역',37.5343,126.9943],['서울역','서울역',37.5547,126.9707],['명동','명동역',37.5610,126.9862],
+ ['종로','종로3가역',37.5704,126.9923],['홍대','홍대입구역',37.5568,126.9237],['신촌','신촌역',37.5551,126.9369],
+ ['여의도','여의도역',37.5221,126.9245],['영등포','영등포역',37.5159,126.9078],['성수','성수역',37.5446,127.0559],
+ ['동대문','동대문역사문화공원역',37.5657,127.0090]
+];
+let SOC=[];   // 누른 순서 그대로 이어지는 서울 거점 번호들(도착지는 마지막)
+function socToggle(i){
+  if(!SEOUL_ORD[i])return;
+  const j=SOC.indexOf(i);
+  if(j>=0){SOC.splice(j,1);socPaint();toast(SEOUL_ORD[i][0]+' 뻤어요');return}
+  if(SOC.length>=ORD_MAX){toast('최대 '+ORD_MAX+'곳까지 담을 수 있어요');return}
+  SOC.push(i);socPaint();toast(SOC.length+'번째 · '+SEOUL_ORD[i][0]);
+}
+function socClear(){if(!SOC.length)return;SOC=[];socPaint()}
+function socPts(){return SOC.map(i=>[SEOUL_ORD[i][1],SEOUL_ORD[i][2],SEOUL_ORD[i][3]])}
+function socHref(){
+  const s=SEOUL_ORD[SOC[0]];
+  return SOC.length>1?patrolUrl(socPts()):(s?navUrlAt(s[1],[s[2],s[3]]):'');
+}
+function socPaint(){const el=document.getElementById('cxSeoul');if(el)el.innerHTML=socHtml()}
+function socHtml(){
+  const chips=SEOUL_ORD.map((s,i)=>{
+    const n=SOC.indexOf(i);
+    return '<button type="button" class="hchip'+(n>=0?' on':'')+'" onclick="socToggle('+i+')">'
+      +(n>=0?'<b class="socsn">'+(n+1)+'</b>':'')+ordEsc(s[0])+'</button>';
+  }).join('');
+  const seq=SOC.length
+    ?'<div class="socbr"><span class="socl">'+SOC.map((i,k)=>(k+1)+' '+ordEsc(SEOUL_ORD[i][0])).join(' → ')+'</span>'
+     +'<button type="button" class="ordx" onclick="socClear()">초기화</button></div>'
+     +'<a class="ordgo" href="'+socHref()+'" onclick="return navCheck(event)">🧭 '+(SOC.length>1?'순서대로 안내':'안내')+'</a>'
+    :'';
+  return '<div class="prtn"><div class="prh">🧭 서울 거점 순서대로 <small>'+(SOC.length?'누른 순서대로 · 마지막이 도착지':'갈 곳을 누른 순서대로 · 마지막이 도착지')+' · 최대 '+ORD_MAX+'곳</small></div>'
+    +'<div class="hsc">'+chips+'</div>'+seq+'</div>';
+}
+
 // ---- 🧭 지도에서 누른 순서대로 바로 안내 (2026-12-15) ----
 //  승열님: "지도에 있는 스팟을 누르면 순서대로 네이버지도에 안내가 되도록" —
 //  저장·이름 짓기·고치기 없이, 지도에서 점을 누른 순서가 곧 경유지 순서(마지막이 도착지)예요.
@@ -2854,6 +2914,7 @@ function setView(v){
     calSync(true);      // 달력에 넣은 매출·시간을 수요 지도 기대값에 다시 반영
   }else if(view==='out'){
     cxCalc(true);
+    socPaint();
   }
 }
 
