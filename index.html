@@ -2549,26 +2549,27 @@ function cxDestPlan(){
 }
 function cxDestHtml(){
   const P=cxDestPlan();
+  const dur=m=>m>=120?(Math.floor(m/60)+'시간'+(m%60>=5?' '+(m%60)+'분':'')):(m+'분');   // 2시간이 넘으면 시간으로
   if(!P)
     return `<div class="nxq">손님 가는 곳을 넣으면 도착 전에 <b>① 인천 복귀</b>와 <b>② 시외 영업 거점</b>이 떠요. 🗺️ 지도에서 스팟 점을 눌러도 목적지로 잡혀요.</div>`;
   if(P.mode==='in')
     return `<div class="ndh">📍 인천 ${esc(P.area)} 부근 <small>이미 인천이라 복귀는 없어요 · ${esc(slotName())} 수요 순</small></div>`
-      +(P.spots.length?P.spots.map(o=>`<div class="dzs"><b>${esc(o.nm)}</b><span>${r1(o.km)}km · 약 ${o.min}분</span></div>`).join('')
+      +(P.spots.length?P.spots.map(o=>`<div class="dzs"><b>${esc(o.nm)}</b><span>${r1(o.km)}km · 약 ${dur(o.min)}</span></div>`).join('')
         :`<div class="nxq">이 권역 스팟 목록이 비어 있어요.</div>`);
   const sel=(P.mode==='two'&&cxDestSelKind()==='work')?'work':'back';
   const tgt=sel==='work'?P.work:P.back;
   const row=(kind,no,label,t)=>`<button type="button" class="dzr${sel===kind?' on':''}" aria-pressed="${sel===kind}" onclick="cxDestRow('${kind}')">`
     +`<span class="dzh">${no} ${label}${sel===kind?' ✔':''}</span>`
-    +`<span class="dzv"><b>${esc(t.nm)}</b><span>${r1(t.km)}km · 약 ${t.min}분</span></span></button>`;
+    +`<span class="dzv"><b>${esc(t.nm)}</b><span>${r1(t.km)}km · 약 ${dur(t.min)}</span></span></button>`;
   let out=row('back','①','↩️ 인천 복귀',P.back);
   if(P.mode==='two')out+=row('work','②','🚕 시외 영업',P.work);
   out+=`<a class="dzg" href="${navUrlAt(tgt.nm,tgt.ll)}" onclick="return navCheck(event)">🧭 ${esc(tgt.nm)} 안내<small>네이버지도</small></a>`;
   if(P.mode==='two')
     out+=`<div class="ndh d2">🚕 이 지역 주요 스팟 <small>${esc(P.hubN)} · ${esc(P.rngN)}에 손님이 서는 곳부터</small></div>`
-      +(P.spots.length?P.spots.map(o=>`<div class="dzs"><b>${esc(o.nm)}</b><span>${r1(o.km)}km · 약 ${o.min}분</span>${o.sub?`<small>${esc(o.sub)}</small>`:''}</div>`).join('')
+      +(P.spots.length?P.spots.map(o=>`<div class="dzs"><b>${esc(o.nm)}</b><span>${r1(o.km)}km · 약 ${dur(o.min)}</span>${o.sub?`<small>${esc(o.sub)}</small>`:''}</div>`).join('')
         :`<div class="nxq">이 거점 주변 스팟 목록이 비어 있어요.</div>`);
   else
-    out+=`<div class="nxq">먼 곳이에요 — 엉뚱한 거점을 붙이지 않고 <b>복귀 기준으로만</b> 봐요. 인천까지 ${r1(P.back.km)}km · 약 ${P.back.min}분이에요.</div>`;
+    out+=`<div class="nxq">먼 곳이에요 — 엉뚱한 거점을 붙이지 않고 <b>복귀 기준으로만</b> 봐요. 인천까지 ${r1(P.back.km)}km · 약 ${dur(P.back.min)}이에요.</div>`;
   return out;
 }
 
