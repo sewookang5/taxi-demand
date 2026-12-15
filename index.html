@@ -2439,11 +2439,15 @@ function cxDestPaint(){
 function cxDestSet(nm,lat,lng,hub){
   st.calc=st.calc||{};st.calc.dest={nm:nm,lat:lat,lng:lng,hub:hub||''};save();
 }
+function cxDestHitsClear(){
+  cxDestQ='';cxDestHits=[];
+  const box=document.getElementById('cxDestRes');if(box)box.innerHTML='';
+}
 function cxDestPick(j){
   const x=cxDestHits[j];if(!x)return;
   cxDestSet(x.nm,x.ll[0],x.ll[1],x.hub);
   const el=document.getElementById('cxDestIn');if(el){el.value=x.nm;el.blur()}   // 운전 중이라 키보드는 바로 닫아요
-  cxDestQ=x.nm;cxDestHits=[];cxDestPaint();cxCalc(true);   // 화면은 끌고 가지 않아요 — 누른 자리에서 값만 바뀝니다
+  cxDestHitsClear();cxCalc(true);   // 화면은 끌고 가지 않아요 — 누른 자리에서 값만 바뀝니다
 }
 // 지도에서 찍은 자리 → 앱에 좌표가 있는 스팟(0.6km 안)·시외 거점(3km 안)만 목적지로 인정해요.
 //  그 밖이면 임의 좌표를 목적지로 성글지 않고 '가까운 스팟' 이름만 알려 줘요(엉뚱한 좌표 방지).
@@ -2470,7 +2474,7 @@ function cxDestMapSet(ll){
   }
   cxDestSet(r.nm,r.lat,r.lng,r.hub);
   const el=document.getElementById('cxDestIn');if(el)el.value=r.nm;
-  cxDestQ=r.nm;cxDestHits=[];cxDestPaint();
+  cxDestHitsClear();
   try{setView('out')}catch(e){}   // 찍자마자 ① 복귀 ② 지역 스팟이 보이게 시외 탭으로 (그 위에서 더 스크롤하지 않아요)
   toast(`🧭 손님 목적지: ${r.nm} — 인천 복귀·지역 스팟을 봐요`);
 }
@@ -2526,7 +2530,7 @@ function cxDestHtml(){
     return out;
   }
   const use=hs[0].km<=DEST_NEAR_KM?[hs[0].h]:[hs[0].h,hs[1].h],spots=[];
-  use.forEach(h=>(hubSpotList(h)||[]).forEach(sp=>spots.push({h:h,sp:sp,km:havc(ll[0],ll[1],sp[1],sp[2])*1.3})));
+  use.forEach(h=>(hubSpotList(h)||[]).forEach(sp=>{if(destNorm(sp[0])!==destNorm(d.nm))spots.push({h:h,sp:sp,km:havc(ll[0],ll[1],sp[1],sp[2])*1.3})}));   // 목적지 스팟 자신은 빼요
   const top=(use.length>1?spots.sort((a,b)=>a.km-b.km):spots.sort((a,b)=>destSpotW(b.sp,rng)-destSpotW(a.sp,rng)||a.km-b.km)).slice(0,use.length>1?4:3);
   out+=`<div class="ndh d2">② 🚕 이 지역 주요 스팟 <small>${esc(use.map(h=>h[0]).join(' · '))} · ${esc(rngN)}에 손님이 서는 곳부터</small></div>`;
   out+=top.length?top.map(o=>destRow(o.sp[0],o.km,mins(o.km),'🧭 안내',navUrlAt(o.sp[0],[o.sp[1],o.sp[2]]),o.sp[3])).join('')
