@@ -477,6 +477,18 @@
   .cxflb{min-height:42px;padding:9px 6px;border:1px solid #2f4b66;background:#101a24;color:var(--sub);border-radius:9px;font-size:12.5px;font-weight:700;font-family:inherit;line-height:1.25;-webkit-tap-highlight-color:transparent}
   .cxflb.on{background:#16301f;border-color:var(--g);color:var(--g);font-weight:800}
   .cxflb:active{background:#1c3145}
+  /* 🧭 수요 등급 배지 · 다음 수(2순위) 한 줄 (2026-12-20) */
+  .cxtg{display:inline-block;padding:1px 6px;border-radius:6px;font-size:11px;font-weight:800;white-space:nowrap;vertical-align:1px}
+  .cxtg.hi{background:#3a1f12;border:1px solid #c2622a;color:#ffb37a}
+  .cxtg.mid{background:#3a2f12;border:1px solid #8a7420;color:var(--ac)}
+  .cxtg.lo{background:#101a24;border:1px solid #2f4b66;color:#8fb3d9}
+  .cxnx{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;padding:7px 9px;background:#101a24;border:1px dashed #2f4b66;border-radius:9px;font-size:11.5px;line-height:1.4;color:var(--sub);word-break:keep-all}
+  .cxnx b{color:var(--tx);font-size:12.5px}
+  .cxnx small{color:#8fb3d9;font-size:11px}
+  .cxnn{flex:1;min-width:0}
+  .cxnxl{font-size:10px;font-weight:800;color:#8fb3d9;border:1px solid #2f4b66;border-radius:5px;padding:1px 5px;white-space:nowrap}
+  .cxnxa{margin-left:auto;flex:0 0 auto;min-height:30px;padding:5px 11px;display:inline-flex;align-items:center;border-radius:7px;background:#16301f;border:1px solid var(--g);color:var(--g);font-size:11.5px;font-weight:800;text-decoration:none;-webkit-tap-highlight-color:transparent}
+  .cxnxa:active{background:#1c3145}
   /* 🧭 서울 거점 순서대로 — 순찰 루트 바로 위 칩 줄(누른 순서가 번호로 붙어요) */
   .socsn{display:inline-block;min-width:16px;height:16px;line-height:16px;text-align:center;border-radius:50%;background:#ffc933;color:#111;font-weight:800;font-size:10.5px;margin-right:4px;vertical-align:1px}
   .socl{font-size:11.5px;font-weight:700;color:#8fb3d9;line-height:1.45;margin-top:7px;word-break:keep-all}
@@ -2182,6 +2194,53 @@ function cxHubNear(ll){
 //   · cb = 그 거점에서 인천 가는 콜 요금 (cxFareFor: 기본 4,800원 + 거리 + 심야 + 시계외 30%)
 const ROAD=1.3;          // 직선거리 → 도로거리 환산 (앱 전체가 쓰는 값)
 const DEST_FAR_KM=45;    // 자동으로 거점을 찾을 때 이보다 먼 곳은 후보에서 빼요
+// 🧭 시외 거점 시간대별 수요 등급 (2026-12-20) — 승열님 "추천이 약하다"로 경제성(beMin)만이 아니라
+//  그 시간대에 손님이 실제로 서는 정도를 함께 봐요. [🌙 밤 18~24, 🌌 새벽 00~06, 근거 한 줄]
+const CX_TIER={
+ '서울 강남':['상','중','클럽·유흥·역 상권'],
+ '서울 역삼·선릉':['중','중','오피스·테헤란로 유흥'],
+ '서울 잠실':['상','중','롯데월드타워·먹자골목'],
+ '서울 고속터미널':['중','중','경부선 터미널·환승'],
+ '서울 사당':['중','중','환승·수원·과천 방면'],
+ '서울 여의도':['중','하','오피스·한강 (심야 약함)'],
+ '서울 영등포':['상','중','역 앞 먹자골목·유흥'],
+ '서울 목동·오목교':['중','하','먹자골목·학원가'],
+ '서울 홍대·마포':['상','상','클럽·먹자골목 (새벽까지)'],
+ '서울 신촌·이대':['상','중','대학가·유흥'],
+ '서울역':['중','중','KTX·역 광장'],
+ '서울 구로·가산':['중','하','IT단지 야근 수요'],
+ '서울 강서·마곡':['중','하','마곡지구 야근 수요'],
+ '김포공항':['상','상','국내선·국제선 24시간'],
+ '김포 풍무·사우':['중','하','김포시청·사우 상권'],
+ '김포 장기·운양':['하','하','주거·역 상가'],
+ '김포 구래·마산':['하','하','주거 상권'],
+ '부천 상동·중동':['중','하','로데오·먹자골목'],
+ '부천역':['중','하','북부광장·대학가'],
+ '부천 송내역':['중','하','역 광장·환승'],
+ '부천 옥길·범박':['하','하','쇼핑몰·주거'],
+ '광명 KTX':['중','중','KTX 하차장·첫차'],
+ '광명 철산':['중','하','광명사거리·먹자골목'],
+ '시흥 은계·신천':['중','하','은계지구·역 상권'],
+ '시흥 배곧':['중','하','대학캠퍼스'],
+ '시흥 정왕·시화':['중','중','공단 교대·터미널'],
+ '안산 중앙':['중','중','중앙역·문화광장'],
+ '안양 평촌':['중','하','학원가·범계 로데오'],
+ '수원역':['상','중','AK플라자·남문 로데오'],
+ '판교':['중','하','테크노밸리 야근'],
+ '고양 화정·원당':['중','하','화정 로데오·상권'],
+ '일산 킨텍스':['중','중','전시장·클럽·먹자 상권'],
+ '파주 운정':['하','하','GTX-A·주거 상권']
+};
+const CX_TIER_BONUS={'상':10,'중':3,'하':-6};
+const CX_TIER_LABEL={'상':'🔥 수요 상','중':'🟡 수요 중','하':'⚪ 수요 하'};
+// 금·토·일은 유흥·외출 수요가 조금 더 높아요 — 점수에 소폭만 더해요 (밤 +2, 새벽 +1)
+function cxHubTier(h,rng,day){
+  const t=CX_TIER[h[0]]||['중','중',''];
+  const lv=(rng==='dawn')?t[1]:t[0],wk=(day===5||day===6||day===0);
+  return {tier:lv,tierLabel:CX_TIER_LABEL[lv]||CX_TIER_LABEL['중'],note:t[2]||'',wk:wk,
+    bonus:(CX_TIER_BONUS[lv]||0)+(wk?(rng==='dawn'?1:2):0)};
+}
+function cxWaitLim(be){return Math.max(10,Math.min(45,Math.floor(be)))}
 // 수도권 밖 큰 도시 — 이름만으로 복귀 거리를 재요(안내에는 안 씀)
 const FAR_CITY=[['부산',35.1800,129.0768],['대구',35.7955,128.5270],['광주',35.1501,126.8559],['대전',36.3578,127.3867],
  ['울산',35.5377,129.3280],['창원',35.2280,128.6819],['전주',35.8397,127.1293],['청주',36.6283,127.4913],
@@ -2256,34 +2315,43 @@ function cxJudgePlan(){
     inside:!!inside,backWord:inside?'인천 영업':'빈차 복귀'};
   if(d&&inside)   // 목적지가 이미 인천 — 복귀할 곳이 없어요. 그 권역 스팟 한 곳으로.
     return Object.assign(base,{mode:'in',area:N[A.k].n,dest:{nm:back.nm,ll:back.ll,km:backKm,min:cxMinOf(backKm)}});
-  // ② 시외 영업 거점 — 직접 고른 거점, 또는 자동(가까운 3곳 중 가장 유리한 곳)
+  // ② 시외 영업 거점 — 직접 고른 거점, 또는 자동(45km 안 가까운 8곳 중 경제성+수요 등급이 가장 좋은 곳)
   const picked=hubBy((document.getElementById('cxHub')||{}).value);
   const pre=cxPreStart()&&!d&&L.in==='in';
-  const near=picked?[picked]:HUBS.map(h=>({h:h,km:cxKm(ref,[h[1],h[2]])})).sort((a,b)=>a.km-b.km).slice(0,3).map(x=>x.h);
+  const near=picked?[picked]:HUBS.map(h=>({h:h,km:cxKm(ref,[h[1],h[2]])})).sort((a,b)=>a.km-b.km).slice(0,8).map(x=>x.h);
   const works=[];
   near.forEach(h=>{
     const kmW=cxKm(ref,[h[1],h[2]]);
     if(!picked&&kmW>DEST_FAR_KM)return;
     const tW=kmW/spd*60,rb=cxBackAt([h[1],h[2]])||{km:0,nm:''};
     const tR=rb.km/spd*60,cb=cbManual>0?cbManual:cxFareFor(rb.km,repH).fare;
-    const gain=cb-pm*((pre?0:tW)+tR-tBack);
-    works.push({h:h,nm:h[0],ll:[h[1],h[2]],km:kmW,min:cxMinOf(kmW),tW:tW,cb:cb,gain:gain,beMin:gain/pm,
+    const gain=cb-pm*((pre?0:tW)+tR-tBack),beMin=gain/pm,TI=cxHubTier(h,rng,RN.d);
+    works.push({h:h,nm:h[0],ll:[h[1],h[2]],km:kmW,min:cxMinOf(kmW),tW:tW,cb:cb,gain:gain,beMin:beMin,
+      score:beMin+TI.bonus,tier:TI.tier,tierLabel:TI.tierLabel,tierNote:TI.note,tierBonus:TI.bonus,wk:TI.wk,
+      waitLimitMin:beMin>=10?cxWaitLim(beMin):null,
       retKm:rb.km,retMin:cxMinOf(rb.km),retNm:rb.nm||'',pre:pre});
   });
-  works.sort((a,b)=>b.beMin-a.beMin);
+  // 경제성(beMin) + 수요 등급 가점(score) 순 — 같으면 경제성, 그다음 가까운 순
+  works.sort((a,b)=>b.score-a.score||b.beMin-a.beMin||a.km-b.km);
   const W=works[0]||null;
   if(!W)return Object.assign(base,{work:null,pick:'back',pickAuto:'back'});
   // 도착지는 그 거점의 '손님이 서는 스팟' 하나 — 거점 이름표가 아니라 바로 안내할 수 있는 자리로
-  let dst=null;
-  const sp=(hubSpotList(W.h)||[]).map(x=>({nm:x[0],ll:[x[1],x[2]],km:cxKm(ref,[x[1],x[2]]),w:destSpotW(x,rng),sub:x[3]||''}))
-    .sort((a,b)=>b.w-a.w||a.km-b.km)[0];
-  if(sp)dst={nm:sp.nm,ll:sp.ll,km:sp.km,min:cxMinOf(sp.km),sub:sp.sub};
+  const bestSpot=h=>{
+    const sp=(hubSpotList(h)||[]).map((x,i)=>({nm:x[0],ll:[x[1],x[2]],km:cxKm(ref,[x[1],x[2]]),w:destSpotW(x,rng,i),sub:x[3]||''}))
+      .sort((a,b)=>b.w-a.w||a.km-b.km)[0];
+    return sp?{nm:sp.nm,ll:sp.ll,km:sp.km,min:cxMinOf(sp.km),sub:sp.sub}:null;
+  };
+  W.dest=bestSpot(W.h)||{nm:W.nm,ll:W.ll,km:W.km,min:W.min,sub:''};
+  // 2순위 대안 — 1순위와 다른 거점이고, 1순위가 경제성(10분)이 있고 2순위도 본전 이상일 때만
+  const A2=(W.beMin>=10&&works[1]&&works[1].beMin>0&&works[1].h[0]!==W.h[0])?works[1]:null;
+  const alt=A2?{nm:A2.nm,ll:A2.ll,km:A2.km,min:A2.min,score:A2.score,beMin:A2.beMin,tier:A2.tier,tierLabel:A2.tierLabel,
+    tierNote:A2.tierNote,waitLimitMin:A2.waitLimitMin,dest:bestSpot(A2.h)||{nm:A2.nm,ll:A2.ll,km:A2.km,min:A2.min,sub:''}}:null;
   // 앱이 고른 쪽(pickAuto)과 승열님이 카드에서 돌린 쪽(st.calc.flip) — 돌렸으면 그 쪽을 그대로 따라가요
   const pickAuto=(W.beMin>=10?'work':'back');
   const flip=(st.calc&&(st.calc.flip==='work'||st.calc.flip==='back'))?st.calc.flip:'';
   const pick=flip||pickAuto;
-  return Object.assign(base,{work:W,pick:pick,pickAuto:pickAuto,pickedHub:!!picked,
-    workDest:dst||{nm:W.nm,ll:W.ll,km:W.km,min:W.min,sub:''}});
+  return Object.assign(base,{work:W,pick:pick,pickAuto:pickAuto,pickedHub:!!picked,alt:alt,
+    workDest:W.dest});
 }
 // [🧭 판단하기] — 입력을 그대로 믿고(치는 중인 이름이 있으면 첫 후보로) 판단해 카드를 그려요
 function cxJudgeDo(){
@@ -2311,6 +2379,9 @@ function cxResHtml(P){
   if(!P||P.mode==='none')return cxIdleHtml();
   let v,col,bg,why,dst,other;
   const bw=P.backWord||'빈차 복귀';
+  const rngTxt=(P.rngO&&P.rngO.id==='dawn')?'새벽':'밤';
+  // 수요 등급 배지 — 예: 🔥 밤 수요 상 / 🟡 새벽 수요 중 / ⚪ 밤 수요 하
+  const badgeOf=W=>`<span class="cxtg ${W.tier==='상'?'hi':W.tier==='중'?'mid':'lo'}">${esc(String(W.tierLabel||'').replace('수요',rngTxt+' 수요'))}</span>`;
   if(P.mode==='in'){
     col='#8fb3d9';bg='#1b2735';
     v='🏙 이미 인천 — 복귀할 곳이 없어요';
@@ -2322,17 +2393,18 @@ function cxResHtml(P){
     why=`여기서 ${DEST_FAR_KM}km 안에 시외 영업 거점이 없어요 — ${bw}하는 쪽만 봤어요.`;
     dst={nm:P.backNm,ll:P.backLL,km:P.backKm,min:P.backMin};other='시외 거점 후보 없음';
   }else{
-    const W=P.work;
+    const W=P.work,badge=badgeOf(W),wk=(W.wk?' <small>(금·토·일 가중)</small>':'');
     if(P.pick==='work'){
       col=W.beMin>=40?'var(--g)':'var(--ac)';bg=W.beMin>=40?'#16301f':'#3a2f12';
       v=(P.pickAuto==='back')?'🚕 시외 영업으로 갑니다':(W.beMin>=40?'🚕 시외 영업 쪽이 나아요':'🟡 조건부 — 시외 영업');
       dst=P.workDest;
       const leg=dst.km<=0.6?`${esc(P.refNm)} 자리에서 콜을 기다리는 쪽이에요`
         :`${esc(P.refNm)} → ${esc(dst.nm)} <b>${r1(dst.km)}km · 약 ${cxDur(dst.min)}</b>${W.pre?' (미리 출발 반영)':''}`;
-      const cmp=W.gain>=0?`<b>+${won(W.gain)}</b> 더 남지만`:`<b>${won(Math.abs(W.gain))}</b> 모자라지만`;
+      const cut=(W.waitLimitMin!=null?W.waitLimitMin:cxWaitLim(W.beMin));
+      const nextGo=P.alt?`2순위 ${esc(P.alt.nm)} 이동 또는 `:'';
       why=(P.pickAuto!=='work')
-        ?`${leg}. 인천 가는 콜 한 건(${won(W.cb)})이면 ${bw}(${esc(P.backNm)} ${r1(P.backKm)}km)보다 ${cmp} 시외 영업으로 가는 걸로 잡았어요.`
-        :`${leg}. 인천 가는 콜 한 건(${won(W.cb)})이면 ${bw}(${esc(P.backNm)} ${r1(P.backKm)}km)보다 <b>+${won(W.gain)}</b> — <b>${Math.floor(W.beMin)}분</b> 안에 콜이 잡히면 이득, 넘으면 ${bw}가 나아요.`;
+        ?`${leg} · ${badge}${wk}. 인천 가는 콜 한 건(${won(W.cb)})이면 ${bw}(${esc(P.backNm)} ${r1(P.backKm)}km)보다 ${W.gain>=0?'<b>+'+won(W.gain)+'</b> 더 남지만':'<b>'+won(Math.abs(W.gain))+'</b> 모자라지만'} 시외 영업으로 가는 걸로 잡았어요. <b>${cut}분</b> 안에 안 잡히면 ${bw}.`
+        :`${leg} · ${badge}${wk}. 인천 가는 콜 한 건(${won(W.cb)})이면 ${bw}(${esc(P.backNm)} ${r1(P.backKm)}km)보다 <b>+${won(W.gain)}</b> — <b>${cut}분</b> 안에 안 잡히면 ${nextGo}${bw}.`;
       other=`↩️ ${bw} ${esc(P.backNm)} ${r1(P.backKm)}km · 약 ${cxDur(P.backMin)}`;
     }else{
       col='#ff8a85';bg='#3a1b1b';
@@ -2340,10 +2412,22 @@ function cxResHtml(P){
       dst={nm:P.backNm,ll:P.backLL,km:P.backKm,min:P.backMin};
       const cmp=W.gain>=0?`<b>+${won(W.gain)}</b> 더 남지만`:`<b>${won(Math.abs(W.gain))}</b> 모자라지만`;
       why=(P.pickAuto==='work')
-        ?`${esc(P.refNm)} → ${esc(dst.nm)} <b>${r1(dst.km)}km · 약 ${cxDur(dst.min)}</b>. 시외 영업은 ${esc(W.nm)} ${r1(W.km)}km + 콜 뒤 인천까지 ${cxDur(W.retMin)}, 콜 한 건(${won(W.cb)})이면 ${cmp} ${bw}로 가는 걸로 잡았어요.`
-        :`${esc(P.refNm)} → ${esc(dst.nm)} <b>${r1(dst.km)}km · 약 ${cxDur(dst.min)}</b> ${bw}가 나아요. 시외 영업은 ${esc(W.nm)} ${r1(W.km)}km + 콜 뒤 인천까지 ${cxDur(W.retMin)}라, 콜 한 건(${won(W.cb)})으로 <b>${won(Math.abs(W.gain))}</b> 모자라요`
+        ?`${esc(P.refNm)} → ${esc(dst.nm)} <b>${r1(dst.km)}km · 약 ${cxDur(dst.min)}</b>. 시외 영업은 ${esc(W.nm)} ${r1(W.km)}km ${badge} + 콜 뒤 인천까지 ${cxDur(W.retMin)}, 콜 한 건(${won(W.cb)})이면 ${cmp} ${bw}로 가는 걸로 잡았어요.`
+        :`${esc(P.refNm)} → ${esc(dst.nm)} <b>${r1(dst.km)}km · 약 ${cxDur(dst.min)}</b> ${bw}가 나아요. 시외 영업은 ${esc(W.nm)} ${r1(W.km)}km ${badge} + 콜 뒤 인천까지 ${cxDur(W.retMin)}라, 콜 한 건(${won(W.cb)})으로 <b>${won(Math.abs(W.gain))}</b> 모자라요`
           +(W.beMin>0?` (기다릴 여유 ${Math.floor(W.beMin)}분뿐)`:'' )+'.';
       other=`🚕 ${esc(W.nm)} ${r1(W.km)}km · 약 ${cxDur(W.min)} · 콜 ${won(W.cb)}`;
+    }
+  }
+  // 다음 수(2순위) — 결과 카드 안 meta 바로 위 작은 한 줄 (시외 영업으로 갈 때만)
+  let nx='';
+  if(P.mode==='out'&&P.work&&P.pick==='work'){
+    const W=P.work,lim=(W.waitLimitMin!=null?W.waitLimitMin:cxWaitLim(W.beMin));
+    if(P.alt){
+      const A=P.alt,ad=A.dest||{nm:A.nm,ll:A.ll,km:A.km};
+      nx=`<div class="cxnx"><span class="cxnxl">다음 수</span><span class="cxnn"><b>${esc(ad.nm)}</b> <small>${esc(A.nm!==ad.nm?A.nm+' · ':'')}${ad.km<0.3?'지금 자리':r1(ad.km)+'km'} · ${esc(A.tierLabel)}</small></span>`
+        +`<a class="cxnxa" href="${navUrlAt(ad.nm,ad.ll)}" onclick="return navCheck(event)">안내</a></div>`;
+    }else{
+      nx=`<div class="cxnx"><span class="cxnxl">다음 수</span><span><b>${lim}분</b> 초과 시 바로 ${esc(P.backNm)} 복귀</span></div>`;
     }
   }
   const meta=`${other} · 🏙 인천 영업 ${won(P.B)}/시간 (${P.srcShort})`
@@ -2360,6 +2444,7 @@ function cxResHtml(P){
     +`<div class="cxjw">${why}</div>`
     +`<div class="cxd"><span class="cxjl">도착지</span><span class="cxdnm">${esc(dst.nm)}</span><span class="cxdkm">${dst.km<0.3?'지금 자리':r1(dst.km)+'km · 약 '+cxDur(dst.min)}</span></div>`
     +`<a class="cxda" href="${navUrlAt(dst.nm,dst.ll)}" onclick="return navCheck(event)">🧭 출발 안내 <small>네이버지도</small></a>`
+    +nx
     +`<div class="cxjm">${meta}</div>`
     +`</div>`;
 }
@@ -2428,9 +2513,10 @@ function cxDestPick(j){
 //  손님이 서는 곳인지만 봐요(2=그 시간대 대표, 1=흔한 곳, 0=그 외). 같은 값이면 가까운 순.
 const DEST_SW={night:[/클럽|유흥|먹자|회식|골목|로데오|번화|술/,/역|출구|광장|터미널|시장|상권|몰|거리/],
                dawn:[/공항|호텔|리조트|청사|클럽|유흥|먹자|골목|광장/,/역|출구|터미널|시장|상권|몰/]};
-function destSpotW(sp,rng){
+function destSpotW(sp,rng,idx){
   const t=sp[0]+' '+(sp[3]||''),w=DEST_SW[rng==='dawn'?'dawn':'night'];
-  return w[0].test(t)?2:(w[1].test(t)?1:0);
+  // 같은 점수면 거점 대표(첫 번째) 스팟에 작은 우선순위를 줘요 (2026-12-20)
+  return (w[0].test(t)?2:(w[1].test(t)?1:0))+(idx===0?0.2:0);
 }
 // 🧭 손님 목적지 → 큰 두 줄. ① 인천 복귀 ② 시외 영업 거점 — 누르면 아래 안내 버튼 하나가 그 줄로 따라가요.
 //  거리·시간 식은 위와 같은 것(직선×1.3 · 평균속도 spdF)만 그대로 쓰고 새 계산은 만들지 않았어요.
@@ -2772,13 +2858,8 @@ function prPath(path){
 function patrolHtml(){
   if(!PATROLS.length)return '';
   const btns=list=>list.map(p=>`<a class="prb" href="${patrolUrl(p.pts)}" onclick="return navCheck(event)"><span>${prTitle(p.n)}</span><small>${prPath(p.path)}</small></a>`).join('');
-  const nm=x=>x.replace('을지로2가(명동)','명동').replace('을지로2가(명동)','명동').replace('역','');
-  const rev=PATROLS.map(p=>{
-    const r=p.pts.slice().reverse();
-    return {n:r.map(x=>nm(x[0])).join('→'),path:'↩ '+r.map(x=>x[0]).join(' → '),pts:r};
-  });
-  return `<div class="prtn"><div class="prh">🛣 서울 순찰 루트 <small>누르면 경유지 순서대로 네이버지도 길찾기가 열려요 · 같은 색 장소는 이어지는 길이에요</small></div><div class="prg">`+btns(PATROLS)+`</div></div>`+
-         `<div class="prtn"><div class="prh">↩ 반대 방향 <small>같은 길을 거꾸로 도는 루트 — 되돌아오지 않아도 돼요</small></div><div class="prg">`+btns(rev)+`</div></div>`;
+  // 2026-12-20 승열님 "순찰에 반대쪽은 없어도 될 듯" — 반대 방향 카드는 걷어내고 4개 루트만 둬요
+  return `<div class="prtn"><div class="prh">🛣 서울 순찰 루트 <small>누르면 경유지 순서대로 네이버지도 길찾기가 열려요 · 같은 색 장소는 이어지는 길이에요</small></div><div class="prg">`+btns(PATROLS)+`</div></div>`;
 }
 
 // ---- 🧭 서울 거점도 순서대로 툭툭 찍어 바로 안내 (2026-12-15) ----
