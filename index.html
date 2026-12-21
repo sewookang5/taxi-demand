@@ -1394,9 +1394,12 @@ function locateNear(onPos,onFail){
   navigator.geolocation.getCurrentPosition(p=>{
     const me=[p.coords.latitude,p.coords.longitude],acc=(p.coords&&p.coords.accuracy)||40;
     myPos={lat:me[0],lng:me[1],acc:acc,at:Date.now()};   // 🧭 시외 이동 손해의 '내 위치' 기준으로도 같이 씀
+    recGPS={lat:me[0],lng:me[1],at:Date.now()};         // 🔥 지금 핫한 곳도 방금 받은 좌표를 기준으로 씀 (2026-12-21)
     near=Object.keys(N).map(k=>({k,d:hav(me,LL[k])})).sort((a,b)=>a.d-b.d).slice(0,3);
     nearMe={lat:me[0],lng:me[1]};NBK=null;NBSP=null;   // 늘 가장 가까운 권역부터 펼치도록 새로 잡아요
     renderNear();
+    fromSpot=null;   // 예전에 고른 스팟 기준은 지워 방금 받은 내 위치가 기준이 되게
+    const ce=document.getElementById('cards');if(ce)ce.innerHTML=cardsHtml();   // 🔥 지금 핫한 곳도 방금 받은 내 위치 기준 '가까운 순'으로 즉시 다시 그려요
     if(lmapOn()){
       if(!gpsMark){
         gpsMark=L.marker(me,{icon:L.divIcon({className:'gps-dot',html:'<i></i>',iconSize:[20,20],iconAnchor:[10,10]}),interactive:false,zIndexOffset:1200}).addTo(lmap);
@@ -1436,6 +1439,14 @@ function findNear(){
 // (예전의 '여기서 출발' 버튼은 없앴어요 — 권역을 고르고 그 안 스팟을 고른 뒤 안내 버튼 하나만 누르면 돼요)
 let nearMe=null,NBK=null,NBSP=null;      // 📍 로 잡은 내 좌표 · 지금 펼친 가까운 권역 · 고른 스팟
 function nearOrigin(){return nearMe?[nearMe.lat,nearMe.lng]:null}
+// 내 위치에서 스팟까지 거리(km, 도로 환산) — 좌표 없는 스팟은 권역 중심으로 어림 (가까운 순 정렬용)
+function nearSpotKm(me,k,sp){
+  if(!me)return null;
+  const km=spotKm(me,sp);
+  if(km!=null)return km;
+  const d=hav(me,LL[k]);
+  return d==null?null:d*1.3;
+}
 // 스팟 좌표가 없으면 권역 중심까지의 거리로 이동 시간을 어림해요
 function nearSpotMins(me,k,sp){
   if(!me)return null;
@@ -1474,8 +1485,9 @@ function renderNear(){
   // 순서는 가까운 순서 그대로 고정 — 눌러도 그 줄이 위로 올라오지 않고 선택 표시만 켜져요
   const rows=near.slice();
   if(!rows.some(x=>x.k===area))rows.push({k:area,d:(me?hav(me,LL[area]):0),extra:true});   // 지도에서 다른 지역을 눌렀으면 맨 끝에 한 줄만 더
-  const spots=N[area].spots.map(sp=>({sp:sp,d:spotScore(area,sp),mins:nearSpotMins(me,area,sp)}))
-    .sort((a,b)=>b.d-a.d||((a.mins==null?999:a.mins)-(b.mins==null?999:b.mins)));
+  // 내 위치가 있으면 가까운 순 — 거리가 같거나 모를 때만 수요 점수 순 (핫함은 칩 색으로 보여요) (2026-12-21)
+  const spots=N[area].spots.map(sp=>({sp:sp,d:spotScore(area,sp),mins:nearSpotMins(me,area,sp),km:nearSpotKm(me,area,sp)}))
+    .sort((a,b)=>me?((a.km==null?1e9:a.km)-(b.km==null?1e9:b.km)||b.d-a.d):(b.d-a.d||((a.mins==null?999:a.mins)-(b.mins==null?999:b.mins))));
   if(!spots.length){el.innerHTML='';return}
   let pick=spots[0];
   if(NBSP){const f=spots.filter(x=>x.sp===NBSP)[0];if(f)pick=f;else NBSP=null}
