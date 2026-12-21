@@ -1128,7 +1128,8 @@ function recOrigin(fr,frSpot){
   const g=freshPos()||_gp;
   return g?[g.lat,g.lng]:null;
 }
-function spotKm(origin,sp){const ll=SPOT_LL[sp];return (origin&&ll)?hav(origin,ll)*1.3:null}
+function spotLL(sp){return (sp&&(SPOT_LL[sp]||EV_LL[sp]))||null}   // 인천 스팟 좌표 + 연말 행사장 좌표
+function spotKm(origin,sp){const ll=spotLL(sp);return (origin&&ll)?hav(origin,ll)*1.3:null}
 function spotMins(origin,sp){const km=spotKm(origin,sp);return km==null?null:Math.max(2,Math.round(km/spdF()*60))}
 // 권역의 대표 스팟 = 그 권역에서 지금 수요가 제일 높은 스팟 (지도 점 색과 같은 기준)
 function topSpotOf(k){
@@ -1136,14 +1137,44 @@ function topSpotOf(k){
   ((N[k]&&N[k].spots)||[]).forEach(sp=>{const d=spotScore(k,sp);if(!best||d>best.d)best={sp:sp,d:d}});
   return best?best.sp:null;
 }
+// ---- 🎄 연말 행사 핫스팟 (2026-12-24~25 킨텍스 · 송도컨벤시아) ----
+//  실제로 확인된 행사만 넣어요(킨텍스 공식 일정·주최 측 시간표·송도컨벤시아·KOPIS, 2026-12-21 확인).
+//  · 그 날짜에만, 행사 시작 2시간 전부터 끝난 뒤 1시간(퇴장 후 택시 타는 시간)까지
+//    '🔥 지금 핫한 곳' 맨 앞에 말풍선으로 올라와요. 평소 날짜에는 아무것도 바뀌지 않아요.
+//  · 좌표는 킨텍스 홀(제1전시장 3홀·제2전시장 6·7·9홀) / 송도컨벤시아 북문 실제 좌표예요.
+//  · enH(끝)=종료·퇴장 예상 시각. SBS 가요대전 종료는 SBS TV 편성표(19:50·20:50) 기준(공식 현장 종료 시각은 미발표).
+const EVENTS=[
+ {y:2026,m:12,d:24,sp:'킨텍스 1전시장 2~4홀',sub:'SBS 가요대전 · 16:30~19:50',stH:16.5,enH:19.83,ll:[37.668906,126.74656]},
+ {y:2026,m:12,d:24,sp:'킨텍스 2전시장 9B홀',sub:'포레스텔라 · 19:30~22:00',stH:19.5,enH:22,ll:[37.664437,126.74029]},
+ {y:2026,m:12,d:24,sp:'송도컨벤시아 1홀',sub:'상상체험 키즈월드 · 10:00~18:00',stH:10,enH:18,ll:[37.389391,126.647607],skip:'송도 컨벤시아'},
+ {y:2026,m:12,d:25,sp:'킨텍스 1전시장 2~4홀',sub:'SBS 가요대전 · 17:30~20:50',stH:17.5,enH:20.83,ll:[37.668906,126.74656]},
+ {y:2026,m:12,d:25,sp:'킨텍스 2전시장 9B홀',sub:'포레스텔라 · 18:00~20:30',stH:18,enH:20.5,ll:[37.664437,126.74029]},
+ {y:2026,m:12,d:25,sp:'킨텍스 2전시장 7·8홀',sub:'비템포 나이트런 · 19:00~23:00',stH:19,enH:23,ll:[37.664248,126.743425]},
+ {y:2026,m:12,d:25,sp:'킨텍스 2전시장 6홀',sub:'공룡&파충류 박람회 · 10:00~18:00',stH:10,enH:18,ll:[37.665324,126.744181]},
+ {y:2026,m:12,d:25,sp:'송도컨벤시아 4홀',sub:'팬텀싱어 페스티벌 · 17:00~19:30',stH:17,enH:19.5,ll:[37.389391,126.647607],skip:'송도 컨벤시아'}
+];
+const EV_LL={};EVENTS.forEach(e=>{EV_LL[e.sp]=e.ll});
+// 지금(now) 날짜의 행사 중 그 시간대(hour, 기본은 타임라인 칸)에 걸리는 것만. 밤 00~08시는 24~32시로 이어 봐요.
+function evNowList(now,hour){
+  const t=now||new Date();
+  const h0=(hour==null?parseInt(String(slot).replace(/^h/,''),10):hour);
+  const h=(h0||0)<12?(h0||0)+24:(h0||0);
+  return EVENTS.filter(e=>e.y===t.getFullYear()&&e.m===t.getMonth()+1&&e.d===t.getDate()
+      &&h>=Math.floor(e.stH)-2&&h<=Math.ceil(e.enH))
+    .sort((a,b)=>a.enH-b.enH||a.stH-b.stH);
+}
 // 지금 시간대에 인천에서 제일 붐비는 스팟 10곳 — 권역 수요만 봐요(거리·예전 기록은 안 씀)
 //  같은 권역은 2곳까지만 — 한 동네 스팟으로 말풍선이 몰리지 않게
-function hotSpots(n){
+//  행사일에는 행사장 말풍선이 먼저 앞에 오고, 나머지를 인천 스팟으로 채워요(평소엔 예전과 똑같음).
+function hotSpots(n,now,hour){
   n=n||10;
+  const evs=evNowList(now,hour),skip={};
+  evs.forEach(e=>{if(e.skip)skip[e.skip]=1});
   const all=[];
-  Object.keys(N).forEach(k=>(N[k].spots||[]).forEach(sp=>all.push({k:k,sp:sp,d:spotScore(k,sp)})));
+  Object.keys(N).forEach(k=>(N[k].spots||[]).forEach(sp=>{if(!skip[sp])all.push({k:k,sp:sp,d:spotScore(k,sp)})}));
   all.sort((a,b)=>b.d-a.d||(a.k<b.k?-1:a.k>b.k?1:0));
   const cnt={},out=[];
+  evs.forEach(e=>{if(out.length<n)out.push({k:'ev',sp:e.sp,d:6,ev:1,sub:e.sub})});
   for(const x of all){
     cnt[x.k]=cnt[x.k]||0;
     if(cnt[x.k]>=2)continue;
@@ -1159,7 +1190,7 @@ function bubHtml(x,i,mins){
   const t=tierOf(x.d),on=(HOTP===x.sp);
   return `<button type="button" class="bub ${t}${on?' on':''}" onclick="hotBub(${i})" aria-pressed="${on?'true':'false'}">`
     +`<b>${on?'✔ ':''}${x.d>=5?'🔥':''}${x.sp}</b>`
-    +`<small>${N[x.k].n}${mins!=null?' · '+mins+'분':''}</small>`
+    +`<small>${x.ev?x.sub:N[x.k].n}${mins!=null?' · '+mins+'분':''}</small>`
     +`</button>`;
 }
 // 말풍선을 누르면 그 스팟이 선택되고(한 번 더 누르면 해제) 아래에 🧭 안내 버튼이 나와요
@@ -1168,7 +1199,7 @@ function hotBub(i){
   HOTP=(HOTP===x.sp)?null:x.sp;
   const el=document.getElementById('cards');
   if(el)el.innerHTML=cardsHtml();
-  if(HOTP&&SPOT_LL[HOTP]&&lmap)try{lmap.setView(SPOT_LL[HOTP],Math.max(lmap.getZoom()||13,13),{animate:true})}catch(e){}
+  if(HOTP&&spotLL(HOTP)&&lmap)try{lmap.setView(spotLL(HOTP),Math.max(lmap.getZoom()||13,13),{animate:true})}catch(e){}
   nrHighlight();
 }
 // 🔥 지금 핫한 곳 — 지금 시간대 수요만 보고 고른 인천 스팟 10곳. 말풍선을 누르면 🧭 안내 버튼 하나로 이어져요.
@@ -1177,11 +1208,12 @@ function cardsHtml(){
   HOT10=list;
   if(HOTP&&!list.some(x=>x.sp===HOTP))HOTP=null;
   const o=recOrigin((from&&N[from])?from:null,fromSpot);
-  const head=`<div class="nrhead">🔥 지금 핫한 곳 <small>${slotName()} 기준 인천 스팟 수요 상위 ${list.length}곳 · 한 동네 2곳까지 · 말풍선을 누르면 안내로 이어져요</small></div>`;
+  const evN=list.filter(x=>x.ev).length;
+  const head=`<div class="nrhead">🔥 지금 핫한 곳 <small>${slotName()} 기준${evN?' 연말 행사 '+evN+'곳 포함':''} 인천 스팟 수요 상위 ${list.length}곳 · 한 동네 2곳까지 · 말풍선을 누르면 안내로 이어져요</small></div>`;
   if(!list.length)return `<div class="nrbx">`+head+`<div class="nrtip" style="border:0;background:transparent;padding:6px 2px">핫한 곳을 못 찾았어요. 위 지도에서 지역을 눌러 주세요.</div></div>`;
   let out=`<div class="nrbx">`+head+`<div class="bubs">`+list.map((x,i)=>bubHtml(x,i,o?spotMins(o,x.sp):null)).join('')+`</div>`;
   const pick=HOTP?list.filter(x=>x.sp===HOTP)[0]:null;
-  out+=pick?pbarHtml(pick.k,{sp:pick.sp})
+  out+=pick?pbarHtml(pick.k,pick)
     :`<div class="arfoot" style="margin-top:8px">말풍선을 누르면 그 스팟이 선택되고 <b>🧭 네이버지도 안내</b> 버튼이 나와요</div>`;
   return out+`</div>`;
 }
@@ -1197,7 +1229,7 @@ function nrHighlight(){
   selLayer.clearLayers();
   const x=selTarget();
   if(!x)return;
-  const ll=SPOT_LL[x.sp];if(!ll)return;
+  const ll=spotLL(x.sp);if(!ll)return;
   const b=cardBase(),o=recOrigin(b.fr,b.sp);
   if(o&&(Math.abs(o[0]-ll[0])>1e-6||Math.abs(o[1]-ll[1])>1e-6))
     L.polyline([o,ll],{color:'#ffc933',weight:2.5,opacity:.9,dashArray:'7 6',lineCap:'round',interactive:false}).addTo(selLayer);
@@ -1420,10 +1452,10 @@ function nearRowHtml(x,i,selK){
 }
 // 고른 스팟 → 🧭 네이버지도 안내 버튼 하나 (경로 탭 어디서나 같은 모양으로 써요)
 function pbarHtml(k,pick){
-  if(!k||!pick||!N[k])return '';
+  if(!k||!pick||(!N[k]&&!pick.ev))return '';
   const o=nearOrigin()||recOrigin((from&&N[from])?from:null,fromSpot);
   const km=spotKm(o,pick.sp),mins=spotMins(o,pick.sp);
-  const sub=N[k].n+(km!=null?' · '+r1(km)+'km':'')+(mins!=null?' · 약 '+mins+'분':'');
+  const sub=(pick.ev?pick.sub:N[k].n)+(km!=null?' · '+r1(km)+'km':'')+(mins!=null?' · 약 '+mins+'분':'');
   return `<div class="pbar" style="margin-top:8px"><div><b>${pick.sp}</b> <small>(${sub})</small></div><a class="navb" href="${navUrl(pick.sp)}" onclick="return navCheck(event)">🧭 네이버지도 안내</a></div>`;
 }
 function nbArea(k){NBK=k;NBSP=null;renderNear();if(LL[k]&&lmap)try{lmap.setView(LL[k],Math.max(lmap.getZoom()||13,13),{animate:true})}catch(e){}nrHighlight()}
@@ -2982,7 +3014,7 @@ function navUrlAt(name,ll){
 function navUrl(sp,raw){
   const clean=sp.replace(/\(.*?\)/g,'').replace(/·/g,' ').replace(/\s+/g,' ').trim();
   if(raw){const hb=hubBy(sp);if(hb)return navUrlAt(hb[0],[hb[1],hb[2]])} // 시외 거점은 저장된 좌표로 바로 길안내
-  const ll=(!raw&&SPOT_LL[sp])||null;
+  const ll=(!raw&&spotLL(sp))||null;
   if(ll)return navUrlAt(clean,ll);
   const q=encodeURIComponent((raw?'':'인천 ')+clean),app=NAV_APP;
   if(/Android/i.test(navigator.userAgent))return `intent://search?query=${q}&appname=${app}#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;end`;
@@ -3056,10 +3088,12 @@ function toMap(){const m=document.getElementById('hint');if(m)m.scrollIntoView({
 const GEO_TTL=30000;      // 받아 둔 좌표를 이 시간(ms)까지는 그대로 씀
 const GEO_AREA_KM=8;      // 권역 중심에서 이보다 멀면 '시외'로 봄
 const GEO_SPOT_KM=0.6;    // 스팟으로 인정하는 최대 거리
+const GIMPO_EXCL_C=[37.5586,126.7945],GIMPO_EXCL_KM=2.5;   // 김포공항(국내선·국제선 청사·역) 일대 — 계양 8km 반경에 걸려도 시외
 let _gp=null;             // 마지막으로 받은 좌표 {lat,lng,at}
 function areaOfPos(lat,lng){
   let bk=null,bd=1e9;
   Object.keys(LL).forEach(k=>{const d=hav([lat,lng],LL[k]);if(d<bd){bd=d;bk=k}});
+  if(hav([lat,lng],GIMPO_EXCL_C)<=GIMPO_EXCL_KM)return {k:'out',sp:null,d:bd};   // 김포공항은 인천(계양)이 아니라 시외
   if(!bk||bd>GEO_AREA_KM)return {k:'out',sp:null,d:bd};
   let sp=null,sd=1e9;
   ((N[bk]&&N[bk].spots)||[]).forEach(s=>{const p=SPOT_LL[s];if(!p)return;const d=hav([lat,lng],p);if(d<sd){sd=d;sp=s}});
