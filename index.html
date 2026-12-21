@@ -1205,11 +1205,14 @@ function hotBub(i){
 // 🔥 지금 핫한 곳 — 지금 시간대 수요만 보고 고른 인천 스팟 10곳. 말풍선을 누르면 🧭 안내 버튼 하나로 이어져요.
 function cardsHtml(){
   const list=hotSpots(10);
+  const o=recOrigin((from&&N[from])?from:null,fromSpot);
+  // 가까운 순 (2026-12-21) — 핫함은 말풍선 색으로 보이니까 가까운 곳부터. 연말 행사는 그날 맨 앞 그대로
+  if(o){const kd=x=>{const k=spotKm(o,x.sp);return k==null?1e9:k};
+    list.sort((a,b)=>(b.ev?1:0)-(a.ev?1:0)||(a.ev?0:(kd(a)-kd(b)||b.d-a.d)));}   // 행사끼리는 원래 순서(종료 시각) 그대로
   HOT10=list;
   if(HOTP&&!list.some(x=>x.sp===HOTP))HOTP=null;
-  const o=recOrigin((from&&N[from])?from:null,fromSpot);
   const evN=list.filter(x=>x.ev).length;
-  const head=`<div class="nrhead">🔥 지금 핫한 곳 <small>${slotName()} 기준${evN?' 연말 행사 '+evN+'곳 포함':''} 인천 스팟 수요 상위 ${list.length}곳 · 한 동네 2곳까지 · 말풍선을 누르면 안내로 이어져요</small></div>`;
+  const head=`<div class="nrhead">🔥 지금 핫한 곳 <small>${slotName()} 기준${evN?' 연말 행사 '+evN+'곳 포함':''} 인천 스팟 수요 상위 ${list.length}곳 · 가까운 순 · 한 동네 2곳까지 · 말풍선을 누르면 안내로 이어져요</small></div>`;
   if(!list.length)return `<div class="nrbx">`+head+`<div class="nrtip" style="border:0;background:transparent;padding:6px 2px">핫한 곳을 못 찾았어요. 위 지도에서 지역을 눌러 주세요.</div></div>`;
   let out=`<div class="nrbx">`+head+`<div class="bubs">`+list.map((x,i)=>bubHtml(x,i,o?spotMins(o,x.sp):null)).join('')+`</div>`;
   const pick=HOTP?list.filter(x=>x.sp===HOTP)[0]:null;
@@ -2019,7 +2022,9 @@ const HUBS=[
  ['광명 KTX',37.4163,126.8845],['광명 철산',37.4794,126.8689],
  ['시흥 은계·신천',37.4390,126.7868],['시흥 배곧',37.3724,126.7273],['시흥 정왕·시화',37.3430,126.7340],['안산 중앙',37.3166,126.8383],
  ['안양 평촌',37.3943,126.9568],['수원역',37.2660,127.0010],['판교',37.3947,127.1112],
- ['고양 화정·원당',37.6374,126.8347],['일산 킨텍스',37.6694,126.7458],['파주 운정',37.7167,126.7437]
+ ['고양 화정·원당',37.6374,126.8347],['일산 킨텍스',37.6694,126.7458],['파주 운정',37.7167,126.7437],
+ // 2026-12-21 추가 — 기존 번호(HUBS_OLD·index)가 밀리지 않게 맨 뒤에만 붙여요 (좌표: Kakao Map 지하철역·상권 실제 좌표)
+ ['서울 건대·성수',37.5404,127.0692],['서울 이태원',37.5345,126.9943]
 ];
 // 예전 화면은 거점을 번호(0~20)로 저장했어요 — 그 번호를 이름으로 옮길 때 쓰는 옛 순서
 const HUBS_OLD=['서울 강남','서울 역삼·선릉','서울 홍대·마포','서울 영등포','서울역','서울 구로·가산','서울 강서·마곡','김포공항','김포 풍무·사우','김포 장기·운양','부천 상동·중동','부천역','광명 KTX','시흥 배곧','시흥 정왕·시화','안산 중앙','안양 평촌','수원역','판교','일산 킨텍스','파주 운정'];
@@ -2188,6 +2193,16 @@ const HUB_SPOTS={
   ['야당역',37.713784,126.761638,'운정3동 상권'],
   ['홈플러스 운정점',37.729578,126.736744,'홈플러스 앞'],
  ],
+ '서울 건대·성수':[
+  ['건대입구역 2번출구',37.540154,127.070459,'건대 먹자골목 입구'],
+  ['건대 먹자골목',37.541914,127.070476,'화양동 먹자골목·클럽'],
+  ['성수역 3번출구',37.544215,127.056838,'연무장길·카페거리'],
+ ],
+ '서울 이태원':[
+  ['이태원역 1번출구',37.534588,126.993641,'세계음식거리·클럽 입구'],
+  ['이태원역 2번출구',37.534633,126.994309,'이태원로 바·상점가'],
+  ['녹사평역 2번출구',37.535642,126.986638,'경리단길 입구'],
+ ],
 };
 
 // ---- 🚕 시외 거점 주변 대기 스팟: 거점을 고르면 그 주변에서 실제로 손님을 태우는 자리를 칩으로 ----
@@ -2234,7 +2249,7 @@ const DEST_FAR_KM=45;    // 자동으로 거점을 찾을 때 이보다 먼 곳�
 // 🧭 시외 거점 시간대별 수요 등급 (2026-12-20) — 승열님 "추천이 약하다"로 경제성(beMin)만이 아니라
 //  그 시간대에 손님이 실제로 서는 정도를 함께 봐요. [🌙 밤 18~24, 🌌 새벽 00~06, 근거 한 줄]
 const CX_TIER={
- '서울 강남':['상','중','클럽·유흥·역 상권'],
+ '서울 강남':['상','상','클럽·유흥·신논현 상권'],
  '서울 역삼·선릉':['중','중','오피스·테헤란로 유흥'],
  '서울 잠실':['상','중','롯데월드타워·먹자골목'],
  '서울 고속터미널':['중','중','경부선 터미널·환승'],
@@ -2248,7 +2263,7 @@ const CX_TIER={
  '서울 용산':['중','중','KTX·용리단길·삼각지 상권'],
  '서울 구로·가산':['중','하','IT단지 야근 수요'],
  '서울 강서·마곡':['중','하','마곡지구 야근 수요'],
- '김포공항':['상','상','국내선·국제선 24시간'],
+ '김포공항':['상','하','국내선·국제선 (23~06시 통금)'],
  '김포 풍무·사우':['중','하','김포시청·사우 상권'],
  '김포 장기·운양':['하','하','주거·역 상가'],
  '김포 구래·마산':['하','하','주거 상권'],
@@ -2267,7 +2282,9 @@ const CX_TIER={
  '판교':['중','하','테크노밸리 야근'],
  '고양 화정·원당':['중','하','화정 로데오·상권'],
  '일산 킨텍스':['중','중','전시장·클럽·먹자 상권'],
- '파주 운정':['하','하','GTX-A·주거 상권']
+ '파주 운정':['하','하','GTX-A·주거 상권'],
+ '서울 건대·성수':['상','상','건대 먹자골목·성수 상권'],
+ '서울 이태원':['상','상','클럽·바·외국인 상권']
 };
 const CX_TIER_BONUS={'상':10,'중':3,'하':-6};
 const CX_TIER_LABEL={'상':'🔥 수요 상','중':'🟡 수요 중','하':'⚪ 수요 하'};
@@ -2353,7 +2370,7 @@ function cxJudgePlan(){
     inside:!!inside,backWord:inside?'인천 영업':'빈차 복귀'};
   if(d&&inside)   // 목적지가 이미 인천 — 복귀할 곳이 없어요. 그 권역 스팟 한 곳으로.
     return Object.assign(base,{mode:'in',area:N[A.k].n,dest:{nm:back.nm,ll:back.ll,km:backKm,min:cxMinOf(backKm)}});
-  // ② 시외 영업 거점 — 직접 고른 거점, 또는 자동(45km 안 가까운 8곳 중 경제성+수요 등급이 가장 좋은 곳)
+  // ② 시외 영업 거점 — 직접 고른 거점, 또는 자동(45km 안 가까운 8곳 중 가장 가까운 곳 · 수요 등급은 색 배지로만 보여요)
   const picked=hubBy((document.getElementById('cxHub')||{}).value);
   const pre=cxPreStart()&&!d&&L.in==='in';
   const near=picked?[picked]:HUBS.map(h=>({h:h,km:cxKm(ref,[h[1],h[2]])})).sort((a,b)=>a.km-b.km).slice(0,8).map(x=>x.h);
@@ -2369,8 +2386,8 @@ function cxJudgePlan(){
       waitLimitMin:beMin>=10?cxWaitLim(beMin):null,
       retKm:rb.km,retMin:cxMinOf(rb.km),retNm:rb.nm||'',pre:pre});
   });
-  // 경제성(beMin) + 수요 등급 가점(score) 순 — 같으면 경제성, 그다음 가까운 순
-  works.sort((a,b)=>b.score-a.score||b.beMin-a.beMin||a.km-b.km);
+  // 가까운 순 (2026-12-21) — 수요 등급(핫플)은 색 배지로 바로 보이니까 거리부터. 같으면 경제성(beMin) 순
+  works.sort((a,b)=>a.km-b.km||b.beMin-a.beMin);
   const W=works[0]||null;
   if(!W)return Object.assign(base,{work:null,pick:'back',pickAuto:'back'});
   // 도착지는 그 거점의 '손님이 서는 스팟' 하나 — 거점 이름표가 아니라 바로 안내할 수 있는 자리로
@@ -2487,7 +2504,7 @@ function cxResHtml(P){
     +`</div>`;
 }
 function cxDestIndex(){
-  // 거점 34곳의 주변 스팟 + 거점 이름 + 먼 도시 16곳 (스팟이 1곳뿐이고 거점과 500m 안이면 거점 1줄만 표시)
+  // 거점 36곳의 주변 스팟 + 거점 이름 + 먼 도시 16곳 (스팟이 1곳뿐이고 거점과 500m 안이면 거점 1줄만 표시)
   const out=[];
   HUBS.forEach(h=>{
     const sps=hubSpotList(h)||[];
@@ -2625,7 +2642,7 @@ function cxHubInit(){
   const c=st.calc=st.calc||{};
   // 없어진 칸의 예전 저장값 정리 (고른 스팟·복귀지 선택·자동 거점·자동 거리/요금)
   ['sp','destSel','hubAuto','sel','ref','km','cb'].forEach(k=>{if(k in c)delete c[k]});
-  sel.innerHTML='<option value="">자동 (가까운/유리한 거점)</option>'+HUBS.map(h=>`<option value="${h[0]}">${h[0]}</option>`).join('');
+  sel.innerHTML='<option value="">자동 (가까운 순)</option>'+HUBS.map(h=>`<option value="${h[0]}">${h[0]}</option>`).join('');
   const f=cxFpGet();
   const pb=document.getElementById('fpBase'),pk=document.getElementById('fpBaseKm'),pp=document.getElementById('fpPer'),po=document.getElementById('fpOut');
   if(pb)pb.value=f.base;if(pk)pk.value=f.baseKm;if(pp)pp.value=f.per;if(po)po.checked=f.out;
@@ -2637,6 +2654,19 @@ function cxHubInit(){
   if(km&&c.kmVal!=null)km.value=c.kmVal;
   if(cb&&c.cbVal!=null)cb.value=c.cbVal;
   save();
+}
+// 시외 영업 거점 목록 — 내가 가는 지역(없으면 📍 내 위치) 기준 가까운 순으로 다시 늘어놓아요 (2026-12-21)
+//  목록만 바꾸고 고른 값(c.hub)은 그대로 둬요. 기준 위치가 없으면 원래 순서 그대로.
+let cxHubOrdKey='';
+function cxHubFill(ref){
+  const sel=document.getElementById('cxHub');if(!sel)return;
+  const rows=ref?HUBS.map(h=>({h:h,km:cxKm(ref,[h[1],h[2]])})).sort((a,b)=>a.km-b.km||(a.h[0]<b.h[0]?-1:a.h[0]>b.h[0]?1:0)):HUBS.map(h=>({h:h,km:null}));
+  const key=rows.map(x=>x.h[0]+(x.km==null?'':':'+x.km)).join('|');
+  if(key===cxHubOrdKey)return;
+  cxHubOrdKey=key;
+  const cur=sel.value;
+  sel.innerHTML='<option value="">자동 (가까운 순)</option>'+rows.map(x=>`<option value="${x.h[0]}">${x.h[0]}${x.km==null?'':' · '+r1(x.km)+'km'}</option>`).join('');
+  sel.value=cur;if(sel.value!==cur)sel.value='';
 }
 
 // ---- 근무 달력 백업(taxi-cal)으로 요일·시간대별 인천 시간당 수입 자동 기입 ----
@@ -2810,6 +2840,8 @@ function cxModePaint(){
 function cxCalc(noSave){
   const box=document.getElementById('cxRes');if(!box)return;
   cxWherePaint();cxModePaint();cxRngPaint();
+  const c0=st.calc||{},d0=(c0.dest&&isFinite(c0.dest.lat)&&isFinite(c0.dest.lng))?c0.dest:null,L0=cxLoc();
+  cxHubFill(d0?[d0.lat,d0.lng]:L0.ll);   // 거점 목록은 내가 가는 지역/내 위치 기준 가까운 순
   const P=cxJudgePlan(),c=st.calc||{};
   box.innerHTML=(c.judged&&c.judged===cxSig())?cxResHtml(P):cxIdleHtml();
   cxSyncFields(P);
