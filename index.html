@@ -1212,7 +1212,7 @@ function cardsHtml(){
   HOT10=list;
   if(HOTP&&!list.some(x=>x.sp===HOTP))HOTP=null;
   const evN=list.filter(x=>x.ev).length;
-  const head=`<div class="nrhead">🔥 지금 핫한 곳 <small>${slotName()} 기준${evN?' 연말 행사 '+evN+'곳 포함':''} 인천 스팟 수요 상위 ${list.length}곳 · 가까운 순 · 한 동네 2곳까지 · 말풍선을 누르면 안내로 이어져요</small></div>`;
+  const head=`<div class="nrhead">🔥 지금 핫한 곳 <small>${slotName()} 기준${evN?' 연말 행사 '+evN+'곳 포함':''} 인천 스팟 수요 상위 ${list.length}곳${o?' · 가까운 순':''} · 한 동네 2곳까지 · 말풍선을 누르면 안내로 이어져요</small></div>`;
   if(!list.length)return `<div class="nrbx">`+head+`<div class="nrtip" style="border:0;background:transparent;padding:6px 2px">핫한 곳을 못 찾았어요. 위 지도에서 지역을 눌러 주세요.</div></div>`;
   let out=`<div class="nrbx">`+head+`<div class="bubs">`+list.map((x,i)=>bubHtml(x,i,o?spotMins(o,x.sp):null)).join('')+`</div>`;
   const pick=HOTP?list.filter(x=>x.sp===HOTP)[0]:null;
