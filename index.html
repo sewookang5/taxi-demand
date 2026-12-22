@@ -703,7 +703,7 @@
 }.toast.on{ opacity: 1; }
 
 .rp-c.wide{ grid-column: 1 / -1; }.rp-c.ex .rp-n{ color: var(--over); }.rp-c.un .rp-n{ color: var(--under); }
-.syncbar{ display:flex; align-items:center; justify-content:flex-start; gap:10px; flex-wrap:wrap; margin-bottom:16px; }.syncbar .pill{ padding:0 14px; font-weight:700; }.syncbar .pill:disabled{ opacity:.5; cursor:not-allowed; }.syncinfo{ font-size:12px; color:var(--ink-2); }.qf.syncq input{ text-align:left; font-family:var(--font-num); font-size:12px; }
+.syncinfo{ margin:0; font-size:12px; color:var(--ink-2); text-align:center; }.syncinfo:empty{ display:none; }.qf.syncq input{ text-align:left; font-family:var(--font-num); font-size:12px; }.bk button:disabled{ opacity:.5; cursor:not-allowed; }.bk-links{ display:flex; align-items:center; flex-wrap:wrap; gap:0 4px; font-size:12px; color:var(--ink-2); }.bk-links button{ min-height:36px; padding:0 6px; border:0; background:none; color:var(--ink-2); font:inherit; font-size:12px; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }.bk-links button:active{ color:var(--ink); }
 [hidden]{display:none!important}
 :host{--bg:#0f1720;--surface:#18222e;--surface-2:#101a24;--ink:#e8eef5;--ink-2:#8fa3b8;--line:#2a3a4b;--off:#22323f;--over:#4cd08a;--over-bg:#16301f;--under:#ff8a85;--under-bg:#3a1b1b;--late:#a9b4ff;--late-bg:#242c52;--sun:#ff8a85;--sat:#86aef0;--font-body:-apple-system,"Noto Sans KR",sans-serif;--font-num:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;display:block;padding:0;background:transparent;color-scheme:dark;font-family:var(--font-body);font-size:14px;line-height:1.5;color:var(--ink)}
 </style><main class="wrap">
@@ -750,6 +750,21 @@
           <label for="c-syncUrl">☁️ 동기화 주소 (이 기기에만 저장)</label>
           <input id="c-syncUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec?key=…">
         </div>
+        <div class="bk-links">
+          <span>파일 백업:</span>
+          <button type="button" id="c-bkSave">저장</button>
+          <span aria-hidden="true">·</span>
+          <button type="button" id="c-bkLoad">불러오기</button>
+        </div>
+        <input type="file" id="c-bkFile" accept=".json,application/json" hidden>
+        <div class="lc" id="c-bkConfirm" hidden>
+          <p id="c-bkAsk"></p>
+          <div>
+            <button type="button" id="c-bkYes">불러오기</button>
+            <button type="button" id="c-bkNo">취소</button>
+          </div>
+        </div>
+        <p class="msg" id="c-bkMsg" role="status"></p>
       </div>
     </details>
   </section>
@@ -897,31 +912,17 @@
     <p class="rp-hint">저장된 <b>모든 달</b><span id="c-wdMonths"></span>의 기록을 요일별로 합산했어요. 일평균은 그 요일에 매출을 입력한 날 기준이고, 옆의 <b>시간당</b>은 그 요일 전체의 총매출 ÷ 총근무시간이에요. 🌙 밤 칸은 18시 이전 근무도 밤(18~24) 칸에 함께 넣고, 🌌 새벽 칸은 자정을 넘긴 운행을 그 시각의 실제 날짜 요일로 담아요.</p>
   </section>
 
-  <section class="panel" aria-labelledby="c-bkTitle">
-    <h2 id="c-bkTitle" style="font-size:16px">데이터 보관</h2>
-    <p class="msg">기록을 파일로 저장해 두었다가, 필요할 때 다시 올려서 복원할 수 있어요.</p>
+  <section class="panel" aria-labelledby="c-syncTitle">
+    <h2 id="c-syncTitle" style="font-size:16px">데이터 동기화</h2>
+    <p class="msg">이 기기 기록을 구글 시트로 올리거나, 시트 기록을 받아와요.</p>
     <div class="bk">
-      <button type="button" id="c-bkSave">데이터 저장<small>파일로 내려받기</small></button>
-      <button type="button" id="c-bkLoad">데이터 불러오기<small>저장한 파일 올리기</small></button>
+      <button type="button" id="c-syncUpBtn">⬆️ 업로드<small>시트로 올리기</small></button>
+      <button type="button" id="c-syncDownBtn">⬇️ 다운로드<small>시트에서 받기</small></button>
     </div>
-    <input type="file" id="c-bkFile" accept=".json,application/json" hidden>
-    <div class="lc" id="c-bkConfirm" hidden>
-      <p id="c-bkAsk"></p>
-      <div>
-        <button type="button" id="c-bkYes">불러오기</button>
-        <button type="button" id="c-bkNo">취소</button>
-      </div>
-    </div>
-    <p class="msg" id="c-bkMsg" role="status"></p>
+    <p class="syncinfo" id="c-syncInfo" role="status"></p>
   </section>
 
   <p class="status" id="c-status" role="status">불러오는 중…</p>
-
-  <div class="bar syncbar">
-    <button type="button" class="pill" id="c-syncUpBtn">⬆️ 업로드</button>
-    <button type="button" class="pill" id="c-syncDownBtn">⬇️ 다운로드</button>
-    <span class="syncinfo" id="c-syncInfo" role="status"></span>
-  </div>
 </main>
 
 <div class="toast" id="c-toast" role="status"></div></template>
