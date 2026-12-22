@@ -703,7 +703,7 @@
 }.toast.on{ opacity: 1; }
 
 .rp-c.wide{ grid-column: 1 / -1; }.rp-c.ex .rp-n{ color: var(--over); }.rp-c.un .rp-n{ color: var(--under); }
-.syncbar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px; }.syncbar .pill{ padding:0 14px; font-weight:700; }.syncinfo{ font-size:12px; color:var(--ink-2); }.qf.syncq input{ text-align:left; font-family:var(--font-num); font-size:12px; }
+.syncbar{ display:flex; align-items:center; justify-content:flex-start; gap:10px; flex-wrap:wrap; margin-bottom:16px; }.syncbar .pill{ padding:0 14px; font-weight:700; }.syncbar .pill:disabled{ opacity:.5; cursor:not-allowed; }.syncinfo{ font-size:12px; color:var(--ink-2); }.qf.syncq input{ text-align:left; font-family:var(--font-num); font-size:12px; }
 [hidden]{display:none!important}
 :host{--bg:#0f1720;--surface:#18222e;--surface-2:#101a24;--ink:#e8eef5;--ink-2:#8fa3b8;--line:#2a3a4b;--off:#22323f;--over:#4cd08a;--over-bg:#16301f;--under:#ff8a85;--under-bg:#3a1b1b;--late:#a9b4ff;--late-bg:#242c52;--sun:#ff8a85;--sat:#86aef0;--font-body:-apple-system,"Noto Sans KR",sans-serif;--font-num:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;display:block;padding:0;background:transparent;color-scheme:dark;font-family:var(--font-body);font-size:14px;line-height:1.5;color:var(--ink)}
 </style><main class="wrap">
@@ -918,7 +918,8 @@
   <p class="status" id="c-status" role="status">불러오는 중…</p>
 
   <div class="bar syncbar">
-    <button type="button" class="pill" id="c-syncBtn">☁️ 동기화</button>
+    <button type="button" class="pill" id="c-syncUpBtn">⬆️ 업로드</button>
+    <button type="button" class="pill" id="c-syncDownBtn">⬇️ 다운로드</button>
     <span class="syncinfo" id="c-syncInfo" role="status"></span>
   </div>
 </main>
@@ -3673,8 +3674,9 @@ render();
 
   /* ---------- ☁️ 기기 간 동기화 (Google Apps Script 웹앱 + 구글 시트) ----------
      - 동기화 주소(비밀 key 포함)는 이 기기 localStorage 에만 있어요. 소스에는 넣지 않아요.
-     - 날짜 기록이 바뀌면 그 시각을 taxi-sync:meta 에 남기고, 같은 ym+날짜는 updated_at 이 더 최신인 쪽이 이겨요.
-     - 지운 날은 data:null 로 남겨서 다른 기기에서도 지워져요. */
+     - ⬆️ 업로드: 이 기기의 모든 기록을 새 시각(updated_at)으로 시트에 덮어써요(GET 없음).
+     - ⬇️ 다운로드: 시트 기록을 시각 비교 없이 이 기기에 그대로 반영해요(POST 없음). 시트에 없는 날짜는 로컬에 남아요.
+     - 날짜 기록이 바뀌면 그 시각을 taxi-sync:meta 에 남기고, 지운 날은 data:null 로 남겨서 다른 기기에서도 지워져요. */
   var SY_URL = 'taxi-sync:url', SY_META = 'taxi-sync:meta', SY_LAST = 'taxi-sync:last', SY_DEV = 'taxi-sync:device', SY_SET = 'taxi-sync:set';
   var syncBusy = false;
   function syGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
@@ -3693,12 +3695,6 @@ render();
       sySet(SY_DEV, id);
     }
     return id;
-  }
-  function syFilled(data) {
-    if (!data || typeof data !== 'object') return false;
-    if (data.s != null || data.x) return true;
-    if (Array.isArray(data.tm)) for (var i = 0; i < data.tm.length; i++) { var x = data.tm[i]; if (x && (x.st != null || x.s != null)) return true; }
-    return false;
   }
   /* 이 달 기록을 저장할 때: 저장 전(lsGet)과 달라진 날에 그 시각을 찍어요 */
   function syStamp(k) {
@@ -3766,33 +3762,6 @@ render();
     }
     out[syKey('_settings', 0)] = { ym: '_settings', date: 0, updated_at: meta[syKey('_settings', 0)] || '', device: dev, data: { quota: quota, base: base } };
     return out;
-  }
-  /* 서버 기록과 병합: 같은 ym+date 는 updated_at 이 최신인 쪽. 이 기기에서 처음 동기화하는 날(시각 없음)은
-     서버에 기록이 있어도 이 기기에만 매출·시간이 입력돼 있고 서버 쪽이 비어 있으면 내 것을 살려요. */
-  function syMerge(local, server) {
-    var all = {}, k, i;
-    for (k in local) all[k] = local[k];
-    for (i = 0; i < server.length; i++) {
-      var r = server[i];
-      if (!r || !r.ym) continue;
-      var key = syKey(r.ym, +r.date);
-      var sr = { ym: r.ym, date: +r.date, updated_at: String(r.updated_at || ''), device: r.device || '', data: (r.data === undefined ? null : r.data) };
-      var cur = all[key];
-      if (!cur) { all[key] = sr; continue; }
-      var lu = String(cur.updated_at || ''), su = sr.updated_at;
-      if (!lu) {
-        if (syFilled(cur.data) && !syFilled(sr.data)) continue;
-        all[key] = sr;
-      } else if (su > lu) {
-        all[key] = sr;
-      }
-    }
-    var now = new Date().toISOString(), dev = syDevice();
-    for (k in all) {
-      if (!all[k].updated_at) all[k].updated_at = now;
-      if (!all[k].device) all[k].device = dev;
-    }
-    return all;
   }
   /* 병합 결과를 이 기기 저장소와 화면에 반영 */
   function syApply(merged) {
@@ -3876,46 +3845,84 @@ render();
       try { inp.focus(); } catch (e) {}
     }
   }
-  function sySync() {
-    if (syncBusy) return;
+  function sySetBusy(b) {
+    syncBusy = b;
+    var up = $('syncUpBtn'), dn = $('syncDownBtn');
+    if (up) up.disabled = b;
+    if (dn) dn.disabled = b;
+    syRenderInfo();
+  }
+  function syPrepare() {
     var url = syUrl();
-    if (!url) { toast('⚙️ 설정에서 ☁️ 동기화 주소를 먼저 넣어 주세요'); syOpenUrl(); return; }
+    if (!url) { toast('⚙️ 설정에서 ☁️ 동기화 주소를 먼저 넣어 주세요'); syOpenUrl(); return null; }
     var token = syToken(url);
-    if (!token) { toast('동기화 주소에 ?key=… 가 빠졌어요'); syOpenUrl(); return; }
+    if (!token) { toast('동기화 주소에 ?key=… 가 빠졌어요'); syOpenUrl(); return null; }
     if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; save(key()); }
     if (quotaTimer) { clearTimeout(quotaTimer); quotaTimer = null; saveQuota(); }
-    syncBusy = true;
-    var btn = $('syncBtn'); if (btn) btn.disabled = true;
-    syRenderInfo();
-    fetch(url, { method: 'GET', cache: 'no-store' }).then(function (res) {
+    return { url: url, token: token };
+  }
+  function syFail(e) {
+    sySetBusy(false);
+    var msg = (e && e.message) || '';
+    if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) msg = '인터넷·주소 확인';
+    var el = $('syncInfo'); if (el) el.textContent = '⚠️ 동기화 실패 — ' + msg;
+    toast('⚠️ 동기화하지 못했어요');
+  }
+  /* ⬆️ 업로드: 이 기기의 모든 기록을 지금 시각으로 다시 찍어 시트에 덮어써요. 서버 GET 은 하지 않아요. */
+  function syUpload() {
+    if (syncBusy) return;
+    var cfg = syPrepare();
+    if (!cfg) return;
+    sySetBusy(true);
+    var now = new Date().toISOString(), dev = syDevice(), recs = syLocalRecords(), keys = [], k;
+    for (k in recs) { recs[k].updated_at = now; recs[k].device = dev; keys.push(k); }
+    var out = syOut(recs);
+    fetch(cfg.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ key: cfg.token, records: out })
+    }).then(function (res) {
+      if (!res.ok) throw new Error('업로드 ' + res.status);
+      return res.json();
+    }).then(function (j) {
+      if (!j || j.ok !== true) throw new Error(j && j.error === 'forbidden' ? '주소의 key 가 맞지 않아요' : '업로드 실패');
+      var meta = syMeta();
+      for (var i = 0; i < keys.length; i++) { if (!meta[keys[i]] || meta[keys[i]] < now) meta[keys[i]] = now; }
+      syMetaSet(meta);
+      sySet(SY_LAST, new Date().toISOString());
+      sySetBusy(false);
+      toast('⬆️ 업로드 완료 · ' + out.length + '개 기록');
+    }).catch(syFail);
+  }
+  /* ⬇️ 다운로드: 시트 기록을 시각 비교 없이 이 기기에 그대로 반영해요. POST 는 하지 않아요. */
+  function syDownload() {
+    if (syncBusy) return;
+    var cfg = syPrepare();
+    if (!cfg) return;
+    sySetBusy(true);
+    fetch(cfg.url, { method: 'GET', cache: 'no-store' }).then(function (res) {
       if (!res.ok) throw new Error('서버 ' + res.status);
       return res.json();
     }).then(function (data) {
       if (!data || data.ok !== true) throw new Error(data && data.error === 'forbidden' ? '주소의 key 가 맞지 않아요' : '서버 오류');
       var server = Array.isArray(data.records) ? data.records : [];
-      var merged = syMerge(syLocalRecords(), server);
-      syApply(merged);
-      var out = syOut(merged);
-      return fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ key: token, records: out })
-      }).then(function (res2) {
-        if (!res2.ok) throw new Error('업로드 ' + res2.status);
-        return res2.json();
-      }).then(function (j2) {
-        if (!j2 || j2.ok !== true) throw new Error('업로드 실패');
-        sySet(SY_LAST, new Date().toISOString());
-        syncBusy = false; if (btn) btn.disabled = false; syRenderInfo();
-        toast('☁️ 동기화 완료 · ' + out.length + '개 기록');
-      });
-    }).catch(function (e) {
-      syncBusy = false; if (btn) btn.disabled = false;
-      var msg = (e && e.message) || '';
-      if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) msg = '인터넷·주소 확인';
-      var el = $('syncInfo'); if (el) el.textContent = '⚠️ 동기화 실패 — ' + msg;
-      toast('⚠️ 동기화하지 못했어요');
-    });
+      var all = syLocalRecords(), n = 0;
+      for (var i = 0; i < server.length; i++) {
+        var r = server[i];
+        if (!r || !r.ym) continue;
+        all[syKey(r.ym, +r.date)] = { ym: r.ym, date: +r.date, updated_at: String(r.updated_at || ''), device: r.device || '', data: (r.data === undefined ? null : r.data) };
+        n++;
+      }
+      var now = new Date().toISOString(), dev = syDevice();
+      for (var k in all) {
+        if (!all[k].updated_at) all[k].updated_at = now;
+        if (!all[k].device) all[k].device = dev;
+      }
+      syApply(all);
+      sySet(SY_LAST, new Date().toISOString());
+      sySetBusy(false);
+      toast('⬇️ 다운로드 완료 · ' + n + '개 기록');
+    }).catch(syFail);
   }
   function syInit() {
     var inp = $('syncUrl');
@@ -3928,8 +3935,9 @@ render();
         toast(v ? '동기화 주소를 이 기기에 저장했어요' : '동기화 주소를 지웠어요');
       });
     }
-    var btn = $('syncBtn');
-    if (btn) btn.addEventListener('click', sySync);
+    var up = $('syncUpBtn'), dn = $('syncDownBtn');
+    if (up) up.addEventListener('click', syUpload);
+    if (dn) dn.addEventListener('click', syDownload);
     syRenderInfo();
   }
   syInit();
