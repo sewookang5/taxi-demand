@@ -41,10 +41,21 @@
   .empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:26px 16px;text-align:center;color:var(--sub);font-size:13.5px;line-height:1.6}
   .empty b{display:block;color:var(--tx);font-size:15px;margin-bottom:4px}
   .empty a{display:inline-block;margin-top:10px;color:#07210f;background:var(--g);font-weight:700;text-decoration:none;border-radius:9px;padding:9px 14px;font-size:13.5px}
-  .util{display:flex;align-items:center;gap:10px;margin-top:14px}
-  #csvBtn{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:10px;padding:11px 13px;font-size:13.5px;font-weight:700;font-family:inherit;white-space:nowrap}
-  #csvBtn:disabled{opacity:.4}
-  #csvBtn:active{border-color:var(--ac)}
+  .sync{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .sync h2{margin:0;font-size:16px;font-weight:700}
+  .sync .msg{margin:0;font-size:14px;color:var(--sub)}
+  .bk{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .bk button{min-height:56px;padding:6px;border-radius:12px;border:1.5px solid var(--line);background:#101a24;color:var(--tx);font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  .bk button small{font-size:12px;font-weight:400;color:var(--sub)}
+  .bk button:disabled{opacity:.5;cursor:not-allowed}
+  .bk button:active:not(:disabled){border-color:var(--ac)}
+  .syncinfo{margin:0;font-size:12px;color:var(--sub);text-align:center;min-height:16px}
+  .urlrow{display:flex;flex-direction:column;gap:4px}
+  .urlrow[hidden],.urledit[hidden]{display:none}
+  .urlrow label{font-size:12px;color:var(--sub)}
+  .urlrow input{width:100%;min-height:40px;border-radius:10px;border:1px solid var(--line);background:#101a24;color:var(--tx);padding:8px 10px;font-size:12px;font-family:ui-monospace,Menlo,monospace}
+  .urlrow input:focus{outline:none;border-color:var(--ac)}
+  .urledit{align-self:flex-start;min-height:32px;padding:0 2px;border:0;background:none;color:var(--sub);font:inherit;font-size:12px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
   .note{font-size:10.5px;color:var(--sub);line-height:1.55;margin:0;word-break:keep-all}
   .toast{position:fixed;left:12px;right:12px;top:10px;z-index:2500;display:none;background:#16301f;border:1px solid var(--g);color:var(--tx);border-radius:10px;padding:10px 12px;font-size:14px;max-width:496px;margin:0 auto}
 </style>
@@ -56,16 +67,32 @@
 </header>
 <section class="sum" id="sum" aria-label="요약"></section>
 <section id="list" aria-live="polite"></section>
-<div class="util">
-  <button type="button" id="csvBtn">⬇️ CSV 다운로드</button>
-  <p class="note">기록은 이 기기의 브라우저 저장소에만 있어요. 예상 요금은 인천 중형 기준(4,800원/1.6km · 135m·33초당 100원 · 심야 22~23시 20%, 23~02시 40%, 02~04시 20% · 시계외 30%·통행료 별도).</p>
-</div>
+
+<section class="sync" id="syncPanel" aria-labelledby="syncTitle">
+  <h2 id="syncTitle">데이터 동기화</h2>
+  <p class="msg">이 기기 운행 기록을 구글 시트로 올리거나, 시트 기록을 받아와요.</p>
+  <div class="bk">
+    <button type="button" id="syncUpBtn">⬆️ 업로드<small>시트로 올리기</small></button>
+    <button type="button" id="syncDownBtn">⬇️ 다운로드<small>시트에서 받기</small></button>
+  </div>
+  <p class="syncinfo" id="syncInfo" role="status"></p>
+  <div class="urlrow" id="syncUrlRow" hidden>
+    <label for="syncUrl">☁️ 동기화 주소 (이 기기에만 저장)</label>
+    <input id="syncUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec?key=…">
+  </div>
+  <button type="button" class="urledit" id="syncUrlEdit" hidden>동기화 주소 바꾸기</button>
+  <p class="note">기록은 이 기기의 브라우저 저장소에 쌓이고, 위 버튼으로 구글 시트에 올리거나 받아 다른 기기와 맞춰요. 예상 요금은 인천 중형 기준(4,800원/1.6km · 135m·33초당 100원 · 심야 22~23시 20%, 23~02시 40%, 02~04시 20% · 시계외 30%·통행료 별도).</p>
+</section>
 <div class="toast" id="toast" role="status"></div>
 <script>
-/* 🧾 운행 기록 — 지도 화면(index.html)의 🚕 탑승 버튼이 localStorage('taxi-trip-history')에 쌓은 기록을 그대로 읽어요 */
+/* 🧾 운행 기록 — 지도 화면(index.html)의 🚕 탑승 버튼이 localStorage('taxi-trip-history')에 쌓은 기록을 그대로 읽어요.
+   ☁️ 데이터 동기화는 달력 탭(index.html)과 같은 구글 시트·같은 Apps Script 웹앱을 써요.
+   동기화 주소(localStorage['taxi-sync:url'])는 달력 탭에서 저장한 것을 그대로 공유하고, 이 파일에는 넣지 않아요. */
 (function(){
-  var HK='taxi-trip-history',WD=['일','월','화','수','목','금','토'];
-  var sl=[];
+  var HK='taxi-trip-history',DEL='taxi-trip-deleted',WD=['일','월','화','수','목','금','토'];
+  var SY_URL='taxi-sync:url',SY_LAST='taxi-sync:trips:last',SY_DEV='taxi-sync:device';
+  var KEEP=500;
+  var sl=[],syncBusy=false;
   function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
   function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
   function pad(n){return (n<10?'0':'')+n}
@@ -84,7 +111,13 @@
   function coord(lat,lng){return (+lat).toFixed(4)+', '+(+lng).toFixed(4)}
 
   function load(){
-    var h=lsGet(HK);sl=(Array.isArray(h)?h:[]).filter(function(r){return r&&r.startTime}).sort(function(a,b){return (b.startTime||0)-(a.startTime||0)});
+    var h=lsGet(HK);if(!Array.isArray(h))h=[];
+    var fixed=false;
+    h.forEach(function(r){   /* 아주 예전 기록에 id 가 없으면 만들어 둬요(업로드·삭제에 필요) */
+      if(r&&r.startTime&&!r.id){r.id='t'+Math.round(r.startTime).toString(36)+Math.floor(Math.random()*46656).toString(36);fixed=true}
+    });
+    if(fixed)lsSet(HK,h);
+    sl=h.filter(function(r){return r&&r.startTime}).sort(function(a,b){return (b.startTime||0)-(a.startTime||0)});
   }
   function renderSum(){
     var n=sl.length,fare=0,km=0;
@@ -122,39 +155,212 @@
         +'</article>';
     }).join('');
   }
-  function render(){renderSum();renderList();var c=document.getElementById('csvBtn');if(c)c.disabled=!sl.length}
+  function render(){renderSum();renderList()}
+
+  /* ---------- 🗑 삭제 무덤 ---------- */
+  function delGet(){
+    var o=lsGet(DEL);
+    if(Array.isArray(o)){var m={};o.forEach(function(id){if(id)m[String(id)]=''});return m}
+    return (o&&typeof o==='object')?o:{};
+  }
+  function delSet(o){lsSet(DEL,o)}
+  function addTomb(id,ts){
+    if(!id)return;
+    var o=delGet();o[String(id)]=ts||new Date().toISOString();
+    var ks=Object.keys(o);
+    if(ks.length>KEEP){ks.sort(function(a,b){return String(o[a])<String(o[b])?-1:1});while(ks.length>KEEP)delete o[ks.shift()]}
+    delSet(o);
+  }
   function del(i){
     var r=sl[i];if(!r)return;
     if(!confirm(dayTxt(r.startTime)+' '+hhmm(r.startTime)+' 기록('+won(recFare(r))+')을 지울까요?'))return;
     var h=lsGet(HK);if(!Array.isArray(h))h=[];
-    if(r.id!=null){h=h.filter(function(x){return x&&x.id!==r.id})}
+    if(r.id!=null){h=h.filter(function(x){return x&&x.id!==r.id});addTomb(r.id,new Date().toISOString())}
     else{h.splice(i,1)}
     lsSet(HK,h);load();render();toast('🗑 기록을 지웠어요');
   }
-  function csvCell(v){v=v==null?'':String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
-  function downloadCsv(){
-    if(!sl.length){toast('내려받을 기록이 없어요');return}
-    var head=['id','날짜','요일','탑승시각','하차시각','경과초','경과시간','직선km','예상km','거리기준','예상요금','할증','출발위도','출발경도','도착위도','도착경도'];
-    var rows=sl.map(function(r){
-      var d=new Date(r.startTime);
-      return [r.id||'',d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),WD[d.getDay()],hhmm(r.startTime),hhmm(r.endTime),
-        recDur(r),durTxt(recDur(r)),r.straightKm!=null?r.straightKm:'',recKm(r),r.distSource||'',recFare(r),recLabel(r),
-        r.startLat!=null?r.startLat:'',r.startLng!=null?r.startLng:'',r.endLat!=null?r.endLat:'',r.endLng!=null?r.endLng:''];
+
+  /* ---------- ☁️ 데이터 동기화 (달력 탭과 같은 시트·같은 주소) ----------
+     - 주소(localStorage['taxi-sync:url'])는 달력 탭에서 저장한 걸 그대로 써요. 소스에는 넣지 않아요.
+     - ⬆️ 업로드: 이 기기의 운행 기록 전체 + 지운 기록(무덤)을 지금 시각(updated_at)으로 찍어 시트 trips 탭에 POST(GET 없음).
+     - ⬇️ 다운로드: 시트를 GET 해 무덤(data:null)은 로컬에서 지우고, 나머지 기록은 목록에 반영(POST 없음). */
+  function syGet(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+  function sySet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function syUrl(){return syGet(SY_URL).trim()}
+  function syToken(url){var m=/[?&]key=([^&#\s]+)/.exec(url);return m?decodeURIComponent(m[1]):''}
+  function syDevice(){
+    var id=syGet(SY_DEV);
+    if(!id){
+      var ua=navigator.userAgent||'';
+      var nm=/iPad/.test(ua)?'아이패드':/iPhone/.test(ua)?'아이폰':/Android/.test(ua)?(/Mobile/.test(ua)?'안드로이드폰':'안드로이드패드'):/Macintosh/.test(ua)?'맥':/Windows/.test(ua)?'윈도우PC':'기기';
+      id=nm+'-'+Math.random().toString(36).slice(2,6);
+      sySet(SY_DEV,id);
+    }
+    return id;
+  }
+  function syShowUrl(show){
+    var row=document.getElementById('syncUrlRow'),ed=document.getElementById('syncUrlEdit'),inp=document.getElementById('syncUrl');
+    if(row)row.hidden=!show;
+    if(ed)ed.hidden=show;
+    if(show&&inp){try{inp.focus()}catch(e){}}
+  }
+  function syToggleUrl(){
+    var has=!!syUrl();
+    var row=document.getElementById('syncUrlRow'),ed=document.getElementById('syncUrlEdit');
+    if(row)row.hidden=has;
+    if(ed)ed.hidden=!has;
+  }
+  function syRenderInfo(){
+    var el=document.getElementById('syncInfo');if(!el)return;
+    if(syncBusy){el.textContent='동기화 중…';return}
+    var last=syGet(SY_LAST);
+    if(last){
+      var t=new Date(last);
+      if(!isNaN(t.getTime())){el.textContent='마지막 동기화 '+(t.getMonth()+1)+'월 '+t.getDate()+'일 '+pad(t.getHours())+':'+pad(t.getMinutes());return}
+    }
+    el.textContent=syUrl()?'':'동기화 주소를 아직 넣지 않았어요';
+  }
+  function sySetBusy(b){
+    syncBusy=b;
+    var up=document.getElementById('syncUpBtn'),dn=document.getElementById('syncDownBtn');
+    if(up)up.disabled=b;
+    if(dn)dn.disabled=b;
+    syRenderInfo();
+  }
+  function syPrepare(){
+    var url=syUrl();
+    if(!url){toast('☁️ 동기화 주소를 먼저 넣어 주세요');syShowUrl(true);return null}
+    var token=syToken(url);
+    if(!token){toast('동기화 주소에 ?key=… 가 빠졌어요');syShowUrl(true);return null}
+    return {url:url,token:token};
+  }
+  function syFail(e){
+    sySetBusy(false);
+    var msg=(e&&e.message)||'';
+    if(/Failed to fetch|NetworkError|Load failed/i.test(msg))msg='인터넷·주소 확인';
+    var el=document.getElementById('syncInfo');if(el)el.textContent='⚠️ 동기화 실패 — '+msg;
+    toast('⚠️ 동기화하지 못했어요');
+  }
+  /* 운행 기록 하나 → 시트 trips 한 줄 (요약 열 + data 전체 JSON) */
+  function syTripRow(r,now,dev){
+    var d=new Date(r.startTime);
+    return {
+      id:String(r.id),
+      date:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),
+      dow:WD[d.getDay()],
+      start_time:hhmm(r.startTime),
+      end_time:r.endTime!=null?hhmm(r.endTime):'',
+      duration_sec:recDur(r),
+      duration_txt:durTxt(recDur(r)),
+      straight_km:r.straightKm!=null&&isFinite(+r.straightKm)?+r.straightKm:null,
+      est_km:recKm(r),
+      dist_src:r.distSource||'',
+      est_fare:recFare(r),
+      surcharge:recLabel(r),
+      start_lat:r.startLat!=null&&isFinite(+r.startLat)?+r.startLat:null,
+      start_lng:r.startLng!=null&&isFinite(+r.startLng)?+r.startLng:null,
+      end_lat:r.endLat!=null&&isFinite(+r.endLat)?+r.endLat:null,
+      end_lng:r.endLng!=null&&isFinite(+r.endLng)?+r.endLng:null,
+      updated_at:now,
+      device:dev,
+      data:r
+    };
+  }
+  /* ⬆️ 업로드: 이 기기 기록 전체 + 무덤을 지금 시각으로 다시 찍어 POST (GET 없음) */
+  function syUpload(){
+    if(syncBusy)return;
+    var cfg=syPrepare();if(!cfg)return;
+    var h=lsGet(HK);if(!Array.isArray(h))h=[];
+    var now=new Date().toISOString(),dev=syDevice(),seen={},trips=[];
+    h.forEach(function(r){
+      if(!r||!r.startTime||!r.id||seen[r.id])return;
+      seen[r.id]=1;trips.push(syTripRow(r,now,dev));
     });
-    var csv='\uFEFF'+[head].concat(rows).map(function(row){return row.map(csvCell).join(',')}).join('\r\n');
-    var d=new Date(),blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-    a.href=url;a.download='taxi-trips-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);
-    setTimeout(function(){URL.revokeObjectURL(url)},2000);
-    toast('⬇️ CSV '+rows.length+'건을 내려받았어요');
+    var dl=delGet();
+    Object.keys(dl).forEach(function(id){
+      if(seen[id])return;
+      trips.push({id:String(id),updated_at:now,device:dev,data:null});
+    });
+    if(!trips.length){toast('올릴 운행 기록이 없어요');return}
+    sySetBusy(true);
+    fetch(cfg.url,{
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({key:cfg.token,type:'trips',trips:trips})
+    }).then(function(res){
+      if(!res.ok)throw new Error('업로드 '+res.status);
+      return res.json();
+    }).then(function(j){
+      if(!j||j.ok!==true)throw new Error(j&&j.error==='forbidden'?'주소의 key 가 맞지 않아요':'업로드 실패');
+      sySet(SY_LAST,new Date().toISOString());
+      sySetBusy(false);
+      toast('⬆️ 업로드 완료 · '+trips.length+'개 기록');
+    }).catch(syFail);
+  }
+  /* ⬇️ 다운로드: 시트 trips 를 GET 해 반영 (POST 없음) — 무덤은 로컬에서도 지워요 */
+  function syDownload(){
+    if(syncBusy)return;
+    var cfg=syPrepare();if(!cfg)return;
+    sySetBusy(true);
+    var getUrl=cfg.url+(/[?&]type=/.test(cfg.url)?'':'&type=trips');
+    fetch(getUrl,{method:'GET',cache:'no-store'}).then(function(res){
+      if(!res.ok)throw new Error('서버 '+res.status);
+      return res.json();
+    }).then(function(data){
+      if(!data||data.ok!==true)throw new Error(data&&data.error==='forbidden'?'주소의 key 가 맞지 않아요':'서버 오류');
+      if(!Array.isArray(data.trips))throw new Error('서버 응답에 운행 기록이 없어요');
+      var h=lsGet(HK);if(!Array.isArray(h))h=[];
+      var byId={},dl=delGet(),got=0,removed=0;
+      h.forEach(function(r){if(r&&r.startTime&&r.id)byId[r.id]=r});
+      data.trips.forEach(function(t){
+        if(!t||!t.id)return;
+        var id=String(t.id),ts=String(t.updated_at||'');
+        if(t.data===null||t.data===undefined){            /* 무덤: 이 기기에서도 지워요 */
+          if(byId[id]){removed++;delete byId[id]}
+          if(!dl[id]||dl[id]<ts)dl[id]=ts;
+          return;
+        }
+        if(typeof t.data!=='object')return;
+        got++;
+        if(dl[id]&&dl[id]>=ts)return;                     /* 이 기기에서 더 최근에 지운 기록은 되살리지 않아요 */
+        delete dl[id];
+        var rec={};for(var k in t.data)rec[k]=t.data[k];
+        rec.id=id;byId[id]=rec;
+      });
+      var out=Object.keys(byId).map(function(k){return byId[k]})
+        .filter(function(r){return r&&r.startTime})
+        .sort(function(a,b){return (b.startTime||0)-(a.startTime||0)}).slice(0,KEEP);
+      lsSet(HK,out);delSet(dl);
+      load();render();
+      sySet(SY_LAST,new Date().toISOString());
+      sySetBusy(false);
+      toast('⬇️ 다운로드 완료 · '+got+'개 기록'+(removed?' · 지운 기록 '+removed+'건 반영':''));
+    }).catch(syFail);
+  }
+  function syInit(){
+    var inp=document.getElementById('syncUrl'),ed=document.getElementById('syncUrlEdit');
+    inp.value=syUrl();
+    syToggleUrl();
+    inp.addEventListener('change',function(){
+      var v=inp.value.trim();inp.value=v;sySet(SY_URL,v);
+      syToggleUrl();syRenderInfo();
+      toast(v?'동기화 주소를 이 기기에 저장했어요':'동기화 주소를 지웠어요');
+    });
+    ed.addEventListener('click',function(){syShowUrl(true)});
+    document.getElementById('syncUpBtn').addEventListener('click',syUpload);
+    document.getElementById('syncDownBtn').addEventListener('click',syDownload);
+    window.addEventListener('storage',function(e){
+      if(!e.key||e.key===SY_URL){inp.value=syUrl();syToggleUrl();syRenderInfo()}
+    });
+    syRenderInfo();
   }
 
   document.getElementById('list').addEventListener('click',function(e){
     var t=e.target.closest('[data-del]');if(!t)return;del(+t.getAttribute('data-del'));
   });
-  document.getElementById('csvBtn').addEventListener('click',downloadCsv);
   window.addEventListener('storage',function(e){if(!e.key||e.key===HK){load();render()}});
   window.addEventListener('pageshow',function(){load();render()});
-  load();render();
+  load();render();syInit();
 })();
 </script>
 </body>
