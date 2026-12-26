@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0f1720">
+<title>🧾 운행 기록 — 택시 요금 예측</title>
+<style>
+  :root{--bg:#0f1720;--card:#18222e;--line:#2a3a4b;--tx:#e8eef5;--sub:#8fa3b8;--ac:#ffc933;--g:#4cd08a;--r:#ff6b6b}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+  body{margin:0 auto;background:var(--bg);color:var(--tx);font-family:-apple-system,"Noto Sans KR",sans-serif;padding:12px 12px calc(30px + env(safe-area-inset-bottom,0px));max-width:520px}
+  header{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+  header h1{font-size:18px;margin:0;flex:1}
+  .back{color:var(--tx);font-size:13px;font-weight:700;text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 11px;white-space:nowrap}
+  .back:active{background:#2a3a4b}
+  .sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .sc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px;min-width:0}
+  .sc .k{display:block;font-size:11.5px;color:var(--sub);margin-bottom:2px}
+  .sc .v{display:block;font-size:21px;font-weight:800;letter-spacing:-.3px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sc.hi .v{color:var(--ac)}
+  .sc .v small{font-size:12px;font-weight:600;color:var(--sub);margin-left:2px}
+  .rec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px 10px;margin-bottom:8px}
+  .rh{display:flex;align-items:center;gap:8px}
+  .rd{flex:1;min-width:0;font-size:12.5px;color:var(--sub);font-variant-numeric:tabular-nums}
+  .rd b{color:var(--tx);font-size:13.5px;margin-left:4px}
+  .rx{flex:0 0 auto;border:1px solid var(--line);background:#101a24;color:var(--sub);border-radius:8px;width:30px;height:30px;font-size:17px;line-height:1;font-family:inherit;padding:0}
+  .rx:active{border-color:var(--r);color:var(--r)}
+  .rf{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin:5px 0 6px}
+  .fare{font-size:24px;font-weight:800;color:var(--ac);letter-spacing:-.4px;font-variant-numeric:tabular-nums;line-height:1.15}
+  .badge{font-size:10.5px;font-weight:700;border-radius:6px;padding:2px 6px;line-height:1.35;border:1px solid var(--line);color:var(--sub);background:#101a24;white-space:nowrap}
+  .badge.n40{background:#3a1c14;border-color:#ff8a5c;color:#ffb199}
+  .badge.n20{background:#2a2413;border-color:#8a7434;color:#ffd166}
+  .rmeta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--tx);font-variant-numeric:tabular-nums}
+  .rmeta span{white-space:nowrap}
+  .rmeta i{font-style:normal;color:var(--sub);margin-right:3px}
+  .rpos{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:11.5px;color:var(--sub);font-variant-numeric:tabular-nums}
+  .rpos a{color:var(--tx);text-decoration:none;border:1px solid var(--line);background:#101a24;border-radius:7px;padding:3px 7px;font-weight:700;font-size:11.5px;white-space:nowrap}
+  .rpos a:active{border-color:var(--ac)}
+  .rpos .ar{color:var(--sub)}
+  .empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:26px 16px;text-align:center;color:var(--sub);font-size:13.5px;line-height:1.6}
+  .empty b{display:block;color:var(--tx);font-size:15px;margin-bottom:4px}
+  .empty a{display:inline-block;margin-top:10px;color:#07210f;background:var(--g);font-weight:700;text-decoration:none;border-radius:9px;padding:9px 14px;font-size:13.5px}
+  .util{display:flex;align-items:center;gap:10px;margin-top:14px}
+  #csvBtn{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:10px;padding:11px 13px;font-size:13.5px;font-weight:700;font-family:inherit;white-space:nowrap}
+  #csvBtn:disabled{opacity:.4}
+  #csvBtn:active{border-color:var(--ac)}
+  .note{font-size:10.5px;color:var(--sub);line-height:1.55;margin:0;word-break:keep-all}
+  .toast{position:fixed;left:12px;right:12px;top:10px;z-index:2500;display:none;background:#16301f;border:1px solid var(--g);color:var(--tx);border-radius:10px;padding:10px 12px;font-size:14px;max-width:496px;margin:0 auto}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="./index.html">← 지도로</a>
+  <h1>🧾 운행 기록</h1>
+</header>
+<section class="sum" id="sum" aria-label="요약"></section>
+<section id="list" aria-live="polite"></section>
+<div class="util">
+  <button type="button" id="csvBtn">⬇️ CSV 다운로드</button>
+  <p class="note">기록은 이 기기의 브라우저 저장소에만 있어요. 예상 요금은 인천 중형 기준(4,800원/1.6km · 135m·33초당 100원 · 심야 22~23시 20%, 23~02시 40%, 02~04시 20% · 시계외 30%·통행료 별도).</p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+/* 🧾 운행 기록 — 지도 화면(index.html)의 🚕 탑승 버튼이 localStorage('taxi-trip-history')에 쌓은 기록을 그대로 읽어요 */
+(function(){
+  var HK='taxi-trip-history',WD=['일','월','화','수','목','금','토'];
+  var sl=[];
+  function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+  function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  function pad(n){return (n<10?'0':'')+n}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function won(n){return Number(n||0).toLocaleString('ko-KR')+'원'}
+  function hhmm(ms){var d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())}
+  function dayTxt(ms){var d=new Date(ms);return d.getFullYear()+'.'+pad(d.getMonth()+1)+'.'+pad(d.getDate())+' ('+WD[d.getDay()]+')'}
+  function durTxt(sec){sec=Math.max(0,Math.round(sec));var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return (h>0?h+'시간 ':'')+m+'분 '+s+'초'}
+  function km1(v){return (Math.round((+v||0)*10)/10).toFixed(1)}
+  function toast(m){var t=document.getElementById('toast');if(!t)return;t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none'},2500)}
+  function recFare(r){return +(r.estFare!=null?r.estFare:r.fare)||0}
+  function recKm(r){return +(r.estKm!=null?r.estKm:r.distKm!=null?r.distKm:(r.gpsKm||0))||0}
+  function recDur(r){return +(r.durationSec!=null?r.durationSec:Math.round(((r.endTime||0)-(r.startTime||0))/1000))||0}
+  function recLabel(r){if(r.surchargeLabel)return r.surchargeLabel;var p=Math.round((r.nightRate||0)*100);return p>0?'심야 '+p+'%':'주간'}
+  function mapUrl(lat,lng){return 'https://map.naver.com/p/?c='+encodeURIComponent((+lng).toFixed(5)+','+(+lat).toFixed(5)+',17')}
+  function coord(lat,lng){return (+lat).toFixed(4)+', '+(+lng).toFixed(4)}
+
+  function load(){
+    var h=lsGet(HK);sl=(Array.isArray(h)?h:[]).filter(function(r){return r&&r.startTime}).sort(function(a,b){return (b.startTime||0)-(a.startTime||0)});
+  }
+  function renderSum(){
+    var n=sl.length,fare=0,km=0;
+    sl.forEach(function(r){fare+=recFare(r);km+=recKm(r)});
+    document.getElementById('sum').innerHTML=
+      '<div class="sc"><span class="k">총 건수</span><span class="v">'+n.toLocaleString('ko-KR')+'<small>건</small></span></div>'
+      +'<div class="sc hi"><span class="k">누적 예상 요금</span><span class="v">'+won(fare)+'</span></div>'
+      +'<div class="sc"><span class="k">누적 예상 거리</span><span class="v">'+km1(km)+'<small>km</small></span></div>'
+      +'<div class="sc"><span class="k">평균 예상 요금</span><span class="v">'+(n?won(Math.round(fare/n/100)*100):'-')+'</span></div>';
+  }
+  function renderList(){
+    var box=document.getElementById('list');
+    if(!sl.length){
+      box.innerHTML='<div class="empty"><b>아직 저장된 운행 기록이 없어요</b>지도 화면에서 <b style="display:inline;font-size:inherit">🚕 탑승</b>을 누르고, 내릴 때 다시 누르면 여기에 쌓여요.<br><a href="./index.html">지도 화면으로 가기</a></div>';
+      return;
+    }
+    box.innerHTML=sl.map(function(r,i){
+      var pct=r.nightPct!=null?r.nightPct:Math.round((r.nightRate||0)*100),lb=recLabel(r);
+      var badge='<span class="badge'+(pct>=40?' n40':pct>0?' n20':'')+'">'+esc(lb)+'</span>';
+      var dist=r.distSource==='gps'
+        ?'GPS '+km1(recKm(r))+'km <i>(직선 '+km1(r.straightKm)+'km)</i>'
+        :'직선 '+km1(r.straightKm)+'km → 예상 '+km1(recKm(r))+'km';
+      var hasPos=(r.startLat!=null&&r.startLng!=null&&r.endLat!=null&&r.endLng!=null);
+      var pos=hasPos?'<div class="rpos">'
+          +'<a href="'+mapUrl(r.startLat,r.startLng)+'" target="_blank" rel="noopener">출발 지도</a><span>'+coord(r.startLat,r.startLng)+'</span>'
+          +'<span class="ar">→</span>'
+          +'<a href="'+mapUrl(r.endLat,r.endLng)+'" target="_blank" rel="noopener">도착 지도</a><span>'+coord(r.endLat,r.endLng)+'</span>'
+        +'</div>':'';
+      return '<article class="rec" data-i="'+i+'">'
+        +'<div class="rh"><div class="rd">'+dayTxt(r.startTime)+'<b>'+hhmm(r.startTime)+' → '+hhmm(r.endTime)+'</b></div>'
+        +'<button type="button" class="rx" data-del="'+i+'" aria-label="이 기록 삭제" title="삭제">×</button></div>'
+        +'<div class="rf"><span class="fare">'+won(recFare(r))+'</span>'+badge+'</div>'
+        +'<div class="rmeta"><span><i>⏱</i>'+durTxt(recDur(r))+'</span><span><i>🛣</i>'+dist+'</span></div>'
+        +pos
+        +'</article>';
+    }).join('');
+  }
+  function render(){renderSum();renderList();var c=document.getElementById('csvBtn');if(c)c.disabled=!sl.length}
+  function del(i){
+    var r=sl[i];if(!r)return;
+    if(!confirm(dayTxt(r.startTime)+' '+hhmm(r.startTime)+' 기록('+won(recFare(r))+')을 지울까요?'))return;
+    var h=lsGet(HK);if(!Array.isArray(h))h=[];
+    if(r.id!=null){h=h.filter(function(x){return x&&x.id!==r.id})}
+    else{h.splice(i,1)}
+    lsSet(HK,h);load();render();toast('🗑 기록을 지웠어요');
+  }
+  function csvCell(v){v=v==null?'':String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+  function downloadCsv(){
+    if(!sl.length){toast('내려받을 기록이 없어요');return}
+    var head=['id','날짜','요일','탑승시각','하차시각','경과초','경과시간','직선km','예상km','거리기준','예상요금','할증','출발위도','출발경도','도착위도','도착경도'];
+    var rows=sl.map(function(r){
+      var d=new Date(r.startTime);
+      return [r.id||'',d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),WD[d.getDay()],hhmm(r.startTime),hhmm(r.endTime),
+        recDur(r),durTxt(recDur(r)),r.straightKm!=null?r.straightKm:'',recKm(r),r.distSource||'',recFare(r),recLabel(r),
+        r.startLat!=null?r.startLat:'',r.startLng!=null?r.startLng:'',r.endLat!=null?r.endLat:'',r.endLng!=null?r.endLng:''];
+    });
+    var csv='\uFEFF'+[head].concat(rows).map(function(row){return row.map(csvCell).join(',')}).join('\r\n');
+    var d=new Date(),blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='taxi-trips-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(url)},2000);
+    toast('⬇️ CSV '+rows.length+'건을 내려받았어요');
+  }
+
+  document.getElementById('list').addEventListener('click',function(e){
+    var t=e.target.closest('[data-del]');if(!t)return;del(+t.getAttribute('data-del'));
+  });
+  document.getElementById('csvBtn').addEventListener('click',downloadCsv);
+  window.addEventListener('storage',function(e){if(!e.key||e.key===HK){load();render()}});
+  window.addEventListener('pageshow',function(){load();render()});
+  load();render();
+})();
+</script>
+</body>
+</html>

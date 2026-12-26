@@ -402,6 +402,28 @@
   #toTop{position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:2400;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid #3d5268;background:rgba(16,26,36,.92);color:var(--tx);font-size:22px;font-weight:700;line-height:1;display:none;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-tap-highlight-color:transparent}
   #toTop.on{display:flex}
   #toTop:active{background:#2a3a4b;border-color:var(--ac)}
+  /* 🚕 탑승·하차 원버튼 — ↑ 맨 위로 버튼 바로 위에 떠요 (어느 탭에서든) */
+  #tripBtn{position:fixed;right:14px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:2400;min-width:44px;height:46px;padding:0 15px;border-radius:23px;border:1.5px solid var(--ac);background:rgba(24,34,46,.96);color:var(--tx);font-family:inherit;font-size:15px;font-weight:800;line-height:1;letter-spacing:-.2px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 12px rgba(0,0,0,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-tap-highlight-color:transparent;white-space:nowrap;font-variant-numeric:tabular-nums}
+  #tripBtn:active{filter:brightness(1.18)}
+  #tripBtn.riding{border-color:var(--r);background:rgba(60,20,20,.96);color:#ffd9d9}
+  #tripBtn.busy{opacity:.72;border-color:var(--line);color:var(--sub)}
+  /* 하차 결과 카드 */
+  .trmdl{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:3000;display:none;align-items:center;justify-content:center;padding:18px}
+  .trmdl.on{display:flex}
+  .trcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 12px;width:100%;max-width:400px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+  .trhd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
+  .trhd h3{margin:0;font-size:14px;font-weight:700;color:var(--sub);letter-spacing:.1px}
+  .trx{border:0;background:transparent;color:var(--sub);font-size:24px;line-height:1;padding:2px 4px 6px 10px;font-family:inherit}
+  .trfare{font-size:34px;font-weight:800;color:var(--ac);letter-spacing:-.5px;font-variant-numeric:tabular-nums;line-height:1.15;margin:2px 0 10px}
+  .trow{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+  .trow .k{color:var(--sub);flex:0 0 auto}
+  .trow .v{font-weight:700;text-align:right;font-variant-numeric:tabular-nums;word-break:keep-all}
+  .trow .v small{font-weight:500;color:var(--sub);font-size:11.5px}
+  .trfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+  .trlink{color:var(--sub);font-size:12px;text-decoration:none;border-bottom:1px solid #3d5268;padding-bottom:1px;white-space:nowrap}
+  .trlink b{color:var(--ac);font-weight:700}
+  .trbtn{flex:1;padding:12px;border:1px solid var(--line);background:#101a24;color:var(--tx);border-radius:10px;font-size:15px;font-weight:700;font-family:inherit}
+  .trnote{font-size:10.5px;color:var(--sub);line-height:1.5;margin:10px 0 0;word-break:keep-all}
   .pbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;margin-top:10px;background:#16301f;border:1px solid var(--g);border-radius:10px;padding:8px 10px;font-size:14px}
   .pbar>div{flex:1}.pbar small{color:var(--sub);font-size:11px}
   .pbar button{border:0;background:var(--g);color:#07210f;font-weight:700;border-radius:8px;padding:12px 20px;font-size:15px}
@@ -5056,6 +5078,51 @@ render();
 })();
 </script>
 <button type="button" id="toTop" aria-label="맨 위로" title="맨 위로">↑</button>
+<button type="button" id="tripBtn" aria-label="탑승·하차 기록" title="탑승·하차">🚕 탑승</button>
+<div id="tripMdl" class="trmdl" role="dialog" aria-modal="true" aria-label="하차 요금 예측"></div>
+<script id="tripFareJs">
+/* 🚕 탑승·하차 요금 예측 계산 — 인천시 중형택시 기준(incheon.go.kr, 2026-11-25 확인 · 2023-07-01 시행)
+   기본요금 4,800원(1.6km) · 135m당 100원 · 15km/h 미만 서행 시 33초당 100원 · 심야 22~23시 20% / 23~02시 40% / 02~04시 20% */
+var TRIP_FARE={base:4800,baseKm:1.6,m:135,won:100,sec:33,slowKmh:15,road:1.28,keep:500};
+function tripNightRateAt(ms){
+  var d=new Date(ms),h=d.getHours()+d.getMinutes()/60;
+  if(h>=23||h<2)return 0.40;
+  if((h>=22&&h<23)||(h>=2&&h<4))return 0.20;
+  return 0;
+}
+// 출발~도착 구간을 1분 단위로 나눠 시간 비율로 심야할증을 평균해요 (22~23시 20%, 23~02시 40%, 02~04시 20%)
+function tripNightRateAvg(t0,t1){
+  if(!(t1>t0))return tripNightRateAt(t0);
+  var sum=0,tot=0,cur=t0;
+  while(cur<t1){
+    var seg=Math.min(t1,Math.floor(cur/60000)*60000+60000);
+    var r=tripNightRateAt(cur);
+    sum+=r*(seg-cur);tot+=seg-cur;cur=seg;
+  }
+  return tot>0?sum/tot:0;
+}
+// distKm: 예상 이동거리 · durSec: 경과(대기 포함) 초 · slowSec/slowDistKm: GPS로 잰 15km/h 미만 서행 시간·거리(없으면 null → 평균속도로 판단)
+function tripCalcFare(distKm,durSec,startMs,endMs,slowSec,slowDistKm){
+  var F=TRIP_FARE;
+  distKm=Math.max(0,+distKm||0);durSec=Math.max(0,+durSec||0);
+  var spd=durSec>0?distKm/(durSec/3600):Infinity;
+  var du=Math.max(0,distKm-F.baseKm)/(F.m/1000);       // 기본거리 초과 거리요금(100원 단위 횟수)
+  if(slowSec==null||isNaN(slowSec)){                    // GPS 서행 기록이 없으면 평균속도로 판단
+    if(spd<F.slowKmh){slowSec=durSec;slowDistKm=distKm} // 전체 평균 15km/h 미만 → 시간요금 위주
+    else{slowSec=0;slowDistKm=0}
+  }else{
+    slowSec=Math.max(0,+slowSec||0);slowDistKm=Math.max(0,+slowDistKm||0);
+  }
+  var tu=slowSec/F.sec;                                  // 서행 시간요금(33초당 1회)
+  var sdu=Math.max(0,slowDistKm)/(F.m/1000);             // 서행 구간은 이미 거리요금에 들어 있어요
+  var extra=Math.max(0,tu-sdu);                          // 시간요금이 거리요금보다 큰 만큼만 더해 이중 계상을 막아요
+  var units=du+extra;
+  var meter=F.base+units*F.won;
+  var nr=tripNightRateAvg(startMs,endMs);
+  var fare=Math.round(meter*(1+nr)/100)*100;
+  return {fare:fare,meterFare:Math.round(meter),distKm:distKm,durSec:durSec,nightRate:nr,distUnits:du,timeExtra:extra,slowSec:slowSec,slowDistKm:slowDistKm,avgKmh:spd};
+}
+</script>
 <script>
 /* ⬆️ 맨 위로 버튼 — 경로·시외·달력 어느 탭이든 120px 넘게 내려가면 오른쪽 아래에 뜨고, 누르면 부드럽게 맨 위로 */
 (function(){
@@ -5078,6 +5145,165 @@ render();
   setInterval(upd,400);
   upd();
   window.__toTopUpd=upd;   // 탭을 바꿀 때(setView) 바로 다시 맞추려고 밖에서도 부를 수 있게
+})();
+</script>
+<script>
+/* 🚕 탑승·하차 원버튼 — 1) 누르면 현재 위치·시각을 저장하고 2) 누르기 전까지 1초마다 대기(경과) 시간을 보여 주며
+   3) 다시 누르면 하차 위치·시각을 저장해 인천 중형택시 기준 예상 요금을 계산합니다.
+   기록은 이 기기의 localStorage('taxi-trip-history')에 최근 500건까지 쌓이고, 별도 페이지 trips.html에서 볼 수 있어요. */
+(function(){
+  var b=document.getElementById('tripBtn');if(!b)return;
+  var AK='taxi-trip-active',HK='taxi-trip-history';
+  var act=null,watchId=null,tick=null,busy=false;
+  function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+  function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+  function pad(n){return (n<10?'0':'')+n}
+  function hhmm(ms){var d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())}
+  function durTxt(sec){sec=Math.max(0,Math.round(sec));var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return (h>0?h+'시간 ':'')+m+'분 '+s+'초'}
+  function elTxt(sec){sec=Math.max(0,Math.floor(sec));var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h>0?h+':'+pad(m)+':'+pad(s):pad(m)+':'+pad(s)}
+  function won(n){return Number(n||0).toLocaleString('ko-KR')+'원'}
+  function km1(v){return (Math.round(v*10)/10).toFixed(1)}
+  function surchargeLabel(nr){var p=Math.round((nr||0)*100);return p>0?'심야 '+p+'%':'주간'}
+
+  function render(){
+    b.classList.remove('busy');
+    if(busy){b.classList.add('busy');return}
+    if(act&&act.startTime){
+      b.classList.add('riding');
+      b.textContent='🛑 하차 · '+elTxt((Date.now()-act.startTime)/1000);   // 누르기 전까지 1초마다 대기(경과) 시간
+    }else{
+      b.classList.remove('riding');
+      b.textContent='🚕 탑승';
+    }
+  }
+  function startTick(){stopTick();tick=setInterval(render,1000);render()}
+  function stopTick(){if(tick){clearInterval(tick);tick=null}}
+  function stopWatch(){if(watchId!=null){try{navigator.geolocation.clearWatch(watchId)}catch(e){}watchId=null}}
+  function startWatch(){
+    stopWatch();if(!act||!navigator.geolocation||!navigator.geolocation.watchPosition)return;
+    try{watchId=navigator.geolocation.watchPosition(onFix,function(){},{enableHighAccuracy:true,maximumAge:5000,timeout:20000})}catch(e){watchId=null}
+  }
+  // 탑승 중 GPS — 오차 80m를 넘는 좌표는 버리고, 정차 중 떨림은 15m 앵커로 거르며, 15km/h 미만 서행·정차 시간을 함께 셉니다
+  function onFix(p){
+    if(!act||!p||!p.coords)return;
+    var c=p.coords,acc=(c.accuracy==null)?999:c.accuracy;
+    if(acc>80)return;
+    var t=(p.timestamp!=null)?p.timestamp:Date.now(),lat=c.latitude,lng=c.longitude;
+    if(act.lt==null){act.lx=lat;act.ly=lng;act.lt=t;act.ax=lat;act.ay=lng;act.at=t;lsSet(AK,act);return}
+    var dt=(t-act.lt)/1000;
+    if(dt<=0)return;
+    var step=hav([act.lx,act.ly],[lat,lng])*1000;
+    if(dt>60||step/dt>55){                 // 백그라운드 공백·좌표 점프 → 누적 없이 기준점만 새로
+      act.lx=lat;act.ly=lng;act.lt=t;act.ax=lat;act.ay=lng;act.at=t;lsSet(AK,act);return;
+    }
+    if(step/dt<TRIP_FARE.slowKmh/3.6)act.slowSec=(act.slowSec||0)+dt;   // 서행·정차 시간
+    act.lx=lat;act.ly=lng;act.lt=t;
+    var am=hav([act.ax,act.ay],[lat,lng])*1000,adt=(t-act.at)/1000;
+    if(am>=15&&adt>0&&am/adt<=55){         // 15m 넘게 움직였을 때만 누적 거리에 더해요
+      act.gpsDistM=(act.gpsDistM||0)+am;
+      if(am/adt<TRIP_FARE.slowKmh/3.6)act.slowDistM=(act.slowDistM||0)+am;
+      act.ax=lat;act.ay=lng;act.at=t;
+    }
+    lsSet(AK,act);
+  }
+
+  function board(){
+    if(busy)return;
+    if(!navigator.geolocation||!navigator.geolocation.getCurrentPosition){toast('이 화면에서는 위치를 쓸 수 없어요');return}
+    busy=true;b.classList.remove('riding');b.classList.add('busy');b.textContent='📍 위치 확인 중...';
+    var t0=Date.now(),done=false;
+    function fail(err){
+      if(done)return;done=true;busy=false;render();
+      var why=(err&&err.code===1)?'위치 권한이 꺼져 있어요':(err&&err.code===3)?'위치 확인 시간이 초과됐어요':'위치 신호를 못 받았어요';
+      toast('탑승 저장 실패 — '+why+' · 버튼을 다시 눌러 주세요');
+    }
+    try{
+      navigator.geolocation.getCurrentPosition(function(p){
+        if(done)return;done=true;busy=false;
+        var c=p.coords,ts=(p.timestamp!=null)?p.timestamp:Date.now();
+        act={v:1,startTime:t0,startLat:c.latitude,startLng:c.longitude,startAcc:Math.round(c.accuracy||0),
+             gpsDistM:0,slowSec:0,slowDistM:0,lx:c.latitude,ly:c.longitude,lt:ts,ax:c.latitude,ay:c.longitude,at:ts};
+        lsSet(AK,act);startTick();startWatch();render();
+        toast('🚕 탑승 저장 — 내릴 때 버튼을 다시 눌러 주세요');
+      },fail,{enableHighAccuracy:true,timeout:10000,maximumAge:0});
+    }catch(e){fail(e)}
+    setTimeout(function(){if(!done)fail(null)},12000);
+  }
+
+  function dropOff(){
+    if(busy||!act)return;
+    var s=act;
+    busy=true;b.classList.add('busy');b.classList.remove('riding');b.textContent='📍 하차 위치 확인 중...';
+    var endTime=Date.now(),done=false;
+    function finish(lat,lng,how){
+      if(done)return;done=true;busy=false;
+      var straightKm=hav([s.startLat,s.startLng],[lat,lng]);
+      var gpsKm=(s.gpsDistM||0)/1000;
+      var useGps=gpsKm>=0.05&&gpsKm>=straightKm*0.98;      // GPS 누적거리가 직선거리보다 작거나 거의 없으면 직선×1.28을 써요
+      var estKm=useGps?gpsKm:straightKm*TRIP_FARE.road;
+      var durSec=Math.max(0,(endTime-s.startTime)/1000);
+      var r=tripCalcFare(estKm,durSec,s.startTime,endTime,useGps?(s.slowSec||0):null,useGps?(s.slowDistM||0)/1000:0);
+      var rec={id:'t'+endTime.toString(36)+Math.floor(Math.random()*46656).toString(36),
+        startTime:s.startTime,endTime:endTime,durationSec:Math.round(durSec),
+        startLat:+s.startLat.toFixed(6),startLng:+s.startLng.toFixed(6),endLat:+lat.toFixed(6),endLng:+lng.toFixed(6),
+        straightKm:Math.round(straightKm*100)/100,estKm:Math.round(estKm*100)/100,distSource:useGps?'gps':'straight',
+        estFare:r.fare,nightRate:r.nightRate,nightPct:Math.round(r.nightRate*100),surchargeLabel:surchargeLabel(r.nightRate),
+        endSource:how,savedAt:Date.now()};
+      if(how==='last')toast('하차 위치를 못 받아 마지막 GPS 위치로 계산했어요');
+      var h=lsGet(HK);if(!Array.isArray(h))h=[];
+      h.unshift(rec);lsSet(HK,h.slice(0,TRIP_FARE.keep));
+      act=null;stopWatch();stopTick();lsDel(AK);render();
+      showResult(rec,straightKm,useGps);
+    }
+    function fallback(){if(s.lx!=null)finish(s.lx,s.ly,'last');else finish(s.startLat,s.startLng,'start')}
+    if(!navigator.geolocation||!navigator.geolocation.getCurrentPosition){fallback();return}
+    try{
+      navigator.geolocation.getCurrentPosition(function(p){var c=p.coords;finish(c.latitude,c.longitude,'gps')},fallback,
+        {enableHighAccuracy:true,timeout:8000,maximumAge:0});
+    }catch(e){fallback()}
+    setTimeout(function(){if(!done)fallback()},9500);
+  }
+
+  function showResult(rec,straightKm,useGps){
+    var o=document.getElementById('tripMdl');if(!o)return;
+    var distLine=useGps
+      ?'GPS <b>'+km1(rec.estKm)+'km</b> <small>(직선 '+km1(straightKm)+'km)</small>'
+      :'직선 '+km1(straightKm)+'km → 예상 <b>'+km1(rec.estKm)+'km</b>';
+    var nightLine=rec.nightPct>0?'<div class="trow"><span class="k">심야할증</span><span class="v">'+rec.surchargeLabel+'</span></div>':'';
+    o.innerHTML='<div class="trcard" role="document">'
+      +'<div class="trhd"><h3>🚕 하차 · 예상 요금</h3><button type="button" class="trx" id="tripX" aria-label="닫기">×</button></div>'
+      +'<div class="trfare">'+won(rec.estFare)+'</div>'
+      +'<div class="trow"><span class="k">탑승 → 하차</span><span class="v">'+hhmm(rec.startTime)+' → '+hhmm(rec.endTime)+'</span></div>'
+      +'<div class="trow"><span class="k">경과 시간</span><span class="v">'+durTxt(rec.durationSec)+'</span></div>'
+      +'<div class="trow"><span class="k">예상 이동 거리</span><span class="v">'+distLine+'</span></div>'
+      +nightLine
+      +'<div class="trfoot"><a class="trlink" href="./trips.html">기록 보기 →</a><button type="button" class="trbtn" id="tripClose">닫기</button></div>'
+      +'<p class="trnote">직선×1.28 근사 · 인천 중형 기준(4,800원/1.6km, 135m·33초당 100원) · 시계외 30%·통행료 별도</p>'
+      +'</div>';
+    o.classList.add('on');
+    function close(){o.classList.remove('on');o.innerHTML='';o.onclick=null}
+    o.onclick=function(e){if(e.target===o)close()};
+    var x=document.getElementById('tripX'),cl=document.getElementById('tripClose');
+    if(x)x.onclick=close;if(cl)cl.onclick=close;
+  }
+
+  b.addEventListener('click',function(){if(busy)return;if(act)dropOff();else board()});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)render()});
+  window.addEventListener('pageshow',render);
+  window.addEventListener('focus',render);
+  window.TripUI={getActive:function(){return act},calc:tripCalcFare};   // 확인용
+
+  (function init(){   // 앱을 닫았다 열어도 탑승 중이면 이어서 시간을 셉니다
+    var s=lsGet(AK);
+    if(s&&s.startTime&&isFinite(s.startLat)&&isFinite(s.startLng)){
+      act=s;
+      if(act.gpsDistM==null)act.gpsDistM=0;if(act.slowSec==null)act.slowSec=0;if(act.slowDistM==null)act.slowDistM=0;
+      if(act.lx==null){act.lx=act.startLat;act.ly=act.startLng;act.lt=act.startTime}
+      if(act.ax==null){act.ax=act.startLat;act.ay=act.startLng;act.at=act.startTime}
+      startTick();startWatch();
+    }else{render()}
+  })();
 })();
 </script>
 </body>
