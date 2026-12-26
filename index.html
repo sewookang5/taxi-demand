@@ -5087,8 +5087,41 @@ render();
 <div id="tripMdl" class="trmdl" role="dialog" aria-modal="true" aria-label="하차 요금 예측"></div>
 <script id="tripFareJs">
 /* 🚕 탑승·하차 요금 예측 계산 — 인천시 중형택시 기준(incheon.go.kr, 2026-11-25 확인 · 2023-07-01 시행)
-   기본요금 4,800원(1.6km) · 135m당 100원 · 15km/h 미만 서행 시 33초당 100원 · 심야 22~23시 20% / 23~02시 40% / 02~04시 20% */
-var TRIP_FARE={base:4800,baseKm:1.6,m:135,won:100,sec:33,slowKmh:15,road:1.28,keep:500};
+   기본요금 4,800원(1.6km) · 135m당 100원 · 15km/h 미만 서행 시 33초당 100원 · 심야 22~23시 20% / 23~02시 40% / 02~04시 20%
+   시계외 30% — 인천 안에서 태워 인천 경계 밖으로 나가는 경우(startIn && !endIn)에만 경계 밖 구간 비율만큼 적용, 심야와 단순 합산.
+   시외→인천 귀로(!startIn && endIn)와 시외→시외(!startIn && !endIn)는 시계외 할증 없음. */
+var TRIP_FARE={base:4800,baseKm:1.6,m:135,won:100,sec:33,slowKmh:15,road:1.28,keep:500,outRate:0.30};
+/* 인천광역시 사업구역 경계 — 육지부(청라·검단·계양·부평·남동·연수·송도·미추홀·동구·중구·서구) + 영종도, 2개 고리 [lat,lng]
+   (브이월드 시도 행정경계 2023을 단순화한 근사선 · 바다로 이어진 항만 수역과 영종도는 각각의 고리로 판정) */
+var TRIP_INCHEON_BOUND=[
+  [[37.5589,126.6017],[37.5698,126.5888],[37.5729,126.6611],[37.5930,126.5916],[37.6026,126.6257],[37.6395,126.6526],
+   [37.5796,126.7518],[37.5816,126.7937],[37.5090,126.7415],[37.4869,126.7423],[37.4683,126.7794],[37.4275,126.7692],
+   [37.3825,126.7211],[37.3862,126.6841],[37.3505,126.6634],[37.3473,126.5831],[37.3560,126.6547],[37.3872,126.6100],
+   [37.4163,126.6098],[37.4194,126.5897],[37.4194,126.6379],[37.4320,126.6346],[37.4301,126.6102],[37.4531,126.6139],
+   [37.4416,126.5932],[37.4843,126.6028],[37.4822,126.6376],[37.4957,126.6408],[37.4959,126.6045],[37.5544,126.6073]],
+  [[37.5229,126.5431],[37.4880,126.5840],[37.4655,126.5058],[37.4211,126.4419],[37.4168,126.4134],[37.4469,126.3954],
+   [37.4425,126.3641],[37.4734,126.3598],[37.4995,126.4761],[37.5324,126.5024],[37.5214,126.5406]]
+];
+function tripInRing(lat,lng,ring){
+  var inside=false;
+  for(var a=0,b=ring.length-1;a<ring.length;b=a++){
+    var ya=ring[a][0],xa=ring[a][1],yb=ring[b][0],xb=ring[b][1];
+    if(((ya>lat)!==(yb>lat))&&(lng<(xb-xa)*(lat-ya)/(yb-ya)+xa))inside=!inside;
+  }
+  return inside;
+}
+function tripInIncheon(lat,lng){
+  if(lat==null||lng==null||isNaN(lat)||isNaN(lng))return true;   // 좌표가 없으면 인천 안으로 봐요
+  lat=+lat;lng=+lng;
+  for(var i=0;i<TRIP_INCHEON_BOUND.length;i++)if(tripInRing(lat,lng,TRIP_INCHEON_BOUND[i]))return true;
+  return false;
+}
+// 출발→도착 직선을 60등분해 인천 경계 밖 구간 비율(0~1)을 구해요
+function tripOutFrac(lat0,lng0,lat1,lng1){
+  var N=60,n=0;
+  for(var i=0;i<N;i++){var t=(i+0.5)/N;if(!tripInIncheon(lat0+(lat1-lat0)*t,lng0+(lng1-lng0)*t))n++;}
+  return n/N;
+}
 function tripNightRateAt(ms){
   var d=new Date(ms),h=d.getHours()+d.getMinutes()/60;
   if(h>=23||h<2)return 0.40;
@@ -5107,7 +5140,8 @@ function tripNightRateAvg(t0,t1){
   return tot>0?sum/tot:0;
 }
 // distKm: 예상 이동거리 · durSec: 경과(대기 포함) 초 · slowSec/slowDistKm: GPS로 잰 15km/h 미만 서행 시간·거리(없으면 null → 평균속도로 판단)
-function tripCalcFare(distKm,durSec,startMs,endMs,slowSec,slowDistKm){
+// outFrac: 경로 중 인천 경계 밖 비율(0~1) — 인천 안에서 출발해 밖으로 나가는 경우에만 넘겨요(없으면 0)
+function tripCalcFare(distKm,durSec,startMs,endMs,slowSec,slowDistKm,outFrac){
   var F=TRIP_FARE;
   distKm=Math.max(0,+distKm||0);durSec=Math.max(0,+durSec||0);
   var spd=durSec>0?distKm/(durSec/3600):Infinity;
@@ -5124,8 +5158,10 @@ function tripCalcFare(distKm,durSec,startMs,endMs,slowSec,slowDistKm){
   var units=du+extra;
   var meter=F.base+units*F.won;
   var nr=tripNightRateAvg(startMs,endMs);
-  var fare=Math.round(meter*(1+nr)/100)*100;
-  return {fare:fare,meterFare:Math.round(meter),distKm:distKm,durSec:durSec,nightRate:nr,distUnits:du,timeExtra:extra,slowSec:slowSec,slowDistKm:slowDistKm,avgKmh:spd};
+  outFrac=Math.max(0,Math.min(1,+outFrac||0));
+  var or=outFrac*TRIP_FARE.outRate;                      // 경계 밖 구간 비율만큼의 시계외 30% (심야와 단순 합산)
+  var fare=Math.round(meter*(1+nr+or)/100)*100;
+  return {fare:fare,meterFare:Math.round(meter),distKm:distKm,durSec:durSec,nightRate:nr,outFrac:outFrac,outRate:outFrac>0?TRIP_FARE.outRate:0,distUnits:du,timeExtra:extra,slowSec:slowSec,slowDistKm:slowDistKm,avgKmh:spd};
 }
 </script>
 <script>
@@ -5169,7 +5205,16 @@ function tripCalcFare(distKm,durSec,startMs,endMs,slowSec,slowDistKm){
   function elTxt(sec){sec=Math.max(0,Math.floor(sec));var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h>0?h+':'+pad(m)+':'+pad(s):pad(m)+':'+pad(s)}
   function won(n){return Number(n||0).toLocaleString('ko-KR')+'원'}
   function km1(v){return (Math.round(v*10)/10).toFixed(1)}
-  function surchargeLabel(nr){var p=Math.round((nr||0)*100);return p>0?'심야 '+p+'%':'주간'}
+  function surchargeLabel(nr,outFrac,startIn,endIn){
+    var p=Math.round((nr||0)*100),t=p>0?'심야 '+p+'%':'';
+    if(startIn&&!endIn){
+      var op=outFrac>0?Math.max(1,Math.round(outFrac*100)):0,o='시계외 30%'+(op>0&&op<100?' (구간 약 '+op+'%)':'');
+      return t?t+' · '+o:o;
+    }
+    if(!startIn&&endIn)return t?t+' · 귀로(시계외 없음)':'귀로(시계외 없음)';
+    if(!startIn&&!endIn)return t?t+' · 시외 출발(시계외 없음)':'시외 출발(시계외 없음)';
+    return t||'주간';
+  }
 
   function render(){
     b.classList.remove('busy');
@@ -5248,12 +5293,17 @@ function tripCalcFare(distKm,durSec,startMs,endMs,slowSec,slowDistKm){
       var useGps=gpsKm>=0.05&&gpsKm>=straightKm*0.98;      // GPS 누적거리가 직선거리보다 작거나 거의 없으면 직선×1.28을 써요
       var estKm=useGps?gpsKm:straightKm*TRIP_FARE.road;
       var durSec=Math.max(0,(endTime-s.startTime)/1000);
-      var r=tripCalcFare(estKm,durSec,s.startTime,endTime,useGps?(s.slowSec||0):null,useGps?(s.slowDistM||0)/1000:0);
+      var startIn=tripInIncheon(s.startLat,s.startLng),endIn=tripInIncheon(lat,lng);
+      var outFrac=(startIn&&!endIn)?tripOutFrac(s.startLat,s.startLng,lat,lng):0;   // 인천 안→밖으로 나갈 때만 시계외 30% (시외→인천 귀로는 미적용)
+      var r=tripCalcFare(estKm,durSec,s.startTime,endTime,useGps?(s.slowSec||0):null,useGps?(s.slowDistM||0)/1000:0,outFrac);
+      var outPct=Math.round(outFrac*100);
       var rec={id:'t'+endTime.toString(36)+Math.floor(Math.random()*46656).toString(36),
         startTime:s.startTime,endTime:endTime,durationSec:Math.round(durSec),
         startLat:+s.startLat.toFixed(6),startLng:+s.startLng.toFixed(6),endLat:+lat.toFixed(6),endLng:+lng.toFixed(6),
         straightKm:Math.round(straightKm*100)/100,estKm:Math.round(estKm*100)/100,distSource:useGps?'gps':'straight',
-        estFare:r.fare,nightRate:r.nightRate,nightPct:Math.round(r.nightRate*100),surchargeLabel:surchargeLabel(r.nightRate),
+        estFare:r.fare,nightRate:r.nightRate,nightPct:Math.round(r.nightRate*100),
+        outAreaPct:outPct,outAreaKm:Math.round(estKm*outFrac*10)/10,outRate:r.outRate,
+        surchargeLabel:surchargeLabel(r.nightRate,outFrac,startIn,endIn),
         endSource:how,savedAt:Date.now()};
       if(how==='last')toast('하차 위치를 못 받아 마지막 GPS 위치로 계산했어요');
       var h=lsGet(HK);if(!Array.isArray(h))h=[];
@@ -5275,16 +5325,18 @@ function tripCalcFare(distKm,durSec,startMs,endMs,slowSec,slowDistKm){
     var distLine=useGps
       ?'GPS <b>'+km1(rec.estKm)+'km</b> <small>(직선 '+km1(straightKm)+'km)</small>'
       :'직선 '+km1(straightKm)+'km → 예상 <b>'+km1(rec.estKm)+'km</b>';
-    var nightLine=rec.nightPct>0?'<div class="trow"><span class="k">심야할증</span><span class="v">'+rec.surchargeLabel+'</span></div>':'';
+    var surLabel=rec.surchargeLabel||(rec.nightPct>0?'심야 '+rec.nightPct+'%':'주간');
+    var surKey=(surLabel.indexOf('시계외')>=0||surLabel.indexOf('귀로')>=0||surLabel.indexOf('시외 출발')>=0)?'할증':'심야할증';
+    var surLine=surLabel!=='주간'?'<div class="trow"><span class="k">'+surKey+'</span><span class="v">'+surLabel+(rec.outRate>0&&rec.outAreaKm>0?' · 약 '+km1(rec.outAreaKm)+'km':'')+'</span></div>':'';
     o.innerHTML='<div class="trcard" role="document">'
       +'<div class="trhd"><h3>🚕 하차 · 예상 요금</h3><button type="button" class="trx" id="tripX" aria-label="닫기">×</button></div>'
       +'<div class="trfare">'+won(rec.estFare)+'</div>'
       +'<div class="trow"><span class="k">탑승 → 하차</span><span class="v">'+hhmm(rec.startTime)+' → '+hhmm(rec.endTime)+'</span></div>'
       +'<div class="trow"><span class="k">경과 시간</span><span class="v">'+durTxt(rec.durationSec)+'</span></div>'
       +'<div class="trow"><span class="k">예상 이동 거리</span><span class="v">'+distLine+'</span></div>'
-      +nightLine
+      +surLine
       +'<div class="trfoot"><a class="trlink" href="./trips.html">기록 보기 →</a><button type="button" class="trbtn" id="tripClose">닫기</button></div>'
-      +'<p class="trnote">직선×1.28 근사 · 인천 중형 기준(4,800원/1.6km, 135m·33초당 100원) · 시계외 30%·통행료 별도</p>'
+      +'<p class="trnote">직선×1.28 근사 · 인천 중형 기준(4,800원/1.6km, 135m·33초당 100원) · 시계외 30%(인천 경계 밖) 반영 · 통행료 별도</p>'
       +'</div>';
     o.classList.add('on');
     function close(){o.classList.remove('on');o.innerHTML='';o.onclick=null}
