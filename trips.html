@@ -14,13 +14,45 @@
   header h1{font-size:18px;margin:0;flex:1}
   .back{color:var(--tx);font-size:13px;font-weight:700;text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 11px;white-space:nowrap}
   .back:active{background:#2a3a4b}
+  .cal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 8px 8px;margin-bottom:12px}
+  .calhead{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+  .calhead b{font-size:15px;font-weight:800;letter-spacing:-.2px;font-variant-numeric:tabular-nums}
+  .cnav{flex:0 0 auto;border:1px solid var(--line);background:#101a24;color:var(--tx);border-radius:8px;width:36px;height:32px;font-size:13px;line-height:1;font-family:inherit;padding:0;cursor:pointer}
+  .cnav:active{border-color:var(--ac)}
+  .calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+  .wd{text-align:center;font-size:11px;font-weight:700;color:var(--sub);padding:1px 0 4px}
+  .wd.sun{color:var(--r)}
+  .wd.sat{color:#7fb3ff}
+  .day{min-height:54px;min-width:0;border-radius:9px;border:1px solid transparent;padding:4px 1px 3px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;background:transparent;color:var(--sub);font-family:inherit;overflow:hidden}
+  .day .dn{font-size:12px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+  .day.sun .dn{color:#ff9d9d}
+  .day.sat .dn{color:#8dbbff}
+  .day.blank{visibility:hidden}
+  .day.today{box-shadow:inset 0 0 0 1px var(--sub)}
+  button.day{cursor:pointer;background:#1a2a3a;border-color:#35506a;color:var(--tx)}
+  button.day .dn{color:var(--tx)}
+  button.day:active{border-color:var(--ac)}
+  button.day .dc{font-size:10px;font-weight:700;line-height:1.15;color:var(--ac);font-variant-numeric:tabular-nums}
+  button.day .df{font-size:10px;font-weight:600;line-height:1.15;color:var(--tx);font-variant-numeric:tabular-nums;white-space:nowrap}
+  button.day.sel{background:#33290f;border-color:var(--ac);box-shadow:none}
+  button.day.sel.today{box-shadow:inset 0 0 0 1px var(--ac)}
+  .sumhead{margin:0 2px 7px;font-size:12.5px;color:var(--sub)}
+  .sumhead b{color:var(--tx);font-size:13.5px}
   .sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
   .sc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px;min-width:0}
   .sc .k{display:block;font-size:11.5px;color:var(--sub);margin-bottom:2px}
   .sc .v{display:block;font-size:21px;font-weight:800;letter-spacing:-.3px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sc.hi .v{color:var(--ac)}
   .sc .v small{font-size:12px;font-weight:600;color:var(--sub);margin-left:2px}
+  .drow{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 13px;min-width:0}
+  .drow .k{display:block;font-size:11px;color:var(--sub);margin-bottom:2px}
+  .drow .v{display:block;font-size:16px;font-weight:800;letter-spacing:-.3px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .drow .v small{font-size:11px;font-weight:600;color:var(--sub);margin-left:1px}
+  .drow .hi .v{color:var(--ac)}
   .rec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px 10px;margin-bottom:8px}
+  .gap{display:flex;align-items:center;gap:8px;margin:-3px 3px 7px;font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .gap::before,.gap::after{content:'';flex:1;border-top:1px dashed var(--line)}
+  .gap.brk{color:#6f8399;font-size:10.5px}
   .rh{display:flex;align-items:center;gap:8px}
   .rd{flex:1;min-width:0;font-size:12.5px;color:var(--sub);font-variant-numeric:tabular-nums}
   .rd b{color:var(--tx);font-size:13.5px;margin-left:4px}
@@ -41,6 +73,12 @@
   .empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:26px 16px;text-align:center;color:var(--sub);font-size:13.5px;line-height:1.6}
   .empty b{display:block;color:var(--tx);font-size:15px;margin-bottom:4px}
   .empty a{display:inline-block;margin-top:10px;color:#07210f;background:var(--g);font-weight:700;text-decoration:none;border-radius:9px;padding:9px 14px;font-size:13.5px}
+  .daybar{display:flex;flex-direction:column;gap:2px;margin:0 2px 8px;font-size:12.5px;color:var(--sub);font-variant-numeric:tabular-nums}
+  .dbrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .dbrow b,.dbsum b{color:var(--tx)}
+  .dbsum{font-size:12px}
+  .daybar button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+  .daybar button:active{border-color:var(--ac)}
   .sync{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;margin-top:14px}
   .sync h2{margin:0;font-size:16px;font-weight:700}
   .sync .msg{margin:0;font-size:14px;color:var(--sub)}
@@ -65,6 +103,8 @@
   <a class="back" href="./index.html">← 지도로</a>
   <h1>🧾 운행 기록</h1>
 </header>
+<section class="cal" id="cal" aria-label="월별 달력"></section>
+<div class="sumhead" id="sumHead"></div>
 <section class="sum" id="sum" aria-label="요약"></section>
 <section id="list" aria-live="polite"></section>
 
@@ -81,7 +121,7 @@
     <input id="syncUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec?key=…">
   </div>
   <button type="button" class="urledit" id="syncUrlEdit" hidden>동기화 주소 바꾸기</button>
-  <p class="note">기록은 이 기기의 브라우저 저장소에 쌓이고, 위 버튼으로 구글 시트에 올리거나 받아 다른 기기와 맞춰요. 예상 요금은 인천 중형 기준(4,800원/1.6km · 135m·33초당 100원 · 심야 22~23시 20%, 23~02시 40%, 02~04시 20% · 시계외 30%·통행료 별도).</p>
+  <p class="note">기록은 이 기기의 브라우저 저장소에 쌓이고, 위 버튼으로 구글 시트에 올리거나 받아 다른 기기와 맞춰요. 예상 요금은 인천 중형 기준(4,800원/1.6km · 135m·33초당 100원 · 심야 22~23시 20%, 23~02시 40%, 02~04시 20% · 시계외 30%·통행료 별도). 공차시간은 직전 하차 → 다음 탑승 간격이 3시간 이하인 구간만 계산해요(그보다 길면 퇴근·휴식으로 봄).</p>
 </section>
 <div class="toast" id="toast" role="status"></div>
 <script>
@@ -93,6 +133,8 @@
   var SY_URL='taxi-sync:url',SY_LAST='taxi-sync:trips:last',SY_DEV='taxi-sync:device';
   var KEEP=500;
   var sl=[],syncBusy=false;
+  var curY=0,curM=0,selDay=null,view=[],byDay={},segs=[];
+  var DEAD_MAX=10800;   /* 공차 구간 기준: 직전 하차(endTime) → 다음 탑승(startTime) 간격이 0초 초과 ~ 3시간(10,800초) 이하. 3시간 넘는 공백은 퇴근·휴식으로 보고 공차 합계에서 제외 */
   function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
   function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
   function pad(n){return (n<10?'0':'')+n}
@@ -109,6 +151,42 @@
   function recLabel(r){if(r.surchargeLabel)return r.surchargeLabel;var p=Math.round((r.nightRate||0)*100);return p>0?'심야 '+p+'%':'주간'}
   function mapUrl(lat,lng){return 'https://map.naver.com/p/?c='+encodeURIComponent((+lng).toFixed(5)+','+(+lat).toFixed(5)+',17')}
   function coord(lat,lng){return (+lat).toFixed(4)+', '+(+lng).toFixed(4)}
+  function daysInMonth(y,m){return new Date(y,m+1,0).getDate()}
+  function dayKey(y,m,d){return y*10000+(m+1)*100+d}
+  function keyOf(ms){var d=new Date(ms);return dayKey(d.getFullYear(),d.getMonth(),d.getDate())}
+  function ymOf(ms){var d=new Date(ms);return d.getFullYear()*12+d.getMonth()}
+  function monthList(y,m){var ym=y*12+m;return sl.filter(function(r){return ymOf(r.startTime)===ym})}
+  function latestMonth(){if(sl.length){var d=new Date(sl[0].startTime);return {y:d.getFullYear(),m:d.getMonth()}}var t=new Date();return {y:t.getFullYear(),m:t.getMonth()}}
+  function shortFare(v){v=+v||0;if(v>=10000)return (Math.round(v/1000)/10).toFixed(1)+'만';return Math.round(v).toLocaleString('ko-KR')}
+  function durShort(sec){sec=Math.max(0,Math.round(+sec||0));if(sec<=0)return '0분';if(sec<60)return sec+'초';var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);if(h>0)return h+'시간'+(m?' '+m+'분':'');return m+'분'}
+  function hasXY(lat,lng){return lat!=null&&lng!=null&&lat!==''&&lng!==''&&isFinite(+lat)&&isFinite(+lng)}
+  function havKm(aLat,aLng,bLat,bLng){   /* 하버사인 직선거리(km) */
+    var R=6371,r=Math.PI/180,la1=+aLat*r,la2=+bLat*r,dla=(+bLat-aLat)*r,dlo=(+bLng-aLng)*r;
+    var a=Math.sin(dla/2)*Math.sin(dla/2)+Math.cos(la1)*Math.cos(la2)*Math.sin(dlo/2)*Math.sin(dlo/2);
+    return 2*R*Math.asin(Math.min(1,Math.sqrt(a)));
+  }
+  /* 같은 영업 세션의 연속 운행(최신순 sl 을 뒤집어 오래된 순으로) 사이 공차 구간을 뽑아요.
+     segs[i] = { prev(하차), next(탑승), gapSec, km(좌표 둘 다 있으면 직선거리, 없으면 null) } */
+  function deadSegments(){
+    var asc=sl.slice().reverse(),out=[];
+    for(var i=1;i<asc.length;i++){
+      var p=asc[i-1],n=asc[i];
+      if(p.endTime==null||n.startTime==null)continue;
+      var gap=Math.round((n.startTime-p.endTime)/1000);
+      if(gap>0&&gap<=DEAD_MAX){
+        var km=(hasXY(p.endLat,p.endLng)&&hasXY(n.startLat,n.startLng))?havKm(p.endLat,p.endLng,n.startLat,n.startLng):null;
+        out.push({prev:p,next:n,gapSec:gap,km:km});
+      }
+    }
+    return out;
+  }
+  function gapBetween(next,prev){   /* 최신순 목록에서 위(next) 카드와 아래(prev) 카드 사이 */
+    if(!next||!prev||next.startTime==null||prev.endTime==null)return null;
+    var gap=Math.round((next.startTime-prev.endTime)/1000);
+    if(gap<=0)return null;
+    var km=(hasXY(prev.endLat,prev.endLng)&&hasXY(next.startLat,next.startLng))?havKm(prev.endLat,prev.endLng,next.startLat,next.startLng):null;
+    return {gapSec:gap,km:km};
+  }
 
   function load(){
     var h=lsGet(HK);if(!Array.isArray(h))h=[];
@@ -119,43 +197,117 @@
     if(fixed)lsSet(HK,h);
     sl=h.filter(function(r){return r&&r.startTime}).sort(function(a,b){return (b.startTime||0)-(a.startTime||0)});
   }
+  function renderCal(){
+    var box=document.getElementById('cal');
+    var first=new Date(curY,curM,1).getDay(),nd=daysInMonth(curY,curM),tn=new Date(),tk=dayKey(tn.getFullYear(),tn.getMonth(),tn.getDate());
+    var h='<div class="calhead"><button type="button" class="cnav" data-nav="-1" aria-label="이전 달">◀</button>'
+      +'<b id="calTitle">'+curY+'년 '+(curM+1)+'월</b>'
+      +'<button type="button" class="cnav" data-nav="1" aria-label="다음 달">▶</button></div><div class="calgrid">';
+    WD.forEach(function(w,i){h+='<div class="wd'+(i===0?' sun':i===6?' sat':'')+'">'+w+'</div>'});
+    var i,col;
+    for(i=0;i<first;i++)h+='<div class="day blank" aria-hidden="true"></div>';
+    for(var d=1;d<=nd;d++){
+      col=(first+d-1)%7;
+      var k=dayKey(curY,curM,d),o=byDay[k],cls='day'+(col===0?' sun':col===6?' sat':'')+(k===tk?' today':'');
+      if(o){
+        if(d===selDay)cls+=' sel';
+        h+='<button type="button" class="'+cls+'" data-day="'+d+'" aria-pressed="'+(d===selDay?'true':'false')+'" aria-label="'+(curM+1)+'월 '+d+'일, '+o.n+'건, 예상 '+won(o.fare)+'">'
+          +'<span class="dn">'+d+'</span><span class="dc">'+o.n+'건</span><span class="df">'+esc(shortFare(o.fare))+'</span></button>';
+      }else{
+        h+='<div class="'+cls+'"><span class="dn">'+d+'</span></div>';
+      }
+    }
+    var tail=(7-(first+nd)%7)%7;
+    for(i=0;i<tail;i++)h+='<div class="day blank" aria-hidden="true"></div>';
+    box.innerHTML=h+'</div>';
+  }
   function renderSum(){
-    var n=sl.length,fare=0,km=0;
-    sl.forEach(function(r){fare+=recFare(r);km+=recKm(r)});
+    var list=monthList(curY,curM),n=list.length,fare=0,km=0,dur=0;
+    list.forEach(function(r){fare+=recFare(r);km+=recKm(r);dur+=recDur(r)});
+    var ym=curY*12+curM,dsum=0,mn=0;
+    segs.forEach(function(s){if(ymOf(s.next.startTime)===ym){dsum+=s.gapSec;mn++}});
+    var avg=mn?Math.round(dsum/mn):null;
+    var ratio=(dur+dsum)>0?Math.round(dur/(dur+dsum)*100):null;   /* 실차율 = 실차시간 ÷ (실차시간 + 공차시간) */
+    document.getElementById('sumHead').innerHTML='<b>'+curY+'년 '+(curM+1)+'월</b> 합계';
     document.getElementById('sum').innerHTML=
       '<div class="sc"><span class="k">총 건수</span><span class="v">'+n.toLocaleString('ko-KR')+'<small>건</small></span></div>'
       +'<div class="sc hi"><span class="k">누적 예상 요금</span><span class="v">'+won(fare)+'</span></div>'
       +'<div class="sc"><span class="k">누적 예상 거리</span><span class="v">'+km1(km)+'<small>km</small></span></div>'
-      +'<div class="sc"><span class="k">평균 예상 요금</span><span class="v">'+(n?won(Math.round(fare/n/100)*100):'-')+'</span></div>';
+      +'<div class="sc"><span class="k">평균 예상 요금</span><span class="v">'+(n?won(Math.round(fare/n/100)*100):'-')+'</span></div>'
+      +'<div class="drow" id="deadRow">'
+        +'<div class="hi"><span class="k">총 공차시간</span><span class="v">'+(n?durShort(dsum):'-')+'</span></div>'
+        +'<div><span class="k">평균 공차</span><span class="v">'+(avg!=null?durShort(avg):'-')+'</span></div>'
+        +'<div><span class="k">실차율</span><span class="v">'+(ratio!=null?ratio+'<small>%</small>':'-')+'</span></div>'
+      +'</div>';
+  }
+  function cardHtml(r,i){
+    var pct=r.nightPct!=null?r.nightPct:Math.round((r.nightRate||0)*100),lb=recLabel(r);
+    var badge='<span class="badge'+(pct>=40?' n40':pct>0?' n20':'')+'">'+esc(lb)+'</span>';
+    var dist=r.distSource==='gps'
+      ?'GPS '+km1(recKm(r))+'km <i>(직선 '+km1(r.straightKm)+'km)</i>'
+      :'직선 '+km1(r.straightKm)+'km → 예상 '+km1(recKm(r))+'km';
+    var hasPos=(r.startLat!=null&&r.startLng!=null&&r.endLat!=null&&r.endLng!=null);
+    var pos=hasPos?'<div class="rpos">'
+        +'<a href="'+mapUrl(r.startLat,r.startLng)+'" target="_blank" rel="noopener">출발 지도</a><span>'+coord(r.startLat,r.startLng)+'</span>'
+        +'<span class="ar">→</span>'
+        +'<a href="'+mapUrl(r.endLat,r.endLng)+'" target="_blank" rel="noopener">도착 지도</a><span>'+coord(r.endLat,r.endLng)+'</span>'
+      +'</div>':'';
+    return '<article class="rec" data-i="'+i+'">'
+      +'<div class="rh"><div class="rd">'+dayTxt(r.startTime)+'<b>'+hhmm(r.startTime)+' → '+hhmm(r.endTime)+'</b></div>'
+      +'<button type="button" class="rx" data-del="'+i+'" aria-label="이 기록 삭제" title="삭제">×</button></div>'
+      +'<div class="rf"><span class="fare">'+won(recFare(r))+'</span>'+badge+'</div>'
+      +'<div class="rmeta"><span><i>⏱</i>'+durTxt(recDur(r))+'</span><span><i>🛣</i>'+dist+'</span></div>'
+      +pos
+      +'</article>';
   }
   function renderList(){
     var box=document.getElementById('list');
     if(!sl.length){
+      view=[];
       box.innerHTML='<div class="empty"><b>아직 저장된 운행 기록이 없어요</b>지도 화면에서 <b style="display:inline;font-size:inherit">🚕 탑승</b>을 누르고, 내릴 때 다시 누르면 여기에 쌓여요.<br><a href="./index.html">지도 화면으로 가기</a></div>';
       return;
     }
-    box.innerHTML=sl.map(function(r,i){
-      var pct=r.nightPct!=null?r.nightPct:Math.round((r.nightRate||0)*100),lb=recLabel(r);
-      var badge='<span class="badge'+(pct>=40?' n40':pct>0?' n20':'')+'">'+esc(lb)+'</span>';
-      var dist=r.distSource==='gps'
-        ?'GPS '+km1(recKm(r))+'km <i>(직선 '+km1(r.straightKm)+'km)</i>'
-        :'직선 '+km1(r.straightKm)+'km → 예상 '+km1(recKm(r))+'km';
-      var hasPos=(r.startLat!=null&&r.startLng!=null&&r.endLat!=null&&r.endLng!=null);
-      var pos=hasPos?'<div class="rpos">'
-          +'<a href="'+mapUrl(r.startLat,r.startLng)+'" target="_blank" rel="noopener">출발 지도</a><span>'+coord(r.startLat,r.startLng)+'</span>'
-          +'<span class="ar">→</span>'
-          +'<a href="'+mapUrl(r.endLat,r.endLng)+'" target="_blank" rel="noopener">도착 지도</a><span>'+coord(r.endLat,r.endLng)+'</span>'
-        +'</div>':'';
-      return '<article class="rec" data-i="'+i+'">'
-        +'<div class="rh"><div class="rd">'+dayTxt(r.startTime)+'<b>'+hhmm(r.startTime)+' → '+hhmm(r.endTime)+'</b></div>'
-        +'<button type="button" class="rx" data-del="'+i+'" aria-label="이 기록 삭제" title="삭제">×</button></div>'
-        +'<div class="rf"><span class="fare">'+won(recFare(r))+'</span>'+badge+'</div>'
-        +'<div class="rmeta"><span><i>⏱</i>'+durTxt(recDur(r))+'</span><span><i>🛣</i>'+dist+'</span></div>'
-        +pos
-        +'</article>';
-    }).join('');
+    var list=monthList(curY,curM),h='';
+    if(selDay!=null){
+      var dd=dayKey(curY,curM,selDay);
+      list=list.filter(function(r){return keyOf(r.startTime)===dd});
+      view=list;
+      var dfare=0,ddsum=0;
+      list.forEach(function(r){dfare+=recFare(r)});
+      segs.forEach(function(s){if(keyOf(s.next.startTime)===dd)ddsum+=s.gapSec});
+      h+='<div class="daybar"><div class="dbrow"><span>'+(curM+1)+'월 '+selDay+'일('+WD[new Date(curY,curM,selDay).getDay()]+') 기록 · <b>'+list.length+'건</b></span>'
+        +'<button type="button" id="showAll">달 전체</button></div>'
+        +'<div class="dbsum">합계 <b>'+won(dfare)+'</b>'+(ddsum>0?' · 공차 <b>'+durShort(ddsum)+'</b>':'')+'</div></div>';
+    }else{view=list}
+    if(!list.length){
+      h+='<div class="empty"><b>'+(selDay!=null?'이 날에는 운행 기록이 없어요':'이 달에는 운행 기록이 없어요')+'</b>달력을 넘겨 다른 달을 보거나, 지도 화면에서 <b style="display:inline;font-size:inherit">🚕 탑승</b>으로 기록해 보세요.</div>';
+    }else{
+      for(var i=0;i<list.length;i++){
+        h+=cardHtml(list[i],i);
+        if(i<list.length-1){
+          var g=gapBetween(list[i],list[i+1]);
+          if(g&&g.gapSec<=DEAD_MAX){
+            h+='<div class="gap"><span>⏳ 공차 '+durShort(g.gapSec)+(g.km!=null?' · 직선 '+km1(g.km)+'km':'')+'</span></div>';
+          }else if(g&&g.gapSec>DEAD_MAX){
+            h+='<div class="gap brk"><span>영업 구분</span></div>';
+          }
+        }
+      }
+    }
+    box.innerHTML=h;
   }
-  function render(){renderSum();renderList()}
+  function render(){
+    byDay={};
+    sl.forEach(function(r){var k=keyOf(r.startTime),o=byDay[k]||(byDay[k]={n:0,fare:0});o.n++;o.fare+=recFare(r)});
+    if(selDay!=null&&!byDay[dayKey(curY,curM,selDay)])selDay=null;
+    segs=deadSegments();
+    renderCal();renderSum();renderList();
+  }
+  function navMonth(step){
+    curM+=step;
+    if(curM<0){curM=11;curY--}else if(curM>11){curM=0;curY++}
+    selDay=null;render();
+  }
 
   /* ---------- 🗑 삭제 무덤 ---------- */
   function delGet(){
@@ -172,11 +324,11 @@
     delSet(o);
   }
   function del(i){
-    var r=sl[i];if(!r)return;
+    var r=view[i];if(!r)return;
     if(!confirm(dayTxt(r.startTime)+' '+hhmm(r.startTime)+' 기록('+won(recFare(r))+')을 지울까요?'))return;
     var h=lsGet(HK);if(!Array.isArray(h))h=[];
-    if(r.id!=null){h=h.filter(function(x){return x&&x.id!==r.id});addTomb(r.id,new Date().toISOString())}
-    else{h.splice(i,1)}
+    if(r.id!=null){h=h.filter(function(x){return !(x&&x.id===r.id)});addTomb(r.id,new Date().toISOString())}
+    else{h=h.filter(function(x){return !(x&&x.startTime===r.startTime)})}
     lsSet(HK,h);load();render();toast('🗑 기록을 지웠어요');
   }
 
@@ -331,7 +483,9 @@
         .filter(function(r){return r&&r.startTime})
         .sort(function(a,b){return (b.startTime||0)-(a.startTime||0)}).slice(0,KEEP);
       lsSet(HK,out);delSet(dl);
-      load();render();
+      load();
+      if(sl.length&&!monthList(curY,curM).length){var lm=latestMonth();curY=lm.y;curM=lm.m;selDay=null}
+      render();
       sySet(SY_LAST,new Date().toISOString());
       sySetBusy(false);
       toast('⬇️ 다운로드 완료 · '+got+'개 기록'+(removed?' · 지운 기록 '+removed+'건 반영':''));
@@ -355,12 +509,21 @@
     syRenderInfo();
   }
 
+  document.getElementById('cal').addEventListener('click',function(e){
+    var nav=e.target.closest('[data-nav]');
+    if(nav){navMonth(+nav.getAttribute('data-nav'));return}
+    var b=e.target.closest('[data-day]');if(!b)return;
+    var d=+b.getAttribute('data-day');
+    selDay=(selDay===d)?null:d;
+    render();
+  });
   document.getElementById('list').addEventListener('click',function(e){
+    if(e.target.closest('#showAll')){selDay=null;render();return}
     var t=e.target.closest('[data-del]');if(!t)return;del(+t.getAttribute('data-del'));
   });
   window.addEventListener('storage',function(e){if(!e.key||e.key===HK){load();render()}});
   window.addEventListener('pageshow',function(){load();render()});
-  load();render();syInit();
+  load();var initLm=latestMonth();curY=initLm.y;curM=initLm.m;render();syInit();
 })();
 </script>
 </body>
