@@ -1981,37 +1981,9 @@ function renderMap(){
   // 2) 87개 세부 스팟: 수요 색 점으로 지도에 바로 찍어요 (점은 늘 보이고, 확대하면 이름표도)
   renderSpotDots(selK,z);
 
-  // 3) 이동 화살표: 출발 지역을 골랐을 때만 이 시간대 추천 루트를 가는 선으로 (점을 가리지 않게 얇게)
+  // 3) 자동 이동 선·경유 점: 혼잡 방지를 위해 숨김 (지도에는 스팟 점과 담은 순서만 표시)
   arrowLayer.clearLayers();
   if(wayLayer)wayLayer.clearLayers();
-  if(selK&&LL[selK]){
-    let rr=[];try{rr=routesFor(selK).r||[]}catch(e){rr=[]}
-    const pass={},pord=[];
-    rr.forEach((x,i)=>{
-      // 추천 루트를 '지나가는 곳'의 중심을 따라 그려요 (출발·도착 권역 중심 → 칸들 → 도착 권역 중심)
-      let hs=[];try{hs=routeHexes(selK,x.to)}catch(e){hs=[]}
-      let pts=hs.map(h=>h.ll);
-      if(pts.length>1)pts=[LL[selK]].concat(pts,[LL[x.to]]).filter(Boolean);
-      else pts=[LL[selK],LL[x.to]].filter(Boolean);
-      if(pts.length<2||!pts[0]||!pts[pts.length-1])return;
-      L.polyline(pts,{color:'#4cd08a',weight:i?2.5:3.5,opacity:Math.max(.3,1-i*.15),dashArray:i?(i>2?'3 5':'6 5'):null,lineCap:'round',lineJoin:'round'}).addTo(arrowLayer);
-      let mt='';try{mt=minLabel(selK,x).txt}catch(e){}
-      let via=[];try{via=routeChain(selK,x.to)}catch(e){via=[]}
-      const vv=via.slice(1,-1),vm=vv.slice(0,2).join('·')+(vv.length>2?'+':'');
-      const bi=Math.max(1,Math.floor(pts.length/2)),bm=pts[bi];
-      const amTxt=(mt||'')+(vm?' 경유 '+vm:''),amPos=arrLabelPos(bm,amTxt);
-      L.marker(bm,{icon:L.divIcon({className:'arr-lb',html:'<span class="am" style="margin-left:'+amPos.dx+'px;margin-top:'+amPos.dy+'px"><b>'+(i+1)+'</b><i class="at" style="transform:rotate('+Math.round(bearingLL(pts[bi-1],bm))+'deg)">➤</i>'+mt+(vm?'<span class="av">경유 '+vm+'</span>':'')+'</span>',iconSize:[0,0],iconAnchor:[0,0]}),interactive:false,zIndexOffset:500}).addTo(arrowLayer);
-      // 지나가는 칸(경유지)은 따로 모아 둔 뒤 한 번만 표시해요(여러 루트가 같은 칸을 지날 수 있음)
-      hs.slice(1,-1).forEach(h=>{if(!pass[h.key]){pass[h.key]=h;pord.push(h)}});
-    });
-    // 경유(지나가는 곳): 자잘한 청록 점 하나로 표시해요 (마우스를 올리면 권역 이름)
-    if(wayLayer)pord.forEach(h=>{
-      const ar=hexPrimary(h);
-      L.marker(h.ll,{icon:L.divIcon({className:'wp-lb',html:'<span class="wpd"></span>',iconSize:[0,0],iconAnchor:[0,0]}),keyboard:false,zIndexOffset:600})
-        .bindTooltip('지나가는 곳 · '+(ar&&N[ar]?N[ar].n+' 권역':''),{className:'lmap-lb',direction:'top',offset:[0,-3]})
-        .addTo(wayLayer);
-    });
-  }
 
   // 4) 지도에서 눌러 담은 곳 — 노란 순번 배지와 이어지는 점선을 바로 그려요
   if(ordLayer){
