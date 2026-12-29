@@ -3070,9 +3070,24 @@ function ordToggle(sp,dupOnly){
   }
   if(ORD.length>=ORD_MAX){toast('최대 '+ORD_MAX+'곳까지 담을 수 있어요');return}
   ORD.push({sp:sp,lat:+ll[0],lng:+ll[1]});
-  ordPaint();renderMap();
+  ordPaint();renderMap();requestAnimationFrame(scrollMapOrd);   // 담으면 지도와 '담은 곳' 바가 한 화면에 함께 보이게 (2026-12-29)
   if(lmap&&lmap.setView)try{lmap.setView(ll,Math.max(lmap.getZoom()||13,13),{animate:true})}catch(e){}
   toast(ORD.length+'번째 · '+sp);
+}
+// 지도에서 스팟을 새로 담았을 때: .map과 #ordBar가 한 화면에 함께 보이도록 부드럽게 스크롤
+//  이미 둘 다 화면 안에 있으면 건드리지 않아요 (화면이 흔들리지 않게)
+function scrollMapOrd(){
+  const bar=document.getElementById('ordBar'),mp=document.querySelector('.map');
+  if(!bar||!mp||!ORD.length)return;
+  const br=bar.getBoundingClientRect(),mr=mp.getBoundingClientRect(),vh=window.innerHeight;
+  const cur=window.pageYOffset||document.documentElement.scrollTop||0;
+  const wantBottom=cur+br.bottom-(vh-10);
+  const maxTop=cur+mr.top-6;
+  // ordBar 하단이 화면에 들어오되, 두 요소가 한 화면에 다 들어가면 map 상단도 보이게
+  const target=(br.bottom-mr.top<=vh-16)?Math.max(0,Math.min(wantBottom,maxTop)):Math.max(0,wantBottom);
+  if(br.bottom>vh-4||mr.top<0){
+    try{window.scrollTo({top:target,behavior:'smooth'})}catch(e){window.scrollTo(0,target)}
+  }
 }
 function ordRm(i){if(i<0||i>=ORD.length)return;ORD.splice(i,1);ordPaint();renderMap()}
 function ordClear(){if(!ORD.length)return;ORD=[];ordPaint();renderMap()}
