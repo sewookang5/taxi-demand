@@ -650,10 +650,9 @@
 
 <div id="viewRoute">
   <div class="slots" id="slots"></div>
-  <div class="bk" style="margin:0 0 6px;grid-template-columns:1fr"><button type="button" id="topNearBtn" style="display:flex;align-items:center;justify-content:center;height:42px;padding:10px 6px;font-size:14px;font-weight:700;white-space:nowrap;box-sizing:border-box;min-width:0;width:100%" onclick="findNear()">📍 내 위치</button></div>
   <div class="ctl" id="ctl" style="display:none"></div>
   <div class="map">
-  <div class="mapctl"><button type="button" id="lockBtn" onclick="toggleMapLock()" aria-pressed="false" title="지도가 손가락에 끌려가지 않아요. 눌러서 지도 이동을 켜요" style="display:none">🔒 지도 잠금</button><button type="button" id="resetBtn" onclick="mapReset()">🗺 전체</button></div>
+  <div class="mapctl"><button type="button" id="lockBtn" onclick="toggleMapLock()" aria-pressed="false" title="지도가 손가락에 끌려가지 않아요. 눌러서 지도 이동을 켜요" style="display:none">🔒 지도 잠금</button><button type="button" id="resetBtn" onclick="findNear()">📍 내 위치</button></div>
   <div id="lmap" style="height:320px;width:100%;background:#232328"></div>
   <svg viewBox="0 0 360 640" id="svg">
     <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4cd08a"/></marker></defs>
