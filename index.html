@@ -1238,7 +1238,7 @@ function hotBub(i){
   HOTP=(HOTP===x.sp)?null:x.sp;
   const el=document.getElementById('cards');
   if(el)el.innerHTML=cardsHtml();
-  if(HOTP&&spotLL(HOTP)&&lmap)try{lmap.panTo(spotLL(HOTP),{animate:true})}catch(e){}
+  if(HOTP&&spotLL(HOTP)&&lmap)try{lmap.setView(spotLL(HOTP),Math.max(lmap.getZoom()||13,13),{animate:true})}catch(e){}
   nrHighlight();
 }
 // 🔥 지금 핫한 곳 — 지금 시간대 수요만 보고 고른 인천 스팟 10곳. 말풍선을 누르면 🧭 안내 버튼 하나로 이어져요.
@@ -1275,7 +1275,7 @@ function nrHighlight(){
   const b=cardBase(),o=recOrigin(b.fr,b.sp);
   if(o&&(Math.abs(o[0]-ll[0])>1e-6||Math.abs(o[1]-ll[1])>1e-6))
     L.polyline([o,ll],{color:'#ffc933',weight:2.5,opacity:.9,dashArray:'7 6',lineCap:'round',interactive:false}).addTo(selLayer);
-  L.polygon(ringLL(ll,400),{color:'#ffc933',weight:2.5,opacity:.95,fillColor:'#ffc933',fillOpacity:.16,interactive:false}).addTo(selLayer);
+  L.circleMarker(ll,{radius:14,color:'#ffc933',weight:2.5,opacity:.95,fillColor:'#ffc933',fillOpacity:.14,interactive:false}).addTo(selLayer);
   L.marker(ll,{icon:L.divIcon({className:'nr-sel',html:'<span class="nrsl">▶ '+x.sp+'</span>',iconSize:[0,0],iconAnchor:[0,0]}),interactive:false,zIndexOffset:1100}).addTo(selLayer);
 }
 // 지금 기준 자리: 도착해서 대기 중이면 그 스팟, 아니면 방금 내린/스킵한 스팟
@@ -1447,7 +1447,7 @@ function locateNear(onPos,onFail){
         gpsMark.setLatLng(me);gpsAcc.setLatLngs(ringLL(me,acc));
       }
       // 줌 13: 87개 스팟 점과 함께 스팟 이름표가 붙는 확대 — 지금 자리 주변 거점이 바로 보여요.
-      lmap.panTo(me,{animate:true});   // 현재 줌 유지 — 내 위치로 부드럽게 이동만
+      lmap.setView(me,13);   // 거점(스팟) 이름표가 보이는 확대 — 내 주변 어느 스팟이 가까운지 바로 보여요
     }
     // '지금 자리 기준으로 다시 고르기'가 필요할 때 쓰는 연결 고리
     if(okCb){try{okCb(me,acc)}catch(e){}}
@@ -1511,8 +1511,8 @@ function pbarHtml(k,pick){
   const sub=(pick.ev?pick.sub:N[k].n)+(km!=null?' · '+r1(km)+'km':'')+(mins!=null?' · 약 '+mins+'분':'');
   return `<div class="pbar" style="margin-top:8px"><div><b>${pick.sp}</b> <small>(${sub})</small></div><a class="navb" href="${navUrl(pick.sp)}" onclick="return navCheck(event)">🧭 네이버지도 안내</a></div>`;
 }
-function nbArea(k){NBK=k;NBSP=null;renderNear();if(LL[k]&&lmap)try{lmap.panTo(LL[k],{animate:true})}catch(e){}nrHighlight()}
-function nbPick(sp){NBSP=sp;renderNear();if(SPOT_LL[sp]&&lmap)try{lmap.panTo(SPOT_LL[sp],{animate:true})}catch(e){}nrHighlight()}
+function nbArea(k){NBK=k;NBSP=null;renderNear();if(LL[k]&&lmap)try{lmap.setView(LL[k],Math.max(lmap.getZoom()||13,13),{animate:true})}catch(e){}nrHighlight()}
+function nbPick(sp){NBSP=sp;renderNear();if(SPOT_LL[sp]&&lmap)try{lmap.setView(SPOT_LL[sp],Math.max(lmap.getZoom()||13,13),{animate:true})}catch(e){}nrHighlight()}
 function renderNear(){
   const el=document.getElementById('nearBox');
   if(!el)return;
@@ -1547,7 +1547,7 @@ function renderNear(){
 // API 키 없이 쓰는 다크 도로 지도. CDN이 막히거나 오프라인이면 아래 SVG 배치도(#svg)로 자동 전환해요.
 // (계획한 CartoDB Dark Matter 는 2026-12 현재 'API KEY REQUIRED' 워터마크 타일만 내려와, 키가 필요 없는 Esri World Dark Gray 로 바꿨습니다)
 const LMAP_C=[37.456,126.645],LMAP_Z=11;
-const LMAP_START_Z=11;   // 처음 지도를 열 때 — 주변/인천 권역이 넓게 보이는 줌
+const LMAP_START_Z=13;   // 처음 지도를 열 때 — 거점(세부 스팟) 이름표가 같이 보이는 확대
 const SPOT_C={'sp-hot':'#ff5a5f','sp-warm':'#ff9f43','sp-mid':'#4da6ff','sp-low':'#6b7a8c'};
 const TIER_TXT={'sp-hot':'🔴 강추','sp-warm':'🟠 추천','sp-mid':'🔵 보통','sp-low':'⚫ 한산'};
 // ● 스팟 수요 점 지도: 87개 세부 스팟을 육각형 대신 수요 색 점으로 지도에 바로 찍어요.
@@ -3021,7 +3021,7 @@ function ordToggle(sp,dupOnly){
   if(ORD.length>=ORD_MAX){toast('최대 '+ORD_MAX+'곳까지 담을 수 있어요');return}
   ORD.push({sp:sp,lat:+ll[0],lng:+ll[1]});
   ordPaint();renderMap();
-  if(lmap&&lmap.setView)try{lmap.panTo(ll,{animate:true})}catch(e){}
+  if(lmap&&lmap.setView)try{lmap.setView(ll,Math.max(lmap.getZoom()||13,13),{animate:true})}catch(e){}
   toast(ORD.length+'번째 · '+sp);
 }
 function ordRm(i){if(i<0||i>=ORD.length)return;ORD.splice(i,1);ordPaint();renderMap()}
@@ -3137,7 +3137,7 @@ function pick(k){
   const hasNear=!!(near&&near.length);
   if(hasNear){NBK=k;NBSP=null;renderNear();}
   render();
-  if(lmap&&LL[k])try{lmap.panTo(LL[k],{animate:true})}catch(e){}
+  if(lmap&&LL[k])try{lmap.setView(LL[k],Math.max(lmap.getZoom()||13,13),{animate:true})}catch(e){}
 }
 function toMap(){const m=document.getElementById('hint');if(m)m.scrollIntoView({behavior:'smooth',block:'start'})}
 const GEO_TTL=30000;      // 받아 둔 좌표를 이 시간(ms)까지는 그대로 씀
