@@ -1501,13 +1501,6 @@ function findNear(){
     fromSpot=null;
     if(g&&g.k)from=g.k;
     render();
-    // 지도(.map) 상단이 화면 위에 오도록 부드럽게 스크롤 — 지도 바로 아래 #ordBar·#nearBox가 함께 보이게 (2026-12-29)
-    requestAnimationFrame(function(){
-      const mp=document.querySelector('#viewRoute .map');if(!mp)return;
-      const cur=window.pageYOffset||document.documentElement.scrollTop||0;
-      const top=Math.max(0,cur+mp.getBoundingClientRect().top-6);
-      try{window.scrollTo({top:top,behavior:'smooth'})}catch(e){window.scrollTo(0,top)}
-    });
   });
 }
 
