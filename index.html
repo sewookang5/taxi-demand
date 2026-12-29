@@ -147,7 +147,7 @@
   .nrbx{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 10px 9px}
   .nrbx .nrhead{margin:0 0 6px}
   /* 🗺️ 가까운 스팟 카드(#nearBox)만 컴팩트하게 — 글씨·칩·여백 축소로 아래 지도가 덜 밀리게 */
-  #nearBox .nrbx{margin-top:0;margin-bottom:6px;padding:6px 8px 5px;border-radius:10px}
+  #nearBox .nrbx{margin-top:6px;margin-bottom:6px;padding:6px 8px 5px;border-radius:10px}
   #nearBox .nrbx .nrhead{margin:0 0 4px;font-size:11.5px;line-height:1.25}
   #nearBox .nrbx .nrhead small{display:inline;font-size:10px;margin-left:4px;margin-top:0}
   #nearBox .nrbx .sprow.arrsp{margin:0;gap:4px}
@@ -156,7 +156,6 @@
   /* 가까운 스팟 칩의 경로 순번 배지 (1 주안역 …) — 지도 위 노란 번호와 같은 순서 */
   #nearBox .nrn{display:inline-block;min-width:14px;height:14px;line-height:14px;padding:0 3px;margin-right:3px;border-radius:7px;background:#ffc933;color:#111;font-weight:800;font-size:9.5px;text-align:center;vertical-align:1px;box-sizing:border-box}
   #nearBox .spb.on .nrn{background:#07210f;color:#ffc933}
-  #ordBar:empty + #nearBox .nrbx{margin-top:6px}
   #nearBox #nearPick{margin-top:5px !important;padding:5px 8px !important;font-size:12px !important;line-height:1.3}
   #nearBox #nearPick b{font-weight:800;color:#eafff3}
   #nearBox #nearPick small{font-size:11px !important;color:var(--sub)}
@@ -667,8 +666,8 @@
     <g id="arrows"></g><g id="nodes"></g>
   </svg>
   </div>
-  <div id="ordBar"></div>
   <div id="nearBox"></div>
+  <div id="ordBar"></div>
   <p class="hint" id="hint"></p>
   <div class="legend2"><i class="cd h"></i>강추 <i class="cd w"></i>추천 <i class="cd m"></i>보통 <i class="cd l"></i>한산 <span>· 점이 클수록·붉을수록 사람이 많이 모이는 곳</span></div>
   <div class="legend2"><i class="cw"></i>경유(지나가는 곳) <i class="cr"></i>이동경로</div>
