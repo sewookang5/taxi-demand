@@ -23,7 +23,7 @@
   .tabs button{flex:1;padding:10px 0;border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:10px;font-size:14px}
   .tabs button.on{background:#2a3a4b;color:var(--tx);border-color:var(--ac);font-weight:700}
   /* 시간대 한 줄 타임라인 슬라이더 (17시~08시) — 가로 스크롤 없이 화면 폭 100% */
-  .slots{margin:0 0 6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 10px 2px;overflow:hidden}
+  .slots{margin:0 0 6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 10px 3px;overflow:hidden}
   .slhead{display:flex;align-items:center;gap:4px;min-height:18px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
   .slhh{font-size:15px;font-weight:700;letter-spacing:-.3px;white-space:nowrap;font-variant-numeric:tabular-nums;flex-shrink:0}
   .slhh small{font-size:11px;color:var(--sub);font-weight:500;margin-left:3px;letter-spacing:0}
@@ -39,7 +39,7 @@
   .sstat .sauto:before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--g)}
   .sstat .sprev{color:var(--ac);font-weight:700}
   .slrb{padding:1px 5px;border:1px solid var(--line);background:#101a24;color:var(--ac);border-radius:7px;font-size:10px;line-height:1.4;font-family:inherit;white-space:nowrap}
-  .slwrap{position:relative;height:22px;margin:2px 0 0}
+  .slwrap{position:relative;height:20px;margin:2px 0 0}
   .slbar{position:absolute;left:11px;right:11px;top:50%;height:8px;margin-top:-4px;border-radius:4px;overflow:hidden;background:#22323f;border:1px solid #2a3a4b}
   .slbar i{position:absolute;top:0;bottom:0;display:block}
   .slbar:after{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(90deg,rgba(10,20,30,.32) 0 1px,transparent 1px 6.6667%)}
@@ -48,12 +48,6 @@
   .slwrap input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-5px;border-radius:50%;background:#fff;border:2.5px solid var(--ac);box-shadow:0 1px 5px rgba(0,0,0,.55)}
   .slwrap input[type=range]::-moz-range-track{height:12px;background:transparent;border:0}
   .slwrap input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:2.5px solid var(--ac);box-shadow:0 1px 5px rgba(0,0,0,.55)}
-  .sltx{position:relative;height:20px;margin:0 11px 1px}
-  .sltk{position:absolute;font-size:9.5px;line-height:1;color:var(--sub);white-space:nowrap;letter-spacing:-.2px}
-  .sltk.a{top:0}.sltk.b{top:10px}
-  .sltk.z20{color:#e9b64a}.sltk.z40{color:#ff9472}
-  .sltk.on{color:var(--ac);font-weight:700}
-  .sltk.z40.on{color:#ffb49b}
   @media (max-width:340px){.slhh{font-size:15px}.slhh small{display:none}.sbadge{font-size:9px;padding:1px 4px}.slrb{font-size:9px;padding:1px 5px}.sstat .sprev{font-size:9px}}
   .hint{font-size:13px;color:var(--sub);margin:0 0 8px;line-height:1.4}
   #hint{margin:8px 0 6px}
@@ -3195,20 +3189,13 @@ function openNaver(){if(navOnce())location.href=naverUrl()}
 // ---- 시간대 한 줄 타임라인 슬라이더 (17시~08시 · 16칸) ----
 // 막대 색 = 인천시 심야할증 구간 (22시·02~03시 20%, 23~01시 40%) — HSUR/cxNight 와 같은 기준
 const SLZONE=[[0,30,'#3d5f80'],[30,36.6667,'#dfa62f'],[36.6667,56.6667,'#e0604a'],[56.6667,70,'#dfa62f'],[70,100,'#3d5f80']];
-// 눈금은 두 줄로 엇갈려 놓아 22시·23시처럼 붙은 칸도 겹치지 않게 함 (0=윗줄, 1=아랫줄)
-const SLTICK=[[0,'17시',0],[3,'20시',1],[5,'22시(20%)',0],[6,'23시(40%)',1],[9,'02시(20%)',0],[12,'05시',1],[15,'08시',0]];
 let _slDrag=false,_slRaf=0;
 function slotIdx(){const i=SI[slot];return i==null?0:i}
 function slotsHTML(){
   const i=slotIdx();
-  const ticks=SLTICK.map(t=>{
-    const pos=t[0]===0?'left:0':t[0]===15?'right:0':`left:${(t[0]/15*100).toFixed(2)}%;transform:translateX(-50%)`;
-    const z=t[1].indexOf('40%')>=0?' z40':t[1].indexOf('20%')>=0?' z20':'';
-    return `<span class="sltk ${t[2]?'b':'a'}${z}" data-i="${t[0]}" style="${pos}">${t[1]}</span>`}).join('');
   return `<div class="slhead"><span class="slhh" id="slHour"></span><span id="slBadge"></span><span id="slDay" class="slday"></span><span class="sstat" id="slStat"></span><button type="button" id="slRain" class="rain slrain" onclick="toggleRain()" aria-pressed="false">☔ 비·눈</button></div>`
    +`<div class="slwrap"><div class="slbar" aria-hidden="true">${SLZONE.map(z=>`<i style="left:${z[0]}%;width:${(z[1]-z[0]).toFixed(4)}%;background:${z[2]}"></i>`).join('')}</div>`
-   +`<input type="range" id="slotRange" min="0" max="15" step="1" value="${i}" oninput="onSlide(this.value)" onchange="onSlideEnd(this.value)" aria-label="시간대 슬라이더 (17시~08시)"></div>`
-   +`<div class="sltx">${ticks}</div>`;
+   +`<input type="range" id="slotRange" min="0" max="15" step="1" value="${i}" oninput="onSlide(this.value)" onchange="onSlideEnd(this.value)" aria-label="시간대 슬라이더 (17시~08시)"></div>`;
 }
 function syncSlots(){
   const el=document.getElementById('slots');if(!el)return;
@@ -3220,8 +3207,6 @@ function syncSlots(){
   if(bd)bd.innerHTML=p?`<span class="sbadge ${p>=40?'b40':'b20'}" title="인천시 심야할증 ${p}%">할증 ${p}%</span>`:'';
   const stt=document.getElementById('slStat');
   if(stt)stt.innerHTML=slotAuto?'<span class="sauto">자동</span>':'<span class="sprev">미리보기</span><button type="button" class="slrb" onclick="setAuto()" title="지금 시각으로 되돌리기">현재</button>';
-  const tks=el.querySelectorAll('.sltk');
-  for(let k=0;k<tks.length;k++)tks[k].classList.toggle('on',+tks[k].getAttribute('data-i')===i);
   const rg=document.getElementById('slotRange');
   if(rg){
     if(!_slDrag&&rg.value!==String(i))rg.value=String(i);
