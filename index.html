@@ -24,17 +24,21 @@
   .tabs button.on{background:#2a3a4b;color:var(--tx);border-color:var(--ac);font-weight:700}
   /* 시간대 한 줄 타임라인 슬라이더 (17시~08시) — 가로 스크롤 없이 화면 폭 100% */
   .slots{margin:0 0 6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 10px 2px;overflow:hidden}
-  .slhead{display:flex;align-items:center;gap:5px;min-height:18px}
-  .slhh{font-size:15px;font-weight:700;letter-spacing:-.3px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .slhead{display:flex;align-items:center;gap:4px;min-height:18px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
+  .slhh{font-size:15px;font-weight:700;letter-spacing:-.3px;white-space:nowrap;font-variant-numeric:tabular-nums;flex-shrink:0}
   .slhh small{font-size:11px;color:var(--sub);font-weight:500;margin-left:3px;letter-spacing:0}
-  .sbadge{font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;white-space:nowrap;line-height:1.3}
+  @media (max-width:420px){.slhh small{display:none}}
+  .sbadge{font-size:10px;font-weight:700;padding:1px 5px;border-radius:6px;white-space:nowrap;line-height:1.4;flex-shrink:0}
   .sbadge.b20{background:#2a2413;border:1px solid #8a7434;color:#ffd166}
   .sbadge.b40{background:#3a1c14;border:1px solid #ff8a5c;color:#ffa184}
-  .sstat{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:10px;color:var(--sub);white-space:nowrap}
+  .slday{font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;border:1px solid var(--line);background:#101a24;color:var(--tx);white-space:nowrap;line-height:1.4;flex-shrink:0}
+  .slrain{padding:1px 6px;font-size:10px;line-height:1.4;border-radius:6px;border:1px solid var(--line);background:#101a24;color:var(--sub);font-weight:700;font-family:inherit;white-space:nowrap;flex-shrink:0}
+  .slrain.on{border-color:#6db7ff;color:#6db7ff;background:#172838}
+  .sstat{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:10px;color:var(--sub);white-space:nowrap;flex-shrink:0}
   .sstat .sauto{display:inline-flex;align-items:center;gap:4px;color:var(--g);font-weight:700}
   .sstat .sauto:before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--g)}
   .sstat .sprev{color:var(--ac);font-weight:700}
-  .slrb{padding:1px 7px;border:1px solid var(--line);background:#101a24;color:var(--ac);border-radius:7px;font-size:10px;line-height:1.5;font-family:inherit}
+  .slrb{padding:1px 5px;border:1px solid var(--line);background:#101a24;color:var(--ac);border-radius:7px;font-size:10px;line-height:1.4;font-family:inherit;white-space:nowrap}
   .slwrap{position:relative;height:22px;margin:2px 0 0}
   .slbar{position:absolute;left:11px;right:11px;top:50%;height:8px;margin-top:-4px;border-radius:4px;overflow:hidden;background:#22323f;border:1px solid #2a3a4b}
   .slbar i{position:absolute;top:0;bottom:0;display:block}
@@ -52,6 +56,7 @@
   .sltk.z40.on{color:#ffb49b}
   @media (max-width:340px){.slhh{font-size:15px}.slhh small{display:none}.sbadge{font-size:9px;padding:1px 4px}.slrb{font-size:9px;padding:1px 5px}.sstat .sprev{font-size:9px}}
   .hint{font-size:13px;color:var(--sub);margin:0 0 8px;line-height:1.4}
+  #hint{margin:8px 0 6px}
   .map{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative}
   #svg{display:block;width:100%;height:auto}
   /* ---- 실제 도로 지도(Leaflet) ---- */
@@ -629,8 +634,7 @@
   <div class="slots" id="slots"></div>
   <div class="bk" style="margin:0 0 6px;grid-template-columns:1fr 1fr;gap:6px"><button type="button" id="topNearBtn" style="display:flex;align-items:center;justify-content:center;height:42px;padding:10px 6px;font-size:14px;font-weight:700;white-space:nowrap;box-sizing:border-box;min-width:0" onclick="findNear()">📍 내 위치</button><a id="topNavBtn" class="navb" href="javascript:void(0)" onclick="return topNavClick(event)" data-sp="" aria-label="지도 안내" title="스팟을 고르면 지도 안내가 켜져요" style="display:flex;align-items:center;justify-content:center;height:42px;padding:10px 6px;border-radius:10px;box-sizing:border-box;min-width:0;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0.45;cursor:pointer;-webkit-tap-highlight-color:transparent">🧭 지도 안내</a></div>
   <div id="nearBox"></div>
-  <div class="ctl" id="ctl"></div>
-  <p class="hint" id="hint"></p>
+  <div class="ctl" id="ctl" style="display:none"></div>
   <div class="map">
   <div class="mapctl"><button type="button" id="lockBtn" onclick="toggleMapLock()" aria-pressed="false" title="지도가 손가락에 끌려가지 않아요. 눌러서 지도 이동을 켜요" style="display:none">🔒 지도 잠금</button><button type="button" id="resetBtn" onclick="mapReset()">🗺 전체</button></div>
   <div id="lmap" style="height:460px;width:100%;background:#232328"></div>
@@ -645,6 +649,7 @@
     <g id="arrows"></g><g id="nodes"></g>
   </svg>
   </div>
+  <p class="hint" id="hint"></p>
   <div id="ordBar"></div>
   <div class="legend2"><i class="cd h"></i>강추 <i class="cd w"></i>추천 <i class="cd m"></i>보통 <i class="cd l"></i>한산 <span>· 점이 클수록·붉을수록 사람이 많이 모이는 곳</span></div>
   <div class="legend2"><i class="cw"></i>경유(지나가는 곳) <i class="cr"></i>이동경로</div>
@@ -1137,11 +1142,14 @@ function circ(k,v){
   return `<circle cx="${v.x}" cy="${v.y}" r="${R}" ${fill}/>`;
 }
 function toggleRain(){rain=!rain;render()}
-// 상단 바: 날씨(비·눈)만 고를 수 있고, 시각·요일은 자동으로 반영된 상태를 보여줌
+// 시간바 헤더(.slhead) 안의 요일·혼잡도(slDay)와 비·눈 버튼(slRain)만 갱신 — 별도 줄(#ctl)은 그리지 않음
 function renderCtl(){
-  const now=incNow(),s=SLOTS.find(x=>x.id===slot),h=new Date().getHours();
-  const phase=!slotAuto?' · 미리보기':(h>=9&&h<17)?' · 근무 시작':' · 현재 시각';
-  document.getElementById('ctl').innerHTML=`<div class="autoPill" title="날짜·시각 자동: 일~수 한산 · 목 보통 · 금·토 불금·토"><span><b>오늘(${INC_D[now.d]} · ${DAYN[dayMode]})</b> 자동 반영</span><span>${SLN[slot]}${s?' '+s.s:''}${phase}</span></div>`+`<button class="rain ${rain?'on':''}" onclick="toggleRain()">☔ 비·눈</button>`;
+  const c=document.getElementById('ctl');if(c){c.innerHTML='';c.style.display='none';}
+  const now=incNow();
+  const d=document.getElementById('slDay');
+  if(d){d.textContent=`${INC_D[now.d]}·${DAYN[dayMode]}`;d.title=`오늘(${INC_D[now.d]} · ${DAYN[dayMode]}) 자동 반영 — 일~수 한산 · 목 보통 · 금·토 불금·토`;}
+  const rb=document.getElementById('slRain');
+  if(rb){rb.classList.toggle('on',rain);rb.setAttribute('aria-pressed',rain?'true':'false');}
 }
 // 추천이 매번 같지 않도록: 약한 무작위(30분마다 바뀜) + 최근 2시간 내 간 곳 감점 + 지역당 최대 2곳
 let recSeed=Math.floor(Date.now()/1800000);
@@ -3170,7 +3178,7 @@ function pick(k){
   render();
   if(lmap&&LL[k])try{lmap.setView(LL[k],Math.max(lmap.getZoom()||13,13),{animate:true})}catch(e){}
 }
-function toMap(){const m=document.getElementById('hint');if(m)m.scrollIntoView({behavior:'smooth',block:'start'})}
+function toMap(){const m=document.querySelector('#viewRoute .map');if(m)m.scrollIntoView({behavior:'smooth',block:'start'})}
 const GEO_TTL=30000;      // 받아 둔 좌표를 이 시간(ms)까지는 그대로 씀
 const GEO_AREA_KM=8;      // 권역 중심에서 이보다 멀면 '시외'로 봄
 const GEO_SPOT_KM=0.6;    // 스팟으로 인정하는 최대 거리
@@ -3228,7 +3236,7 @@ function slotsHTML(){
     const pos=t[0]===0?'left:0':t[0]===15?'right:0':`left:${(t[0]/15*100).toFixed(2)}%;transform:translateX(-50%)`;
     const z=t[1].indexOf('40%')>=0?' z40':t[1].indexOf('20%')>=0?' z20':'';
     return `<span class="sltk ${t[2]?'b':'a'}${z}" data-i="${t[0]}" style="${pos}">${t[1]}</span>`}).join('');
-  return `<div class="slhead"><span class="slhh" id="slHour"></span><span id="slBadge"></span><span class="sstat" id="slStat"></span></div>`
+  return `<div class="slhead"><span class="slhh" id="slHour"></span><span id="slBadge"></span><span id="slDay" class="slday"></span><span class="sstat" id="slStat"></span><button type="button" id="slRain" class="rain slrain" onclick="toggleRain()" aria-pressed="false">☔ 비·눈</button></div>`
    +`<div class="slwrap"><div class="slbar" aria-hidden="true">${SLZONE.map(z=>`<i style="left:${z[0]}%;width:${(z[1]-z[0]).toFixed(4)}%;background:${z[2]}"></i>`).join('')}</div>`
    +`<input type="range" id="slotRange" min="0" max="15" step="1" value="${i}" oninput="onSlide(this.value)" onchange="onSlideEnd(this.value)" aria-label="시간대 슬라이더 (17시~08시)"></div>`
    +`<div class="sltx">${ticks}</div>`;
@@ -3240,9 +3248,9 @@ function syncSlots(){
   const h=document.getElementById('slHour');
   if(h)h.innerHTML=`${s.n} <small>(${s.s})</small>`;
   const bd=document.getElementById('slBadge');
-  if(bd)bd.innerHTML=p?`<span class="sbadge ${p>=40?'b40':'b20'}">심야할증 ${p}%</span>`:'';
+  if(bd)bd.innerHTML=p?`<span class="sbadge ${p>=40?'b40':'b20'}" title="인천시 심야할증 ${p}%">할증 ${p}%</span>`:'';
   const stt=document.getElementById('slStat');
-  if(stt)stt.innerHTML=slotAuto?'<span class="sauto">자동</span>':'<span class="sprev">미리보기</span><button type="button" class="slrb" onclick="setAuto()">현재 시각</button>';
+  if(stt)stt.innerHTML=slotAuto?'<span class="sauto">자동</span>':'<span class="sprev">미리보기</span><button type="button" class="slrb" onclick="setAuto()" title="지금 시각으로 되돌리기">현재</button>';
   const tks=el.querySelectorAll('.sltk');
   for(let k=0;k<tks.length;k++)tks[k].classList.toggle('on',+tks[k].getAttribute('data-i')===i);
   const rg=document.getElementById('slotRange');
