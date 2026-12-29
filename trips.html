@@ -221,6 +221,15 @@
     if(Array.isArray(e.tm))e.tm.forEach(function(x){if(x&&typeof x.s==='number'&&isFinite(x.s)&&x.s>0){t+=x.s;ok=true}});
     return ok?Math.round(t):0;
   }
+  /* 달력 근무시간: 유효한 tm 항목의 (en - st) 분 × 60초 합 */
+  function calWorkSecOf(e){
+    if(!e||typeof e!=='object'||!Array.isArray(e.tm))return 0;
+    var s=0;
+    e.tm.forEach(function(t){
+      if(t&&typeof t.st==='number'&&typeof t.en==='number'&&isFinite(t.st)&&isFinite(t.en)&&t.en>t.st)s+=(t.en-t.st)*60;
+    });
+    return s;
+  }
   function calLoad(){
     var out={};
     try{
@@ -229,7 +238,11 @@
         var mk=nm.slice(CALP.length);if(!/^\d{4}-\d{2}$/.test(mk))continue;
         var v=lsGet(nm);if(!v||!v.d||typeof v.d!=='object')continue;
         var y=+mk.slice(0,4),m=+mk.slice(5,7)-1;
-        for(var d in v.d){var n=+d;if(!(n>=1&&n<=31))continue;var rev=calRevOf(v.d[d]);if(rev>0)out[dayKey(y,m,n)]=rev}
+        for(var d in v.d){
+          var n=+d;if(!(n>=1&&n<=31))continue;
+          var rev=calRevOf(v.d[d]),workSec=calWorkSecOf(v.d[d]);
+          if(rev>0||workSec>0)out[dayKey(y,m,n)]={rev:rev,workSec:workSec};
+        }
       }
     }catch(e){}
     return out;
@@ -247,16 +260,26 @@
   function calcAdj(){
     var out={},avg=calcAvg();adjAvg=avg;
     for(var k in calDays){
-      var calRev=calDays[k],o=byDay[k],rec=o?o.fare:0,diff=calRev-rec;
+      var cd=calDays[k],calRev=cd.rev,o=byDay[k],rec=o?o.fare:0,diff=calRev-rec;
       if(!(calRev>0&&diff>=CAL_ADJ_MIN))continue;
-      var a={calRev:calRev,recFare:rec,recCnt:o?o.n:0,diff:diff,ok:false};
+      var a={calRev:calRev,recFare:rec,recCnt:o?o.n:0,diff:diff,ok:false,workSec:cd.workSec||0,capped:false};
       if(avg&&avg.fare>0){
         var ratio=diff/avg.fare;
         a.ok=true;a.ratio=ratio;
         a.cnt=Math.max(1,Math.round(ratio));
-        a.rideSec=Math.round(ratio*avg.rideSec);
-        a.deadSec=Math.round(ratio*avg.deadSec);
+        var rideRaw=ratio*avg.rideSec,deadRaw=ratio*avg.deadSec,estTot=rideRaw+deadRaw;
         a.km=Math.round(ratio*avg.km*10)/10;
+        if(a.workSec>0){
+          /* 그날 근무시간 상한: 기록 실차+기록 공차+보정 실차+보정 공차 <= 근무시간 */
+          var recRide=o&&o.dur?o.dur:0,recDead=0;
+          segs.forEach(function(s){if(!s.excluded&&keyOf(s.next.startTime)===+k)recDead+=s.gapSec});
+          var rem=Math.max(0,a.workSec-recRide-recDead);
+          if(estTot>rem){
+            if(rem<=0){a.rideSec=0;a.deadSec=0}
+            else{var scale=rem/estTot;a.rideSec=Math.round(rideRaw*scale);a.deadSec=Math.max(0,rem-a.rideSec)}
+            a.capped=true;
+          }else{a.rideSec=Math.round(rideRaw);a.deadSec=Math.round(deadRaw)}
+        }else{a.rideSec=Math.round(rideRaw);a.deadSec=Math.round(deadRaw)}
       }
       out[k]=a;
     }
@@ -350,7 +373,7 @@
       +'<div class="rh"><div class="rd">🛠 달력 매출 보정 <b>(미기록 추정)</b></div></div>'
       +'<div class="rf"><span class="fare">+'+won(a.diff)+'</span></div>'
       +'<div class="rmeta">'+meta+'</div>'
-      +'<div class="adjnote">달력 '+won(a.calRev)+' − 버튼 기록 '+won(a.recFare)+' = +'+won(a.diff)+' (평균 단가 기준 자동 계산)</div>'
+      +'<div class="adjnote">달력 '+won(a.calRev)+' − 버튼 기록 '+won(a.recFare)+' = +'+won(a.diff)+' (평균 단가 기준 자동 계산'+(a.capped?', 근무 '+durShort(a.workSec)+' 안으로 맞춤':'')+')</div>'
       +'</article>';
   }
   function renderList(){
@@ -378,7 +401,7 @@
       h+='<div class="daybar"><div class="dbrow"><span>'+(curM+1)+'월 '+selDay+'일('+WD[new Date(curY,curM,selDay).getDay()]+') 기록 · <b>'+list.length+'건'+(da&&da.ok?' + 보정 '+da.cnt+'건':'')+'</b></span>'
         +'<button type="button" id="showAll">달 전체</button></div>'
         +'<div class="dbsum">'+sumLine+'</div>'
-        +(da?'<div class="dbadj">🛠 달력 보정 +'+won(da.diff)+' ('+(da.ok?'약 '+da.cnt+'건 · 실차 +'+durShort(da.rideSec)+' · 공차 +'+durShort(da.deadSec):'평균 기록 없음 — 금액만')+') <small>(기록 '+won(da.recFare)+' / 달력 '+won(da.calRev)+')</small></div>':'')
+        +(da?'<div class="dbadj">🛠 달력 보정 +'+won(da.diff)+' ('+(da.ok?'약 '+da.cnt+'건 · 실차 +'+durShort(da.rideSec)+' · 공차 +'+durShort(da.deadSec):'평균 기록 없음 — 금액만')+')'+(da.capped?' · 근무 '+durShort(da.workSec)+' 상한':'')+' <small>(기록 '+won(da.recFare)+' / 달력 '+won(da.calRev)+')</small></div>':'')
         +'</div>';
     }else{view=list}
     if(da)h+=adjCardHtml(da);
@@ -403,7 +426,7 @@
   }
   function render(){
     byDay={};
-    sl.forEach(function(r){var k=keyOf(r.startTime),o=byDay[k]||(byDay[k]={n:0,fare:0});o.n++;o.fare+=recFare(r)});
+    sl.forEach(function(r){var k=keyOf(r.startTime),o=byDay[k]||(byDay[k]={n:0,fare:0,dur:0});o.n++;o.fare+=recFare(r);o.dur+=recDur(r)});
     segs=deadSegments();
     calDays=calLoad();
     adj=calcAdj();
