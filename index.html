@@ -644,7 +644,6 @@
   #seoulBox .sbw{margin-top:6px;font-size:12.5px;font-weight:700;color:#e2e8f0;line-height:1.4;word-break:keep-all}
   #seoulBox .sbgo{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:40px;margin-top:7px;padding:0 10px;border:0;border-radius:9px;background:#03c75a;color:#fff;font-family:inherit;font-size:13.5px;font-weight:800;text-decoration:none;-webkit-tap-highlight-color:transparent}
   #seoulBox .sbgo:active{background:#02a94b}
-  #seoulBox .sbf{margin-top:5px;font-size:9.5px;color:#6f8399;line-height:1.35}
   #seoulBox .sbnone{margin-bottom:6px;font-size:12.5px;font-weight:700;color:var(--tx);line-height:1.4}
   /* ✈️ 인천공항 대기 판정 — 시외 탭 맨 아래 얇은 카드 1장(T1/T2 두 칸 나란히 · 12/30 공공데이터 시간대별 평균) */
   .icnx{background:#101a24;border:1px solid #2f4b66;border-radius:12px;padding:9px 11px;margin:8px 0 94px}
@@ -3575,8 +3574,7 @@ function renderSeoul(){
         +'<span class="sbic">가까운 IC: <b>'+esc(ic.n)+'</b></span></div>')
     +'<div class="sblist'+(isBack?' muted':'')+'">'+rowsHtml+'</div>'
     +(isBack?'':'<div class="sbw">'+esc(v.why)+'</div>')
-    +(isBack?(pick?hubBtn:cityBtn):hubBtn)
-    +'<div class="sbf">OSRM 기준 (신호·과속카메라 미반영)</div>';
+    +(isBack?(pick?hubBtn:cityBtn):hubBtn);
   const f=seoulFail[key];
   if(!rc&&(!f||Date.now()-f.at>=SEOUL_FAIL_TTL))seoulFetch(me,key,citySpot);
 }
