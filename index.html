@@ -610,13 +610,25 @@
   #seoulBox .sbd.half{background:#3a2f12;border-color:#8a7420;color:var(--ac)}
   #seoulBox .sbd.back{background:#142230;border-color:#2f4b66;color:#9fc0e0}
   #seoulBox .sbmeta{margin-left:auto;font-size:10.5px;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
-  #seoulBox .sbg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
-  #seoulBox .sbc{min-width:0;border:1px solid #2f4b66;border-radius:9px;padding:6px 8px;background:#0c141d}
-  #seoulBox .sbc .sbl{font-size:11px;font-weight:800;color:#9fc0e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #seoulBox .sbc .sbv{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;font-size:16px;font-weight:800;color:var(--tx);font-variant-numeric:tabular-nums;line-height:1.2}
-  #seoulBox .sbc .sbv em{font-style:normal;font-size:10px;font-weight:700;color:#f0b37a}
-  #seoulBox .sbc .sbv small{font-size:10px;font-weight:600;color:var(--sub)}
-  #seoulBox .sbw{margin-top:6px;font-size:12px;font-weight:600;color:#dce8f4;line-height:1.4;word-break:keep-all}
+  #seoulBox .sbcmp{display:flex;align-items:center;justify-content:space-between;gap:2px 8px;flex-wrap:wrap;margin-top:7px;font-size:11px;font-weight:600;color:#9fc0e0;font-variant-numeric:tabular-nums;line-height:1.35}
+  #seoulBox .sbcmp b{color:var(--tx);font-weight:800}
+  #seoulBox .sbcmp small{font-size:10px;font-weight:600;color:var(--sub)}
+  #seoulBox .sbcmp em{font-style:normal;font-size:10px;font-weight:700;color:#f0b37a}
+  #seoulBox .sblist{display:flex;flex-direction:column;gap:5px;margin-top:7px}
+  #seoulBox .sbhub{display:block;width:100%;min-width:0;border:1px solid #2f4b66;border-radius:9px;padding:6px 9px;background:#0c141d;color:#dce8f4;font-family:inherit;text-align:left;-webkit-tap-highlight-color:transparent}
+  #seoulBox .sbhub:active{background:#16283a}
+  #seoulBox .sbhub.on{border-color:var(--ac);background:#2a2413;box-shadow:inset 0 0 0 1px rgba(255,201,51,.35)}
+  #seoulBox .sbhl1{display:flex;align-items:baseline;gap:5px;min-width:0}
+  #seoulBox .sbhn{flex:0 0 auto;font-size:13.5px;font-weight:800;color:var(--tx);white-space:nowrap}
+  #seoulBox .sbhub.on .sbhn{color:#ffe9a8}
+  #seoulBox .sbhr{flex:0 0 auto;padding:1px 5px;border-radius:5px;background:#ffc933;color:#111;font-size:10px;font-weight:800;line-height:1.3;white-space:nowrap}
+  #seoulBox .sbht{margin-left:auto;flex:0 0 auto;font-size:12px;font-weight:800;color:var(--tx);font-variant-numeric:tabular-nums;white-space:nowrap}
+  #seoulBox .sbhub.on .sbht{color:#ffe9a8}
+  #seoulBox .sbht small{font-size:10px;font-weight:600;color:var(--sub)}
+  #seoulBox .sbht em{font-style:normal;font-size:10px;font-weight:700;color:#f0b37a}
+  #seoulBox .sbhw{margin-top:1px;font-size:11px;font-weight:600;color:#9fb6cc;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #seoulBox .sbhub.on .sbhw{color:#e6d7a8}
+  #seoulBox .sbw{margin-top:7px;font-size:12px;font-weight:600;color:#dce8f4;line-height:1.4;word-break:keep-all}
   #seoulBox .sbgo{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:40px;margin-top:7px;padding:0 10px;border:0;border-radius:9px;background:#03c75a;color:#fff;font-family:inherit;font-size:13.5px;font-weight:800;text-decoration:none;-webkit-tap-highlight-color:transparent}
   #seoulBox .sbgo:active{background:#02a94b}
   #seoulBox .sbf{margin-top:5px;font-size:9.5px;color:#6f8399;line-height:1.35}
@@ -3365,47 +3377,74 @@ function recApply(spots,label){
 }
 
 // ---- 🛣 서울 쏠까? — 경로 탭 얇은 판정 버튼 + 토글 카드 (2026-12-30) ----
-//  📍 내 위치에서 가장 가까운 인천 고속도로 IC를 찾아, 인천 시내 복귀 vs 서울 귀로 거점(사당·강남 / 여의도·홍대 / 마곡·홍대)을
-//  지금 시간·요일·비/눈 기준(법인차 가스 0원)으로 한 줄 판정해요.
-//  좌표는 2026-12-30 maps places·OSM으로 확인. 도로 시간은 OSRM table 1회 호출(myPos→시내, myPos→IC, myPos→서울거점),
+//  📍 내 위치에서 가장 가까운 인천 고속도로 IC를 찾아, 인천 시내 복귀 vs 서울 귀로 거점(강남·종로·이태원) 3곳을
+//  지금 시간·요일·비/눈 기준(법인차 가스 0원)으로 한 번에 비교하고 ⭐ 추천 1곳을 골라요.
+//  좌표는 2026-12-30 maps places로 확인(강남역·종로3가역·이태원역). 도로 시간은 OSRM table 1회 호출(myPos→시내·강남·종로·이태원),
 //  실패·3.5초 타임아웃이면 직선거리×1.3÷평균속도 (추정)으로 대신해요.
 const SEOUL_ICS=[
-  {n:'서창IC',lat:37.43288,lng:126.73847,hub:'사당'},
-  {n:'남동IC',lat:37.43163,lng:126.71030,hub:'사당'},
-  {n:'송도IC',lat:37.40513,lng:126.64978,hub:'사당'},
-  {n:'계양IC',lat:37.54295,lng:126.74916,hub:'마곡'},
-  {n:'부평IC',lat:37.52379,lng:126.72213,hub:'여의도'},
-  {n:'서인천IC',lat:37.52104,lng:126.68033,hub:'여의도'},
-  {n:'청라IC',lat:37.57025,lng:126.67060,hub:'마곡'}
+  {n:'서창IC',lat:37.43288,lng:126.73847},
+  {n:'남동IC',lat:37.43163,lng:126.71030},
+  {n:'송도IC',lat:37.40513,lng:126.64978},
+  {n:'계양IC',lat:37.54295,lng:126.74916},
+  {n:'부평IC',lat:37.52379,lng:126.72213},
+  {n:'서인천IC',lat:37.52104,lng:126.68033},
+  {n:'청라IC',lat:37.57025,lng:126.67060}
 ];
-const SEOUL_HUBS={
-  '사당':{n:'사당·강남',lat:37.476559,lng:126.981633},
-  '여의도':{n:'여의도·홍대',lat:37.52157,lng:126.92431},
-  '마곡':{n:'마곡·홍대',lat:37.56192,lng:126.82692}
-};
+const SEOUL_HUBS=[
+  {k:'gangnam',n:'강남',node:'강남역',lat:37.497952,lng:127.027619},
+  {k:'jongno',n:'종로',node:'종로3가역',lat:37.570436,lng:126.992148},
+  {k:'itaewon',n:'이태원',node:'이태원역',lat:37.534542,lng:126.994596}
+];
 const SEOUL_CITY_SPOTS=['주안역','구월 로데오','부평역·문화의거리'];   // 인천 시내 복귀 기준점(가장 가까운 곳)
-const SEOUL_DIFF_PEAK=25, SEOUL_DIFF_WEEK=10;     // 강한 귀로 피크 / 평일 심야 시간차 기준(분)
+const SEOUL_DIFF_PEAK=35, SEOUL_DIFF_WEEK=20;     // 강한 귀로 피크 / 평일 심야 시간차 기준(분)
 const SEOUL_TO=3500, SEOUL_TTL=10*60000, SEOUL_FAIL_TTL=30000;
-let seoulOpen=false, seoulCache={}, seoulFail={}, seoulInFlight=null, seoulSeq=0;
-function seoulToggle(){seoulOpen=!seoulOpen;renderSeoul()}
+let seoulOpen=false, seoulCache={}, seoulFail={}, seoulInFlight=null, seoulSeq=0, seoulSel=null;
+function seoulToggle(){seoulOpen=!seoulOpen;if(!seoulOpen)seoulSel=null;renderSeoul()}
+function seoulPick(k){seoulSel=k;renderSeoul()}
 function seoulHour(){const s=SLOTS[SI[slot]];return s?parseInt(s.n,10):0}
 function seoulNearestCity(me){let b=null,bd=1e9;SEOUL_CITY_SPOTS.forEach(sp=>{const d=hav(me,SPOT_LL[sp]);if(d<bd){bd=d;b=sp}});return b}
 function seoulNearestIc(me){let b=null,bd=1e9;SEOUL_ICS.forEach(ic=>{const d=hav(me,[ic.lat,ic.lng]);if(d<bd){bd=d;b=ic}});return b}
-// 판정: 강한 귀로 피크(금·토 심야 22~02 또는 비·눈 21~02)와 평일 심야(22~02)로 나눠 시간차(diff=서울−시내)를 봐요
+function seoulLate3(h){return h>=23||h<=2}   // 23~03시
+function seoulLate2(h){return h>=22||h<=2}   // 22~02시
+// 거점별 지금 시각 보너스 — score = bonus - hubMin*0.35 (오래 걸리는 곳은 자연스럽게 감점)
+function seoulBonus(k,h,peak){
+  if(k==='gangnam')return 10+(peak&&seoulLate3(h)?12:0);              // 밤~새벽 귀로 수요 1위
+  if(k==='jongno'){
+    if(!peak&&(h>=21||h===0))return 11;                               // 평일 21~00시 회식·직장인 귀로
+    if(peak&&seoulLate3(h))return 5;                                  // 금·토 23~03시
+    if(h>=1&&h<=2)return 4;                                           // 그 외 심야 01~03시
+    return 0;
+  }
+  if(k==='itaewon'){
+    if(peak&&seoulLate3(h))return 14;                                 // 금·토 심야 외국인·라운지 피크
+    if(!peak&&h>=21&&h<=22)return 2;                                  // 평일 밤 21~23시
+    return 0;
+  }
+  return 0;
+}
+function seoulWhy(k,h,peak){
+  if(k==='gangnam')return '밤~새벽 귀로 수요 1위 · 안정적';
+  if(k==='jongno')return (!peak&&(h>=21||h===0))?'평일 회식·직장인 귀로 강함':'도심·을지로 귀로';
+  if(k==='itaewon')return (peak&&seoulLate3(h))?'금·토 심야 외국인·피크 강함':'평소엔 강남·종로 유리';
+  return '';
+}
+// 전체 판정: 강한 귀로 피크(불금·토 22~02 또는 비·눈 21~02) diff≤35 🚀 / 평일 심야(22~02) diff≤20 ⚖️ / 그 외 ↩️
 function seoulVerdict(h,dm,rn,diff,citySpot){
-  const late=(h>=22||h<=2);
+  const late=seoulLate2(h);
   const strong=(dm==='peak'&&late)||(rn&&(h>=21||h<=2));
   if(strong){
-    if(diff<=SEOUL_DIFF_PEAK)return {k:'go',badge:'🚀 쏴볼 만함',why:'백콜 기대값 높음 · 가스비 0원 (귀로 4~5만)'};
+    if(diff<=SEOUL_DIFF_PEAK)return {k:'go',badge:'🚀 쏴볼 만함',why:'귀로 4~5만+ 기대 · 가스비 0원'};
     return {k:'half',badge:'⚖️ 반반',why:'피크지만 시내 복귀보다 많이 멈 · 콜 보고 결정'};
   }
-  if(late&&diff<=SEOUL_DIFF_WEEK)return {k:'half',badge:'⚖️ 반반',why:'시간 비슷 · 귀로 콜 확률 반반, 통행료 비교'};
+  if(late&&dm!=='peak'){
+    if(diff<=SEOUL_DIFF_WEEK)return {k:'half',badge:'⚖️ 반반',why:'시간 비슷 · 귀로 콜 확률 반반, 통행료 비교'};
+  }
   return {k:'back',badge:'↩️ 시내 복귀',why:'지금 가면 백콜 힘들어요 · '+citySpot+'로 복귀!'};
 }
-function seoulFetch(me,key,ic,citySpot){
-  const hub=SEOUL_HUBS[ic.hub],c0=SPOT_LL[citySpot];if(!hub||!c0)return;
+function seoulFetch(me,key,citySpot){
+  const c0=SPOT_LL[citySpot];if(!c0)return;
   if(seoulInFlight&&seoulInFlight.key===key)return;
-  const pts=[[+me[1],+me[0]],[c0[1],c0[0]],[ic.lng,ic.lat],[hub.lng,hub.lat]];
+  const pts=[[+me[1],+me[0]],[c0[1],c0[0]]].concat(SEOUL_HUBS.map(h=>[h.lng,h.lat]));
   const coords=pts.map(c=>c[0].toFixed(6)+','+c[1].toFixed(6)).join(';');
   const seq=++seoulSeq;
   const ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
@@ -3420,9 +3459,15 @@ function seoulFetch(me,key,ic,citySpot){
     if(seoulInFlight!==job)return;
     const D=data&&data.distances,U=data&&data.durations;
     if(!data||data.code!=='Ok'||!Array.isArray(D)||!Array.isArray(D[0])||!Array.isArray(U)||!Array.isArray(U[0]))throw new Error('OSRM '+(data&&data.code));
-    const ck=D[0][1],cm=U[0][1],sk=D[0][3],sm=U[0][3];
-    if(!(isFinite(ck)&&isFinite(cm)&&isFinite(sk)&&isFinite(sm)&&ck>0&&sk>0))throw new Error('OSRM empty');
-    seoulCache[key]={cityKm:ck/1000,cityMin:Math.max(1,Math.round(cm/60)),seoulKm:sk/1000,seoulMin:Math.max(1,Math.round(sm/60)),at:Date.now()};
+    const ck=D[0][1],cm=U[0][1];
+    if(!(isFinite(ck)&&isFinite(cm)&&ck>0&&cm>0))throw new Error('OSRM empty');
+    const hubs={};
+    SEOUL_HUBS.forEach((h,i)=>{
+      const dk=D[0][i+2],dm=U[0][i+2];
+      if(!(isFinite(dk)&&isFinite(dm)&&dk>0&&dm>0))throw new Error('OSRM empty');
+      hubs[h.k]={km:dk/1000,min:Math.max(1,Math.round(dm/60))};
+    });
+    seoulCache[key]={cityKm:ck/1000,cityMin:Math.max(1,Math.round(cm/60)),hubs:hubs,at:Date.now()};
     delete seoulFail[key];
     seoulInFlight=null;clearTimeout(to);
     if(seoulOpen)renderSeoul();
@@ -3433,6 +3478,10 @@ function seoulFetch(me,key,ic,citySpot){
     seoulFail[key]={at:Date.now()};
     if(seoulOpen)renderSeoul();
   });
+}
+// 선택한 서울 거점으로 바로 내비게이션 (IC 경유지 없이 — 내비가 실시간 교통으로 알아서 IC를 잡아요)
+function seoulNavUrl(hub){
+  return navUrlAt(hub.n,[hub.lat,hub.lng]);
 }
 function renderSeoul(){
   const btn=document.getElementById('seoulBtn'),box=document.getElementById('seoulBox');
@@ -3446,30 +3495,46 @@ function renderSeoul(){
     box.innerHTML='<div class="sbnone">📍 내 위치를 먼저 눌러 주세요!</div><button type="button" class="sbgo" onclick="findNear()">📍 내 위치 잡기</button>';
     return;
   }
-  const citySpot=seoulNearestCity(me),ic=seoulNearestIc(me),hub=ic&&SEOUL_HUBS[ic.hub];
-  if(!ic||!hub){box.innerHTML='';return;}
-  const key=me[0].toFixed(3)+','+me[1].toFixed(3)+'|'+citySpot+'|'+ic.n;
+  const citySpot=seoulNearestCity(me),ic=seoulNearestIc(me);
+  if(!ic){box.innerHTML='';return;}
+  const key=me[0].toFixed(3)+','+me[1].toFixed(3)+'|'+citySpot;
   const rc=(seoulCache[key]&&Date.now()-seoulCache[key].at<SEOUL_TTL)?seoulCache[key]:null;
   const est=!rc;
-  let cityKm,cityMin,seoulKm,seoulMin;
-  if(rc){cityKm=rc.cityKm;cityMin=rc.cityMin;seoulKm=rc.seoulKm;seoulMin=rc.seoulMin;}
+  let cityKm,cityMin,hubs;
+  if(rc){cityKm=rc.cityKm;cityMin=rc.cityMin;hubs=rc.hubs;}
   else{
     cityKm=hav(me,SPOT_LL[citySpot])*1.3;cityMin=Math.max(1,Math.round(cityKm/spdF()*60));
-    seoulKm=hav(me,[hub.lat,hub.lng])*1.3;seoulMin=Math.max(1,Math.round(seoulKm/spdF()*60));
+    hubs={};SEOUL_HUBS.forEach(h=>{const km=hav(me,[h.lat,h.lng])*1.3;hubs[h.k]={km:km,min:Math.max(1,Math.round(km/spdF()*60))}});
   }
-  const v=seoulVerdict(seoulHour(),dayMode,rain,seoulMin-cityMin,citySpot);
+  const h=seoulHour(),peak=(dayMode==='peak');
+  const rows=SEOUL_HUBS.map(hub=>{
+    const r={hub:hub,min:hubs[hub.k].min,km:hubs[hub.k].km,bonus:seoulBonus(hub.k,h,peak)};
+    r.score=r.bonus-r.min*0.35;r.why=seoulWhy(hub.k,h,peak);
+    return r;
+  });
+  let best=rows[0];rows.forEach(r=>{if(r.score>best.score+1e-9)best=r});
+  const v=seoulVerdict(h,dayMode,rain,best.min-cityMin,citySpot);
+  const pickKey=(seoulSel&&rows.some(r=>r.hub.k===seoulSel))?seoulSel:best.hub.k;
+  const pick=rows.find(r=>r.hub.k===pickKey)||best;
   const meta=DAYN[dayMode]+' · '+slotName()+(rain?' · ☔ 비·눈':'');
-  const estTag=est?' <em>(추정)</em>':'';
+  let rowsHtml='';
+  rows.forEach(r=>{
+    const on=(r.hub.k===pickKey);
+    rowsHtml+='<button type="button" class="sbhub'+(on?' on':'')+'" data-hub="'+r.hub.k+'" onclick="seoulPick(\''+r.hub.k+'\')">'
+      +'<div class="sbhl1"><span class="sbhn">'+esc(r.hub.n)+'</span>'
+      +(r===best?'<span class="sbhr">⭐ 추천</span>':'')
+      +'<span class="sbht">'+r.min+'분'+(est?' <em>(추정)</em>':'')+' · <small>'+r1(r.km)+'km</small></span></div>'
+      +'<div class="sbhw">'+esc(r.why)+'</div></button>';
+  });
   box.innerHTML='<div class="sbh"><span class="sbd '+v.k+'">'+v.badge+'</span><span class="sbmeta">'+esc(meta)+'</span></div>'
-    +'<div class="sbg2">'
-    +'<div class="sbc"><div class="sbl">'+esc(citySpot)+' 복귀</div><div class="sbv">'+cityMin+'분'+estTag+'<small>'+r1(cityKm)+'km</small></div></div>'
-    +'<div class="sbc"><div class="sbl">'+esc(ic.n)+' → '+esc(hub.n)+'</div><div class="sbv">'+seoulMin+'분'+estTag+'<small>'+r1(seoulKm)+'km</small></div></div>'
-    +'</div>'
+    +'<div class="sbcmp"><span class="sbcl">'+esc(citySpot)+' 복귀 <b>'+cityMin+'분</b> <small>('+r1(cityKm)+'km)</small>'+(est?' <em>(추정)</em>':'')+'</span>'
+    +'<span class="sbic">가까운 IC: <b>'+esc(ic.n)+'</b></span></div>'
+    +'<div class="sblist">'+rowsHtml+'</div>'
     +'<div class="sbw">'+esc(v.why)+'</div>'
-    +'<a class="sbgo" href="'+navUrlAt(ic.n+' 나들목',[ic.lat,ic.lng])+'" onclick="return navCheck(event)">🧭 '+esc(ic.n)+' 길 안내</a>'
-    +'<div class="sbf">OSRM 기준 (신호·과속카메라 미반영)</div>';
+    +'<a class="sbgo" href="'+seoulNavUrl(pick.hub)+'" onclick="return navCheck(event)">🧭 '+esc(pick.hub.n)+' 안내</a>'
+    +'<div class="sbf">OSRM 기준 (신호·과속카메라 미반영) · 법인차 가스비 0원</div>';
   const f=seoulFail[key];
-  if(!rc&&(!f||Date.now()-f.at>=SEOUL_FAIL_TTL))seoulFetch(me,key,ic,citySpot);
+  if(!rc&&(!f||Date.now()-f.at>=SEOUL_FAIL_TTL))seoulFetch(me,key,citySpot);
 }
 
 // 좌표로 네이버지도 내비게이션(자동차 길안내) 바로 열기
