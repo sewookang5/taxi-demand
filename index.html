@@ -95,8 +95,8 @@
   .spotpop .sm{font-size:11px;color:var(--sub);font-weight:400}
   .spotpop .sg{display:block;width:100%;margin-top:8px;padding:9px 0;border:0;border-radius:9px;background:var(--g);color:#07210f;font-weight:700;font-size:14px;font-family:inherit}
   .spotpop .sg:active{filter:brightness(.92)}
-  .leaflet-control-attribution{background:rgba(12,20,28,.7);color:#7e90a3;font-size:9px}
-  .leaflet-control-attribution a{color:#8fa3b8}
+  .leaflet-container .leaflet-control-attribution{background:transparent;color:rgba(200,214,228,.55);font-size:8.5px;line-height:1.2;padding:1px 4px;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+  .leaflet-container .leaflet-control-attribution a{color:inherit;text-decoration:none}
   .leaflet-bar a{background:#16222f;color:var(--tx);border-bottom-color:#35506a}
   .leaflet-bar a:hover{background:#243444}
   .sea{fill:#122233}.isl{fill:#1d2e40;stroke:#2c4259;stroke-width:1}
@@ -611,16 +611,6 @@
   #seoulBox .sbd.go{background:#16301f;border-color:var(--g);color:var(--g)}
   #seoulBox .sbd.half{background:#3a2f12;border-color:#8a7420;color:var(--ac)}
   #seoulBox .sbd.back{background:#142230;border-color:#2f4b66;color:#9fc0e0}
-  /* ↩️ 시내 복귀 판정 — 쏴볼 만함(225px)과 같은 톤의 슬림 강조 바 (연파랑 #38bdf8) */
-  #seoulBox .sbret{display:flex;flex-direction:column;gap:1px;margin-top:5px;padding:5px 10px 6px;border:1px solid #38bdf8;border-radius:9px;background:rgba(56,189,248,.10);font-variant-numeric:tabular-nums;line-height:1.25}
-  #seoulBox .sbret .sbrrow{display:flex;align-items:baseline;justify-content:space-between;gap:2px 8px;flex-wrap:wrap}
-  #seoulBox .sbret .sbrt{font-size:14.5px;font-weight:800;color:#e0f7ff;letter-spacing:-.2px;word-break:keep-all}
-  #seoulBox .sbret .sbrt b{font-weight:800;color:#7dd3fc}
-  #seoulBox .sbret .sbrs{flex:0 0 auto;font-size:12px;font-weight:800;color:#e0f7ff;white-space:nowrap}
-  #seoulBox .sbret .sbrs strong{font-size:14px;font-weight:900;color:#fff}
-  #seoulBox .sbret .sbrs small{font-size:10.5px;font-weight:700;color:#bae6fd}
-  #seoulBox .sbret .sbrs em{font-style:normal;font-size:10px;font-weight:700;color:#f0b37a}
-  #seoulBox .sbret .sbrw{font-size:11.5px;font-weight:700;color:#e2e8f0;line-height:1.35;word-break:keep-all}
   #seoulBox .sbmeta{margin-left:auto;font-size:10.5px;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
   #seoulBox .sbcmp{display:flex;align-items:center;justify-content:space-between;gap:2px 8px;flex-wrap:wrap;margin-top:7px;font-size:11px;font-weight:600;color:#9fc0e0;font-variant-numeric:tabular-nums;line-height:1.35}
   #seoulBox .sbcmp b{color:var(--tx);font-weight:800}
@@ -1745,9 +1735,10 @@ function initMap(){
   try{
     // 기본은 잠금(dragging·touchZoom·scrollWheelZoom·doubleClickZoom 끔) → 지도 위 터치가 페이지 스크롤을 먹지 않아요.
     lmap=L.map(box,{zoomControl:true,attributionControl:true,dragging:false,tap:false,scrollWheelZoom:false,touchZoom:false,doubleClickZoom:false});
+    if(lmap.attributionControl)lmap.attributionControl.setPrefix(false);   // 앞쪽 'Leaflet |' 접두사 제거 (© Esri · OSM만 작게)
     // Esri World Dark Gray Canvas — 도로·해안선(기저) + 지명·도로명 라벨(참조) 두 장을 겹쳐요. 둘 다 키가 필요 없습니다.
     const ESRI='https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_';
-    L.tileLayer(ESRI+'Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri · HERE · Garmin · © OpenStreetMap'})
+    L.tileLayer(ESRI+'Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri · OSM'})
       .on('tileerror',()=>{if(_tileErr++)return;toast('🗺 지도 그림을 못 불러왔어요(인터넷 확인). 권역·스팟 표시는 그대로 쓸 수 있어요.')})
       .addTo(lmap);
     L.tileLayer(ESRI+'Reference/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,opacity:.9}).addTo(lmap);
@@ -3153,10 +3144,10 @@ const NAV_APP='taxi.route.map';
 const PATROLS=[
  {n:'이수→내방·선릉→삼성',path:'이수 → 내방 → 선릉 → 삼성',
   pts:[['이수역',37.48539,126.9830],['내방역',37.48748,126.9934],['선릉역',37.50434,127.0489],['삼성역',37.50848,127.0626]]},
- {n:'봉은사→삼성중앙·신논현·고속터미널4·아르헨티나대사관→명동',path:'봉은사 → 삼성중앙 → 신논현 → 고속터미널 4번출구 → 아르헨티나 대사관 → 명동',
-  pts:[['봉은사역',37.5143,127.0603],['삼성중앙역',37.51296,127.05304],['신논현역',37.50481,127.02549],['고속터미널역 4번출구',37.502899,127.003722],['아르헨티나 대사관',37.536062,126.987367],['명동역',37.5609,126.9862]]},
- {n:'봉은사→원앤원·서울숲·한양대·동대문→종로3가1',path:'봉은사 → 원앤원 서울사무소 → 서울숲역 → 한양대역 → 동대문역사문화공원역 → 종로3가 1번출구',
-  pts:[['봉은사역',37.5143,127.0603],['원앤원 서울사무소',37.538177,127.058365],['서울숲역',37.543655,127.044703],['한양대역',37.555596,127.043686],['동대문역사문화공원역',37.5657,127.0090],['종로3가역 1번출구',37.570553,126.991347]]},
+ {n:'용산KTX→삼성중앙·신논현·고속터미널4·아르헨티나대사관→명동',path:'용산KTX → 삼성중앙 → 신논현 → 고속터미널 4번출구 → 아르헨티나 대사관 → 명동',
+  pts:[['용산역',37.52994,126.96477],['삼성중앙역',37.51296,127.05304],['신논현역',37.50481,127.02549],['고속터미널역 4번출구',37.502899,127.003722],['아르헨티나 대사관',37.536062,126.987367],['명동역',37.5609,126.9862]]},
+ {n:'용산KTX→원앤원·서울숲·한양대·동대문→종로3가1',path:'용산KTX → 원앤원 서울사무소 → 서울숲역 → 한양대역 → 동대문역사문화공원역 → 종로3가 1번출구',
+  pts:[['용산역',37.52994,126.96477],['원앤원 서울사무소',37.538177,127.058365],['서울숲역',37.543655,127.044703],['한양대역',37.555596,127.043686],['동대문역사문화공원역',37.5657,127.0090],['종로3가역 1번출구',37.570553,126.991347]]},
  {n:'종로3가1→대우아크릴·남영동양문·한민아트·명동→홍대',path:'종로3가 1번출구 → 대우아크릴 → 남영동양문 → 한민아트 → 명동 → 홍대입구',
   pts:[['종로3가역 1번출구',37.570553,126.991347],['대우아크릴',37.568545,126.989414],['남영동양문',37.565045,126.989821],['한민아트',37.561419,126.990333],['명동역',37.5609,126.9862],['홍대입구역',37.5568,126.9237]]}
 ];
@@ -3198,7 +3189,7 @@ function patrolHtml(){
 //  좌표·이름은 순찰 루트와 같은 값이라 안내가 기존 루트와 같은 앱·같은 형식(navUrlAt·patrolUrl)으로 열려요.
 const SEOUL_ORD=[
  ['사당','사당역',37.4766,126.9816],['강남','강남역',37.4979,127.0276],['역삼·선릉','선릉역',37.5045,127.0489],
- ['삼성','삼성역',37.5088,127.0631],['봉은사','봉은사역',37.5143,127.0603],['잠실새내','잠실새내역',37.5116,127.0856],
+ ['삼성','삼성역',37.5088,127.0631],['용산KTX','용산역',37.52994,126.96477],['잠실새내','잠실새내역',37.5116,127.0856],
  ['잠실','잠실역',37.5133,127.1001],['동서울터미널','동서울터미널',37.5334,127.0934],['건대입구','건대입구역',37.5404,127.0693],
  ['성수','성수역',37.5446,127.0559],['왕십리','왕십리역',37.5613,127.0371],['동대문','동대문역사문화공원역',37.5657,127.0090],
  ['고속터미널','고속터미널역',37.5049,127.0049],['이태원','이태원역',37.5343,126.9943],['숙대','숙대입구역',37.5451,126.9720],
@@ -3563,17 +3554,13 @@ function renderSeoul(){
   const cityLl=SPOT_LL[citySpot];
   const cityBtn='<a class="sbgo" href="'+(cityLl?navUrlAt(citySpot,cityLl):'')+'" onclick="return navCheck(event)">🧭 '+esc(citySpot)+' 안내</a>';
   const hubBtn=pick?('<a class="sbgo" href="'+seoulNavUrl(pick.hub)+'" onclick="return navCheck(event)">🧭 '+esc(pick.hub.n)+' 안내</a>'):'';
-  // 시내 복귀(back)는 슬림해진 만큼 '가까운 IC'를 상단 meta 줄에 붙이고 IC 전용 줄(.sbcmp)을 뺀다 — 쏴볼 만함과 같은 6줄 리듬
-  const head='<div class="sbh"><span class="sbd '+v.k+'">'+v.badge+'</span><span class="sbmeta">'+esc(meta)+(isBack&&ic?' · 가까운 IC: '+esc(ic.n):'')+'</span></div>';
-  box.innerHTML=(isBack
-      ? head
-        +'<div class="sbret"><div class="sbrrow"><span class="sbrt">↩️ <b>'+esc(citySpot)+' 복귀 추천</b></span><span class="sbrs"><strong>'+cityMin+'분</strong> <small>('+r1(cityKm)+'km)</small>'+(est?' <em>(추정)</em>':'')+'</span></div>'
-        +'<div class="sbrw">'+esc(v.why)+'</div></div>'
-      : head
-        +'<div class="sbcmp"><span class="sbcl">'+esc(citySpot)+' 복귀 <b>'+cityMin+'분</b> <small>('+r1(cityKm)+'km)</small>'+(est?' <em>(추정)</em>':'')+'</span>'
-        +'<span class="sbic">가까운 IC: <b>'+esc(ic.n)+'</b></span></div>')
+  // ↩️ 시내 복귀(back)도 🚀 쏴볼 만함과 똑같은 1:1 구조 — 전용 강조 박스 없이 같은 비교 줄(.sbcmp)·3칸·이유(.sbw)·초록 안내 버튼
+  const head='<div class="sbh"><span class="sbd '+v.k+'">'+v.badge+'</span><span class="sbmeta">'+esc(meta)+'</span></div>';
+  const cmp='<div class="sbcmp"><span class="sbcl">'+esc(citySpot)+' 복귀 <b>'+cityMin+'분</b> <small>('+r1(cityKm)+'km)</small>'+(est?' <em>(추정)</em>':'')+'</span>'
+    +'<span class="sbic">가까운 IC: <b>'+esc(ic.n)+'</b></span></div>';
+  box.innerHTML=head+cmp
     +'<div class="sblist'+(isBack?' muted':'')+'">'+rowsHtml+'</div>'
-    +(isBack?'':'<div class="sbw">'+esc(v.why)+'</div>')
+    +'<div class="sbw">'+esc(v.why)+'</div>'
     +(isBack?(pick?hubBtn:cityBtn):hubBtn);
   const f=seoulFail[key];
   if(!rc&&(!f||Date.now()-f.at>=SEOUL_FAIL_TTL))seoulFetch(me,key,citySpot);
