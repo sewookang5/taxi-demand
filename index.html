@@ -2895,22 +2895,23 @@ function calAutoLoad(){calSync(true);calFillFromJson()}
 /* ✈️ 인천공항 대기 판정 — 기본은 12/30 공공데이터포털 하루 도착 편수(총 580편 · T1 316 / T2 264)의
    6시간 구간 시간당 평균(00~06 71편→12/h, 06~12 136편→23/h, 12~18 217편→36/h, 18~24 156편→26/h)이고,
    [🔄 실시간 판단]을 누르면 같은 저장소의 icn-arrivals.json(30분마다 GitHub Actions가 갱신 · 공공데이터포털
-   인천공항 도착 정보)을 페이지 이동 없이 읽어 지금부터 1시간 안 도착 편수(T1/T2)·지연으로 배지를 다시 계산해요.
-   데이터가 없거나 3시간 넘게 오래됐으면 정직하게 '(평균 기준)'으로 돌아갑니다. */
+   인천공항 도착 정보)을 페이지 이동 없이 읽어 지금부터 1~2시간 뒤(60~120분 뒤) 도착 편수(T1/T2)·지연으로 배지를 다시 계산해요.
+   (공항 번호표 기본 대기 1시간을 감안해 '지금~1시간'이 아니라 1~2시간 뒤 도착 기준으로 판정하고,
+   평균 기준도 지금 시각+1시간의 구간을 봐요.) 데이터가 없거나 3시간 넘게 오래됐으면 정직하게 '(평균 기준)'으로 돌아갑니다. */
 const ICN_JSON='./icn-arrivals.json';
 const ICN_STALE_MS=3*3600000;       // 3시간 넘게 오래된 데이터는 안 씀
 const ICN_AVG_NOTE='12/30 공공데이터 기준(총 580편 · T1 316 / T2 264)';
 const ICN_BANDS=[
-  {h0:0,h1:6,label:'00~06시',per:12,cls:'go',badge:'↩️ 바로 복귀',act:'입국 뜸함 · 대기장 패스하고 영종/인천대교 복귀'},
-  {h0:6,h1:12,label:'06~12시',per:23,cls:'maybe',badge:'⚖️ 줄 보고 결정',act:'15분 안쪽 대기 · 길면 시내 복귀'},
-  {h0:12,h1:18,label:'12~18시',per:36,cls:'wait',badge:'✅ 대기 추천',act:'입국 피크 · 줄 15~20분 안쪽이면 OK'},
-  {h0:18,h1:24,label:'18~24시',per:26,cls:'maybe',badge:'⚖️ 줄 보고 결정',act:'15분 안쪽 대기 · 길면 시내 복귀'}
+  {h0:0,h1:6,label:'00~06시',per:12,cls:'go',badge:'↩️ 바로 복귀',act:'1시간 뒤 뜸함 · 대기 패스하고 영종/인천대교 복귀'},
+  {h0:6,h1:12,label:'06~12시',per:23,cls:'maybe',badge:'⚖️ 줄 보고 결정',act:'1시간 대기 대비 보통 · 줄 길면 시내 복귀'},
+  {h0:12,h1:18,label:'12~18시',per:36,cls:'wait',badge:'✅ 대기 추천',act:'1시간 뒤 입국 피크 · 번호표 1시간 기대값 OK'},
+  {h0:18,h1:24,label:'18~24시',per:26,cls:'maybe',badge:'⚖️ 줄 보고 결정',act:'1시간 대기 대비 보통 · 줄 길면 시내 복귀'}
 ];
 function icnBandAt(h){h=((h%24)+24)%24;return ICN_BANDS.find(b=>h>=b.h0&&h<b.h1)||ICN_BANDS[0]}
 function icnBadge(total){
-  if(total>=30)return {cls:'wait',badge:'✅ 대기 추천',act:'입국 피크 · 줄 15~20분 안쪽이면 OK'};
-  if(total>=15)return {cls:'maybe',badge:'⚖️ 줄 보고 결정',act:'15분 안쪽 대기 · 길면 시내 복귀'};
-  return {cls:'go',badge:'↩️ 바로 복귀',act:'입국 뜸함 · 대기장 패스하고 영종/인천대교 복귀'};
+  if(total>=35)return {cls:'wait',badge:'✅ 대기 추천',act:'1~2시간 뒤 입국 몰림 · 번호표 1시간 버틸 기대값 OK'};
+  if(total>=20)return {cls:'maybe',badge:'⚖️ 줄 보고 결정',act:'1시간 대기 기회비용 비교 · 줄 길면 복귀'};
+  return {cls:'go',badge:'↩️ 바로 복귀',act:'1~2시간 뒤 뜸함 · 1시간 날리지 말고 영종/인천대교 복귀'};
 }
 let icnLive=null,icnFetching=false,icnAutoAt=0;   // icnLive = 마지막으로 읽은 icn-arrivals.json
 function icnPad(n){return String(n).padStart(2,'0')}
@@ -2921,10 +2922,11 @@ function icnFreshAt(){
   if(!isFinite(upd))return 0;
   return (Date.now()-upd<=ICN_STALE_MS)?upd:0;
 }
-// 지금부터 1시간 안(도착 예정 시각 기준) 도착하는 편수 — 아직 도착하지 않은 편 목록(upcoming)에서 셈
+// 지금부터 1~2시간 뒤(60~120분 뒤, 도착 예정 시각 기준) 도착하는 편수 — 아직 도착하지 않은 편 목록(upcoming)에서 셈
+// (공항 번호표 기본 대기 1시간을 감안해 '지금~1시간' 대신 1~2시간 뒤 도착 기준으로 판정)
 function icnStats(){
   const L=icnLive,upd=icnFreshAt();if(!L||!upd)return null;
-  const d=L.data,now=Date.now(),start=now-5*60000,end=now+3600000;
+  const d=L.data,now=Date.now(),start=now+3600000,end=now+7200000;
   if(Array.isArray(d.upcoming)){
     let total=0,t1=0,t2=0,delayed=0,cancelled=0;
     d.upcoming.forEach(u=>{
@@ -2938,10 +2940,7 @@ function icnStats(){
     });
     return {total:total,t1:t1,t2:t2,delayed:delayed,cancelled:cancelled,upd:upd};
   }
-  // upcoming 목록이 없는 옛 형식: next60(갱신 시각 기준)이 지금과 15분 안쪽일 때만 그대로 씀
-  if(d.next60&&Math.abs(now-upd)<=15*60000){
-    const n=d.next60;return {total:+n.total||0,t1:+n.t1||0,t2:+n.t2||0,delayed:+n.delayed||0,cancelled:+n.cancelled||0,upd:upd};
-  }
+  // upcoming 목록이 없는 옛 형식의 next60은 '지금부터 1시간' 기준이라 1~2시간 뒤 판정에 못 씀 → 평균 기준으로 돌아감
   return null;
 }
 function icnBtn(){return `<button type="button" class="ibtn" onclick="icnLiveNow()">${icnFetching?'⏳ 확인 중…':'🔄 실시간 판단'}</button>`}
@@ -2949,10 +2948,10 @@ function icnHtml(h){
   const s=icnStats();
   if(s){
     const j=icnBadge(s.total);
-    return `<div class="icnx ${j.cls}"><div class="ih"><span class="it">✈️ 인천공항 대기 판정</span><small>실시간 · ${icnHm(s.upd)} 기준</small></div><div class="ib"><span class="ibd">${j.badge}</span>${icnBtn()}</div><div class="iact">향후 1시간 도착 ${s.total}편 (T1 ${s.t1} · T2 ${s.t2}) · 지연 ${s.delayed}편${s.cancelled?' · 결항 '+s.cancelled+'편':''} — ${j.act}</div><div class="ifn">${icnHm(s.upd)} 갱신 · 30분 주기 자동 업데이트</div></div>`;
+    return `<div class="icnx ${j.cls}"><div class="ih"><span class="it">✈️ 인천공항 대기 판정</span><small>실시간 · ${icnHm(s.upd)} 기준</small></div><div class="ib"><span class="ibd">${j.badge}</span>${icnBtn()}</div><div class="iact">1~2시간 뒤 도착 ${s.total}편 (T1 ${s.t1} · T2 ${s.t2}) · 지연 ${s.delayed}편${s.cancelled?' · 결항 '+s.cancelled+'편':''} — ${j.act}</div><div class="ifn">기본 대기 1시간 기준 · ${icnHm(s.upd)} 갱신 · 30분 주기 자동 업데이트</div></div>`;
   }
-  const b=icnBandAt(h==null?new Date().getHours():h);
-  return `<div class="icnx ${b.cls}"><div class="ih"><span class="it">✈️ 인천공항 대기 판정</span><small>${b.label} · 시간당 약 ${b.per}편 (평균 기준)</small></div><div class="ib"><span class="ibd">${b.badge}</span>${icnBtn()}</div><div class="iact">${b.act}</div><div class="ifn">${ICN_AVG_NOTE} · 30분 주기 실시간 갱신</div></div>`;
+  const b=icnBandAt((h==null?new Date().getHours():h)+1);   // 1~2시간 뒤 기준 → (지금 시각+1시) 구간
+  return `<div class="icnx ${b.cls}"><div class="ih"><span class="it">✈️ 인천공항 대기 판정</span><small>1~2시간 뒤 ${b.label} · 시간당 약 ${b.per}편 (평균 기준)</small></div><div class="ib"><span class="ibd">${b.badge}</span>${icnBtn()}</div><div class="iact">${b.act}</div><div class="ifn">기본 대기 1시간 기준 · ${ICN_AVG_NOTE} · 30분 주기 실시간 갱신</div></div>`;
 }
 function icnPaint(h){const el=document.getElementById('icnJudge');if(el)el.innerHTML=icnHtml(h)}
 // icn-arrivals.json 을 읽어 카드만 바로 다시 그림 — 페이지 이동 없음(silent=true 면 실패해도 조용히 평균 유지)
@@ -2964,7 +2963,7 @@ function icnFetch(silent){
     const s=icnStats();
     icnPaint();
     if(silent)return;
-    if(s)toast('✈️ 실시간 판단 · 향후 1시간 '+s.total+'편 (T1 '+s.t1+' · T2 '+s.t2+') · 지연 '+s.delayed+'편');
+    if(s)toast('✈️ 실시간 판단 · 1~2시간 뒤 '+s.total+'편 (T1 '+s.t1+' · T2 '+s.t2+') · 지연 '+s.delayed+'편');
     else if(ok)toast('✈️ 실시간 데이터가 오래됐어요(3시간 초과) · 평균 기준으로 보여요');
     else toast('✈️ 실시간 데이터를 못 불러왔어요 · 평균 기준으로 보여요');
   };
