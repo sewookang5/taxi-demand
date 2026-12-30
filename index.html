@@ -594,6 +594,20 @@
   #recBox .rech.auto{background:#2a2413;border-color:#8a7434;color:#ffd166}
   #recBox .recb.on .rech{background:#ffc933;border-color:#ffc933;color:#111}
   #recBox .recp{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* ✈️ 인천공항 대기 판정 — 시외 탭 맨 아래 얇은 카드 1장(12/30 공공데이터 시간대별 평균) */
+  .icnx{background:#101a24;border:1px solid #2f4b66;border-radius:12px;padding:9px 11px;margin:8px 0 94px}
+  .icnx .ih{display:flex;align-items:baseline;justify-content:space-between;gap:2px 8px;flex-wrap:wrap}
+  .icnx .it{font-size:12.5px;font-weight:800;color:var(--tx);line-height:1.35}
+  .icnx .ih small{font-size:10.5px;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .icnx .ib{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .icnx .ibd{display:inline-flex;align-items:center;padding:3px 8px;border-radius:7px;border:1px solid;font-size:12.5px;font-weight:800;line-height:1.3;white-space:nowrap}
+  .icnx.wait .ibd{background:#16301f;border-color:var(--g);color:var(--g)}
+  .icnx.maybe .ibd{background:#3a2f12;border-color:#8a7420;color:var(--ac)}
+  .icnx.go .ibd{background:#142230;border-color:#2f4b66;color:#8fb3d9}
+  .icnx .ibtn{flex:0 0 auto;margin-left:auto;display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:5px 10px;border-radius:8px;border:1px solid #3d5268;background:#142230;color:#dce8f4;font-size:11.5px;font-weight:700;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+  .icnx .ibtn:active{background:#1c3145}
+  .icnx .iact{margin-top:5px;font-size:11.5px;font-weight:600;color:var(--tx);line-height:1.4;word-break:keep-all}
+  .icnx .ifn{margin-top:5px;font-size:10px;color:var(--sub);line-height:1.4;word-break:keep-all}
   .ord-bn{pointer-events:none}
   .ord-bn .ordbn{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:22px;height:22px;line-height:22px;border-radius:50%;background:#ffc933;color:#111;font-weight:800;font-size:12px;text-align:center;border:2px solid #0a121b;box-shadow:0 1px 4px rgba(0,0,0,.6)}
   .mfx{display:flex;align-items:baseline;gap:6px;font-size:13px;margin-top:2px}
@@ -704,6 +718,7 @@
   <div id="cxRes"></div>
   <div id="cxSeoul"></div>
   <div id="cxPatrol"></div>
+  <div id="icnJudge"></div>
 </div>
 
 
@@ -2875,9 +2890,27 @@ function calFillFromJson(){
 }
 function calAutoLoad(){calSync(true);calFillFromJson()}
 
+/* ✈️ 인천공항 대기 판정 — 12/30 공공데이터포털 하루 도착 편수(총 580편 · T1 316 / T2 264)를
+   6시간 구간 시간당 평균으로만 써요(00~06 71편→12/h, 06~12 136편→23/h, 12~18 217편→36/h, 18~24 156편→26/h).
+   실시간 조회가 아니라 시간대별 평균이고, 실제 지연·결항은 실시간 버튼(맛카 공항 도착)으로 확인해요. */
+const ICN_LIVE='https://makka.co.kr/airport/icn/arrivals';
+const ICN_BANDS=[
+  {h0:0,h1:6,label:'00~06시',per:12,cls:'go',badge:'↩️ 바로 복귀',act:'입국 뜸함 · 대기장 패스하고 영종/인천대교 복귀'},
+  {h0:6,h1:12,label:'06~12시',per:23,cls:'maybe',badge:'⚖️ 줄 보고 결정',act:'15분 안쪽 대기 · 길면 시내 복귀'},
+  {h0:12,h1:18,label:'12~18시',per:36,cls:'wait',badge:'✅ 대기 추천',act:'입국 피크 · 줄 15~20분 안쪽이면 OK'},
+  {h0:18,h1:24,label:'18~24시',per:26,cls:'maybe',badge:'⚖️ 줄 보고 결정',act:'15분 안쪽 대기 · 길면 시내 복귀'}
+];
+function icnBandAt(h){h=((h%24)+24)%24;return ICN_BANDS.find(b=>h>=b.h0&&h<b.h1)||ICN_BANDS[0]}
+function icnHtml(h){
+  const b=icnBandAt(h==null?new Date().getHours():h);
+  return `<div class="icnx ${b.cls}"><div class="ih"><span class="it">✈️ 인천공항 대기 판정</span><small>${b.label} · 시간당 약 ${b.per}편</small></div><div class="ib"><span class="ibd">${b.badge}</span><a class="ibtn" href="${ICN_LIVE}" target="_blank" rel="noopener">✈️ 실시간 도착편 보기</a></div><div class="iact">${b.act}</div><div class="ifn">12/30 공공데이터 기준(총 580편 · T1 316 / T2 264) · 실제 지연·결항은 실시간 버튼 확인</div></div>`;
+}
+function icnPaint(h){const el=document.getElementById('icnJudge');if(el)el.innerHTML=icnHtml(h)}
+
 function cxInit(){
   st.calc=st.calc||{};
   cxHubInit();
+  icnPaint();   // ✈️ 인천공항 대기 판정(지금 시각 기준)
   socPaint();   // 🧭 서울 거점 순서대로(기존 순찰 루트 바로 위)
   const pEl=document.getElementById('cxPatrol');if(pEl)pEl.innerHTML=patrolHtml();   // 🛣 서울 순찰 루트 4개(그대로)
   const di=document.getElementById('cxDestIn');if(di&&st.calc.dest&&st.calc.dest.nm)di.value=st.calc.dest.nm;
