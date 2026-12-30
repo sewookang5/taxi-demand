@@ -585,7 +585,7 @@
   #ordBar .ord1{display:flex;align-items:stretch;gap:6px;margin:6px 0 6px}
   #ordBar .ord1 .ordgo{flex:1 1 auto;width:auto;min-width:0;margin:0;min-height:42px;padding:8px 10px;font-size:15px;border-radius:10px;white-space:nowrap}
   #ordBar .ord1 .ordx{flex:0 0 auto;margin:0;min-height:42px;padding:0 14px;font-size:12.5px;border-radius:10px;white-space:nowrap}
-  /* ✨ 추천 루트 — #ordBar 바로 아래 3줄 슬림 버튼 (자동 1 + 고정 2) — 누르면 1·2·3으로 바로 담겨요 */
+  /* ✨ 3방향 추천 — #ordBar 바로 아래 3줄 슬림 버튼(내 위치 기준 서로 다른 방향 3곳, 맨 위 ⭐ 추천) — 누르면 1·2·3으로 바로 담겨요 */
   #recBox{margin:6px 0 6px;display:flex;flex-direction:column;gap:5px}
   #recBox .recb{display:flex;align-items:center;gap:6px;width:100%;min-width:0;height:36px;padding:0 8px;border:1px solid #2f4b66;border-radius:9px;background:#101a24;color:#dce8f4;font-family:inherit;font-size:12.5px;font-weight:600;line-height:1.2;text-align:left;-webkit-tap-highlight-color:transparent}
   #recBox .recb:active{background:#1c3145}
@@ -593,6 +593,8 @@
   #recBox .rech{flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;padding:2px 6px;border-radius:6px;background:#1b2a3a;border:1px solid #33506c;color:#cfe3f7;font-size:11px;font-weight:800;white-space:nowrap}
   #recBox .rech.auto{background:#2a2413;border-color:#8a7434;color:#ffd166}
   #recBox .recb.on .rech{background:#ffc933;border-color:#ffc933;color:#111}
+  #recBox .recdir{flex:0 0 auto;color:#b9d4ee;font-size:11.5px;font-weight:700;white-space:nowrap}
+  #recBox .recb.on .recdir{color:#ffe9a8}
   #recBox .recp{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   /* ✈️ 인천공항 대기 판정 — 시외 탭 맨 아래 얇은 카드 1장(12/30 공공데이터 시간대별 평균) */
   .icnx{background:#101a24;border:1px solid #2f4b66;border-radius:12px;padding:9px 11px;margin:8px 0 94px}
@@ -2890,10 +2892,14 @@ function calFillFromJson(){
 }
 function calAutoLoad(){calSync(true);calFillFromJson()}
 
-/* ✈️ 인천공항 대기 판정 — 12/30 공공데이터포털 하루 도착 편수(총 580편 · T1 316 / T2 264)를
-   6시간 구간 시간당 평균으로만 써요(00~06 71편→12/h, 06~12 136편→23/h, 12~18 217편→36/h, 18~24 156편→26/h).
-   실시간 조회가 아니라 시간대별 평균이고, 실제 지연·결항은 실시간 버튼(맛카 공항 도착)으로 확인해요. */
-const ICN_LIVE='https://makka.co.kr/airport/icn/arrivals';
+/* ✈️ 인천공항 대기 판정 — 기본은 12/30 공공데이터포털 하루 도착 편수(총 580편 · T1 316 / T2 264)의
+   6시간 구간 시간당 평균(00~06 71편→12/h, 06~12 136편→23/h, 12~18 217편→36/h, 18~24 156편→26/h)이고,
+   [🔄 실시간 판단]을 누르면 같은 저장소의 icn-arrivals.json(30분마다 GitHub Actions가 갱신 · 공공데이터포털
+   인천공항 도착 정보)을 페이지 이동 없이 읽어 지금부터 1시간 안 도착 편수(T1/T2)·지연으로 배지를 다시 계산해요.
+   데이터가 없거나 3시간 넘게 오래됐으면 정직하게 '(평균 기준)'으로 돌아갑니다. */
+const ICN_JSON='./icn-arrivals.json';
+const ICN_STALE_MS=3*3600000;       // 3시간 넘게 오래된 데이터는 안 씀
+const ICN_AVG_NOTE='12/30 공공데이터 기준(총 580편 · T1 316 / T2 264)';
 const ICN_BANDS=[
   {h0:0,h1:6,label:'00~06시',per:12,cls:'go',badge:'↩️ 바로 복귀',act:'입국 뜸함 · 대기장 패스하고 영종/인천대교 복귀'},
   {h0:6,h1:12,label:'06~12시',per:23,cls:'maybe',badge:'⚖️ 줄 보고 결정',act:'15분 안쪽 대기 · 길면 시내 복귀'},
@@ -2901,11 +2907,80 @@ const ICN_BANDS=[
   {h0:18,h1:24,label:'18~24시',per:26,cls:'maybe',badge:'⚖️ 줄 보고 결정',act:'15분 안쪽 대기 · 길면 시내 복귀'}
 ];
 function icnBandAt(h){h=((h%24)+24)%24;return ICN_BANDS.find(b=>h>=b.h0&&h<b.h1)||ICN_BANDS[0]}
+function icnBadge(total){
+  if(total>=30)return {cls:'wait',badge:'✅ 대기 추천',act:'입국 피크 · 줄 15~20분 안쪽이면 OK'};
+  if(total>=15)return {cls:'maybe',badge:'⚖️ 줄 보고 결정',act:'15분 안쪽 대기 · 길면 시내 복귀'};
+  return {cls:'go',badge:'↩️ 바로 복귀',act:'입국 뜸함 · 대기장 패스하고 영종/인천대교 복귀'};
+}
+let icnLive=null,icnFetching=false,icnAutoAt=0;   // icnLive = 마지막으로 읽은 icn-arrivals.json
+function icnPad(n){return String(n).padStart(2,'0')}
+function icnHm(ms){const d=new Date(ms);return icnPad(d.getHours())+':'+icnPad(d.getMinutes())}
+function icnFreshAt(){
+  const L=icnLive;if(!L||!L.data)return 0;
+  const upd=Date.parse(L.data.updated_at||'');
+  if(!isFinite(upd))return 0;
+  return (Date.now()-upd<=ICN_STALE_MS)?upd:0;
+}
+// 지금부터 1시간 안(도착 예정 시각 기준) 도착하는 편수 — 아직 도착하지 않은 편 목록(upcoming)에서 셈
+function icnStats(){
+  const L=icnLive,upd=icnFreshAt();if(!L||!upd)return null;
+  const d=L.data,now=Date.now(),start=now-5*60000,end=now+3600000;
+  if(Array.isArray(d.upcoming)){
+    let total=0,t1=0,t2=0,delayed=0,cancelled=0;
+    d.upcoming.forEach(u=>{
+      if(!u)return;
+      const ts=(typeof u==='number')?u:+u.ts;
+      if(!(ts>=start&&ts<=end))return;
+      const st=u.st||'s',term=u.term||'';
+      if(st==='c'){cancelled++;return}
+      total++;if(term==='T1')t1++;else t2++;
+      if(st==='d')delayed++;
+    });
+    return {total:total,t1:t1,t2:t2,delayed:delayed,cancelled:cancelled,upd:upd};
+  }
+  // upcoming 목록이 없는 옛 형식: next60(갱신 시각 기준)이 지금과 15분 안쪽일 때만 그대로 씀
+  if(d.next60&&Math.abs(now-upd)<=15*60000){
+    const n=d.next60;return {total:+n.total||0,t1:+n.t1||0,t2:+n.t2||0,delayed:+n.delayed||0,cancelled:+n.cancelled||0,upd:upd};
+  }
+  return null;
+}
+function icnBtn(){return `<button type="button" class="ibtn" onclick="icnLiveNow()">${icnFetching?'⏳ 확인 중…':'🔄 실시간 판단'}</button>`}
 function icnHtml(h){
+  const s=icnStats();
+  if(s){
+    const j=icnBadge(s.total);
+    return `<div class="icnx ${j.cls}"><div class="ih"><span class="it">✈️ 인천공항 대기 판정</span><small>실시간 · ${icnHm(s.upd)} 기준</small></div><div class="ib"><span class="ibd">${j.badge}</span>${icnBtn()}</div><div class="iact">향후 1시간 도착 ${s.total}편 (T1 ${s.t1} · T2 ${s.t2}) · 지연 ${s.delayed}편${s.cancelled?' · 결항 '+s.cancelled+'편':''} — ${j.act}</div><div class="ifn">${icnHm(s.upd)} 갱신 · 30분 주기 자동 업데이트</div></div>`;
+  }
   const b=icnBandAt(h==null?new Date().getHours():h);
-  return `<div class="icnx ${b.cls}"><div class="ih"><span class="it">✈️ 인천공항 대기 판정</span><small>${b.label} · 시간당 약 ${b.per}편</small></div><div class="ib"><span class="ibd">${b.badge}</span><a class="ibtn" href="${ICN_LIVE}" target="_blank" rel="noopener">✈️ 실시간 도착편 보기</a></div><div class="iact">${b.act}</div><div class="ifn">12/30 공공데이터 기준(총 580편 · T1 316 / T2 264) · 실제 지연·결항은 실시간 버튼 확인</div></div>`;
+  return `<div class="icnx ${b.cls}"><div class="ih"><span class="it">✈️ 인천공항 대기 판정</span><small>${b.label} · 시간당 약 ${b.per}편 (평균 기준)</small></div><div class="ib"><span class="ibd">${b.badge}</span>${icnBtn()}</div><div class="iact">${b.act}</div><div class="ifn">${ICN_AVG_NOTE} · 30분 주기 실시간 갱신</div></div>`;
 }
 function icnPaint(h){const el=document.getElementById('icnJudge');if(el)el.innerHTML=icnHtml(h)}
+// icn-arrivals.json 을 읽어 카드만 바로 다시 그림 — 페이지 이동 없음(silent=true 면 실패해도 조용히 평균 유지)
+function icnFetch(silent){
+  if(icnFetching)return;
+  icnFetching=true;icnPaint();
+  const done=ok=>{
+    icnFetching=false;
+    const s=icnStats();
+    icnPaint();
+    if(silent)return;
+    if(s)toast('✈️ 실시간 판단 · 향후 1시간 '+s.total+'편 (T1 '+s.t1+' · T2 '+s.t2+') · 지연 '+s.delayed+'편');
+    else if(ok)toast('✈️ 실시간 데이터가 오래됐어요(3시간 초과) · 평균 기준으로 보여요');
+    else toast('✈️ 실시간 데이터를 못 불러왔어요 · 평균 기준으로 보여요');
+  };
+  fetch(ICN_JSON+'?t='+Date.now(),{cache:'no-store'})
+    .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+    .then(d=>{
+      if(!d||typeof d!=='object'||!d.updated_at)throw new Error('bad json');
+      icnLive={data:d};
+      done(true);   // 읽기는 성공 — 오래됐으면 done 안에서 icnStats() 가 null 이라 '오래됐어요'로 안내
+    }).catch(()=>{icnLive=null;done(false)});
+}
+function icnLiveNow(){icnFetch(false)}
+function icnAutoFetch(){       // 시외 탭을 열 때 1회 조용히 시도(1분 안에 이미 시도했으면 넘어감)
+  if(icnFetching||Date.now()-icnAutoAt<60000)return;
+  icnAutoAt=Date.now();icnFetch(true);
+}
 
 function cxInit(){
   st.calc=st.calc||{};
@@ -2970,7 +3045,7 @@ function cxManual(){
   c.judged='';save();cxCalc(true);
 }
 
-setInterval(()=>{if(view!=='out')return;const a=document.activeElement;if(!(a&&/INPUT|SELECT/.test(a.tagName)))cxCalc(true)},30000);
+setInterval(()=>{if(view!=='out')return;const a=document.activeElement;if(!(a&&/INPUT|SELECT/.test(a.tagName))){cxCalc(true);try{icnPaint()}catch(e){}}},30000);
 // ---- 스팟 추천 색: 4단계 ----
 function tierOf(d){return d>=5?'sp-hot':d>=4?'sp-warm':d>=2.5?'sp-mid':'sp-low'}
 // 같은 지역 안에서도 번화가·역·시장·병원 쪽이 더 붐벼요: 스팟 이름으로 비중을 잡고 지역 수요에 곱함
@@ -3152,67 +3227,76 @@ function ordBarHtml(){
     +'<button type="button" class="ordx" onclick="ordClear()">초기화</button></div>';
 }
 
-// ---- ✨ 추천 루트 (2026-12-30) — #ordBar 바로 아래 3줄: 자동 1줄 + 시간대별 고정 2개 ----
+// ---- ✨ 내 위치 기준 3방향 추천 (2026-12-30 2차) — #ordBar 바로 아래 3줄 ----
+//  📍 내 위치(myPos)가 없으면 #recBox 는 비워 숨겨요(내 위치가 반영 안 되는 고정 루트는 없앴어요).
+//  myPos 가 있으면 앱의 실제 권역(N) 중 내 위치에서 방위가 서로 겹치지 않는 3개 방향을 골라,
+//  방향마다 그 권역 스팟 3곳을 가까운 순으로 묶어요. 방향 점수 = 지금 시간·요일·비눈 수요 점수(spotScore)
+//  평균 − 거리 벌점 → 가장 높은 방향이 맨 위 ⭐ 추천, 나머지 2개는 방향 배지(🧭 남동 · 구월).
 //  누르면 그 3곳이 ORD에 1·2·3 순서로 바로 담기고 지도·#ordBar·#nearBox 칩이 한 번에 맞춰져요.
-//  고정 루트 스팟은 전부 SPOT_LL 에 실제 있는 정확한 이름이어야 해요.
-const REC_BANDS=[
-  {id:'eve',n:'저녁 17~19시',sl:['h17','h18','h19'],routes:[
-    {label:'구월·주안',spots:['구월 로데오','간석오거리','주안 먹자골목']},
-    {label:'부평·계양',spots:['부평역·문화의거리','갈산역 먹자골목','계산역·작전역 먹자골목']}
-  ]},
-  {id:'night',n:'밤·심야 20~02시',sl:['h20','h21','h22','h23','h00','h01','h02'],routes:[
-    {label:'주안·구월',spots:['주안 먹자골목','백악관','구월 로데오']},
-    {label:'공항·영종',spots:['인천공항 T1','인천공항 T2','인스파이어 리조트']}
-  ]},
-  {id:'dawn',n:'새벽·아침 03~08시',sl:['h03','h04','h05','h06','h07','h08'],routes:[
-    {label:'공항·영종',spots:['인천공항 T2','인천공항 T1','운서역']},
-    {label:'구월·송도',spots:['가천대 길병원','인천대입구역','테크노파크역']}
-  ]}
-];
-let REC=[];   // 지금 화면에 그린 추천 3줄 [{kind:'auto'|'fixed',label,spots}] — 버튼은 인덱스로만 눌러요(recPick)
-function recBand(){return REC_BANDS.find(b=>b.sl.indexOf(slot)>=0)||REC_BANDS[0]}
-function recFixed(){return recBand().routes.map(r=>({kind:'fixed',label:r.label,spots:r.spots.slice()}))}
+const REC_COMPASS=['북','북동','동','남동','남','남서','서','북서'];
+const REC_MIN_ANG=50;      // 방향이 겹치지 않게: 먼저 이 각도(°) 이상 떨어진 권역만 (모자라면 35→20→0으로 완화)
+const REC_KM_PEN=0.4;      // 거리 벌점(점/km) — 예전 자동 추천과 같은 기준
+let REC=[];   // 지금 화면에 그린 추천 3줄 [{k,dir,spots,top}] — 버튼은 인덱스로만 눌러요(recPick)
 function recPos(){return (myPos&&isFinite(+myPos.lat)&&isFinite(+myPos.lng))?[+myPos.lat,+myPos.lng]:null}
-// 자동 추천 3곳 — 지금 시간 수요 점수(spotScore: 요일·비눈 반영)와 거리로 고름
-function recAuto(){
-  const pos=recPos();
-  if(pos){
-    // 📍 내 위치가 있으면: 가까운 상위 3개 권역 스팟 중 '수요 점수 − 거리 벌점(0.4/km)' 상위 3곳, 한 권역 최대 2곳 → 가까운 순으로 정렬
-    const keys=((near&&near.length)?near.slice(0,3).map(x=>x.k):Object.keys(N).map(k=>({k:k,d:hav(pos,LL[k])})).sort((a,b)=>a.d-b.d).slice(0,3).map(x=>x.k))
-      .filter(k=>N[k]&&(N[k].spots||[]).length);
-    const cand=[];
-    keys.forEach(k=>((N[k].spots)||[]).forEach(sp=>{
-      if(!SPOT_LL[sp])return;
-      const km=hav(pos,SPOT_LL[sp])*1.3,d=spotScore(k,sp);
-      cand.push({sp:sp,k:k,km:km,d:d,v:d-0.4*km});
-    }));
-    cand.sort((a,b)=>b.v-a.v||a.km-b.km||(a.sp<b.sp?-1:a.sp>b.sp?1:0));
-    const pick=[],cnt={};
-    for(const c of cand){if(pick.length>=3)break;if((cnt[c.k]||0)>=2)continue;cnt[c.k]=(cnt[c.k]||0)+1;pick.push(c)}
-    pick.sort((a,b)=>a.km-b.km||b.v-a.v);
-    if(pick.length>=3)return pick.map(x=>x.sp);
-  }
-  // 📍 내 위치가 없으면: 지금 시간대 수요 점수 상위 3개 권역의 대표 스팟(그 권역에서 수요가 제일 높은 곳) 1개씩
-  const ranked=Object.keys(N).filter(k=>N[k]&&(N[k].spots||[]).length).map(k=>{
-    const sp=topSpotOf(k);
-    return {k:k,sp:sp,ad:demNode(k),d:sp?spotScore(k,sp):0};
-  }).filter(x=>x.sp&&SPOT_LL[x.sp]);
-  ranked.sort((a,b)=>b.ad-a.ad||b.d-a.d);
-  return ranked.slice(0,3).map(x=>x.sp);
+function recBearing(from,to){
+  const t=Math.PI/180,dLng=(to[1]-from[1])*t;
+  const y=Math.sin(dLng)*Math.cos(to[0]*t);
+  const x=Math.cos(from[0]*t)*Math.sin(to[0]*t)-Math.sin(from[0]*t)*Math.cos(to[0]*t)*Math.cos(dLng);
+  return (Math.atan2(y,x)/t+360)%360;
+}
+function recCompass(b){return REC_COMPASS[Math.round((((b%360)+360)%360)/45)%8]}
+function recAngDiff(a,b){const d=Math.abs((((a-b)%360)+360)%360);return d>180?360-d:d}
+// 내 위치에서 갈 수 있는 서로 다른 3방향 — 방향 점수 순으로 고르되 방위가 겹치지 않게
+function recDirections(){
+  const pos=recPos();if(!pos)return [];
+  const cand=[];
+  Object.keys(N).forEach(k=>{
+    const area=N[k];if(!area||!(area.spots||[]).length||!LL[k])return;
+    const cKm=hav(pos,LL[k]);
+    if(cKm<2.0)return;                       // 지금 내 권역은 '갈 방향'이 아니라 제외
+    const brg=recBearing(pos,LL[k]);
+    const sps=[];
+    (area.spots||[]).forEach(sp=>{
+      const ll=SPOT_LL[sp];if(!ll)return;
+      sps.push({sp:sp,d:spotScore(k,sp),km:hav(pos,ll)*1.3});
+    });
+    if(!sps.length)return;
+    sps.sort((a,b)=>b.d-a.d||a.km-b.km||(a.sp<b.sp?-1:a.sp>b.sp?1:0));
+    const pick=sps.slice(0,3);                // 그 권역에서 지금 수요가 높은 스팟 3곳
+    const avgD=pick.reduce((s,x)=>s+x.d,0)/pick.length;
+    const avgKm=pick.reduce((s,x)=>s+x.km,0)/pick.length;
+    pick.sort((a,b)=>a.km-b.km||b.d-a.d);    // 안내 순서는 가까운 순
+    cand.push({k:k,brg:brg,km:cKm,score:avgD-REC_KM_PEN*avgKm,spots:pick.map(x=>x.sp)});
+  });
+  cand.sort((a,b)=>b.score-a.score||a.km-b.km||(a.k<b.k?-1:1));
+  const chosen=[];
+  [REC_MIN_ANG,35,20,0].some(minAng=>{
+    for(const c of cand){
+      if(chosen.length>=3)break;
+      if(chosen.includes(c))continue;
+      if(chosen.every(x=>recAngDiff(x.brg,c.brg)>=minAng))chosen.push(c);
+    }
+    return chosen.length>=3;
+  });
+  chosen.sort((a,b)=>b.score-a.score||a.km-b.km);   // 맨 위 = 방향 점수가 가장 높은 곳(⭐ 추천)
+  return chosen.map((c,i)=>({k:c.k,dir:recCompass(c.brg)+' · '+N[c.k].n,spots:c.spots,top:i===0}));
 }
 function recSame(spots){return ORD.length===spots.length&&spots.every((sp,i)=>ORD[i]&&ORD[i].sp===sp)}
 function renderRec(){
   const el=document.getElementById('recBox');if(!el)return;
-  const rows=[{kind:'auto',label:'자동',spots:recAuto()}].concat(recFixed());
+  const rows=recDirections();
   REC=rows;
+  if(!rows.length){el.innerHTML='';el.style.display='none';return}   // 📍 내 위치가 아직 없으면 숨김
+  el.style.display='flex';
   el.innerHTML=rows.map((r,i)=>{
     const on=recSame(r.spots);
-    const badge=r.kind==='auto'?'<span class="rech auto">✨ 자동</span>':'<span class="rech">🔥 '+ordEsc(r.label)+'</span>';
     const path=r.spots.map(sp=>ordEsc(sp)).join(' → ');
-    return `<button type="button" class="recb ${r.kind==='auto'?'auto':'fixed'}${on?' on':''}" data-rec="${i}" data-kind="${r.kind}" aria-pressed="${on?'true':'false'}" title="${ordEsc(path)}" onclick="recPick(${i})">${badge}<span class="recp">${path}</span></button>`;
+    const badge=r.top?'<span class="rech auto">⭐ 추천</span>':'<span class="rech">🧭 '+ordEsc(r.dir)+'</span>';
+    const dir=r.top?'<span class="recdir">🧭 '+ordEsc(r.dir)+'</span>':'';
+    return `<button type="button" class="recb${r.top?' top':''}${on?' on':''}" data-rec="${i}" data-dir="${ordEsc(r.dir)}" data-top="${r.top?'1':'0'}" aria-pressed="${on?'true':'false'}" title="${ordEsc(r.dir+' · '+path)}" onclick="recPick(${i})">${badge}${dir}<span class="recp">${path}</span></button>`;
   }).join('');
 }
-function recPick(i){const r=REC[i];if(!r)return;recApply(r.spots,r.kind==='auto'?'자동 추천':r.label)}
+function recPick(i){const r=REC[i];if(!r)return;recApply(r.spots,(r.top?'⭐ 추천 ':'')+r.dir)}
 // 추천 3곳을 ORD에 1·2·3 순서로 담고 지도·안내 바·가까운 스팟 칩을 한 번에 맞춤
 function recApply(spots,label){
   if(!Array.isArray(spots))return;
@@ -3282,6 +3366,7 @@ function setView(v){
   }else if(view==='out'){
     cxCalc(true);
     socPaint();
+    try{icnAutoFetch()}catch(e){}   // ✈️ 시외 탭을 열 때 icn-arrivals.json 을 조용히 1회 읽어 실시간 판정(실패하면 평균 유지)
   }
 }
 
