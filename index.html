@@ -511,6 +511,11 @@
   .cxda{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;padding:14px 10px;min-height:52px;border-radius:10px;background:#03c75a;color:#fff;font-size:16px;font-weight:800;text-decoration:none;-webkit-tap-highlight-color:transparent}
   .cxda:active{background:#02a94b}
   .cxda small{font-size:10.5px;font-weight:700;opacity:.85}
+  /* 같은 창에서 열리는 🌐 웹 지도 보조 버튼 — 기존 앱 안내 버튼 옆에 나란히 */
+  .cxdar{display:flex;align-items:stretch;gap:6px;margin-top:8px}
+  .cxdar .cxda{flex:1 1 auto;min-width:0;width:auto;margin-top:0;white-space:nowrap}
+  .cxdar .cxweb{flex:0 0 auto;width:auto;padding:14px 12px;background:#142230;border:1px solid #2f4b66;color:#dce8f4;font-size:12.5px;font-weight:800}
+  .cxdar .cxweb:active{background:#1c3145}
   .cxjm{font-size:10.5px;color:var(--sub);line-height:1.5;margin-top:7px;word-break:keep-all}
   /* 🚕 시외 영업 ↔ ↩️ 인천 복귀 — 결과 카드 안 전환 버튼 2개(추천한 쪽이 초록으로 켜져 있어요) */
   .cxfl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0 8px}
@@ -585,6 +590,8 @@
   #ordBar .ord1{display:flex;align-items:stretch;gap:6px;margin:6px 0 6px}
   #ordBar .ord1 .ordgo{flex:1 1 auto;width:auto;min-width:0;margin:0;min-height:42px;padding:8px 10px;font-size:15px;border-radius:10px;white-space:nowrap}
   #ordBar .ord1 .ordx{flex:0 0 auto;margin:0;min-height:42px;padding:0 14px;font-size:12.5px;border-radius:10px;white-space:nowrap}
+  #ordBar .ord1 .ordweb{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:4px;margin:0;padding:0 11px;min-height:42px;border:1px solid #2f4b66;background:#142230;color:#dce8f4;border-radius:10px;font-size:12.5px;font-weight:800;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+  #ordBar .ord1 .ordweb:active{background:#1c3145}
   .ord-bn{pointer-events:none}
   .ord-bn .ordbn{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:22px;height:22px;line-height:22px;border-radius:50%;background:#ffc933;color:#111;font-weight:800;font-size:12px;text-align:center;border:2px solid #0a121b;box-shadow:0 1px 4px rgba(0,0,0,.6)}
   .mfx{display:flex;align-items:baseline;gap:6px;font-size:13px;margin-top:2px}
@@ -2560,7 +2567,8 @@ function cxResHtml(P){
     +`<div class="cxjv" style="color:${col}">${v}</div>`
     +`<div class="cxjw">${why}</div>`
     +`<div class="cxd"><span class="cxjl">도착지</span><span class="cxdnm">${esc(dst.nm)}</span><span class="cxdkm">${dst.km<0.3?'지금 자리':r1(dst.km)+'km · 약 '+cxDur(dst.min)}</span></div>`
-    +`<a class="cxda" href="${navUrlAt(dst.nm,dst.ll)}" onclick="return navCheck(event)">🧭 출발 안내 <small>네이버지도</small></a>`
+    +`<div class="cxdar"><a class="cxda" href="${navUrlAt(dst.nm,dst.ll)}" onclick="return navCheck(event)">🧭 출발 안내 <small>네이버지도</small></a>`
+    +`<a class="cxda cxweb" href="${navWebUrlAt(dst.nm,dst.ll)}" onclick="return navCheck(event)" aria-label="같은 창에서 네이버 웹 지도로 안내">🌐 웹</a></div>`
     +nx
     +`<div class="cxjm">${meta}</div>`
     +`</div>`;
@@ -3083,6 +3091,7 @@ function ordRm(i){if(i<0||i>=ORD.length)return;ORD.splice(i,1);ordPaint();render
 function ordClear(){if(!ORD.length)return;ORD=[];ordPaint();renderMap()}
 function ordPts(){return ORD.map(o=>[o.sp,o.lat,o.lng])}
 function ordHref(){return ORD.length>1?patrolUrl(ordPts()):(ORD.length?navUrlAt(ORD[0].sp,[ORD[0].lat,ORD[0].lng]):'')}
+function ordWebHref(){return ORD.length>1?patrolWebUrl(ordPts()):(ORD.length?navWebUrlAt(ORD[0].sp,[ORD[0].lat,ORD[0].lng]):'')}
 // 지도 빈 곳을 누르면 0.85km 안의 스팟으로 맞춰 담아요 (그 밖이면 그냥 무시 — 오작동 방지)
 function ordMapClick(e){
   if(!e||!e.latlng)return;
@@ -3104,6 +3113,7 @@ function ordBarHtml(){
   // 담은 스팟은 지도 위·가까운 스팟 칩의 노란 1·2·3 숫자로 이미 보이니, 여기서는 한 줄 안내 버튼과 초기화만 둬요
   return '<div class="ord1">'
     +'<a class="ordgo" href="'+ordHref()+'" onclick="return navCheck(event)">🧭 '+(one?'안내 (1곳)':'순서대로 안내 ('+ORD.length+'곳)')+'</a>'
+    +'<a class="ordweb" href="'+ordWebHref()+'" onclick="return navCheck(event)" aria-label="같은 창에서 네이버 웹 지도로 안내">🌐 웹</a>'
     +'<button type="button" class="ordx" onclick="ordClear()">초기화</button></div>';
 }
 
@@ -3120,6 +3130,25 @@ function navUrlAt(name,ll){
   const dn=encodeURIComponent(name||'목적지'),app=NAV_APP,lat=ll[0],lng=ll[1],sl=navStart();
   if(/Android/i.test(navigator.userAgent))return `intent://navigation?dlat=${lat}&dlng=${lng}&dname=${dn}${sl}&appname=${app}#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;end`;
   return `nmap://navigation?dlat=${lat}&dlng=${lng}&dname=${dn}${sl}&appname=${app}`;
+}
+// ---- 🌐 같은 크롬 창 안에서 열리는 네이버지도 웹 길찾기 (2026-12-30) ----
+//  앱(nmap://·intent://)으로 넘어가면 태블릿 분할 화면에서 웹 앱을 덮어 버려서, 뒤로 가기만 하면 웹 앱으로 돌아오는
+//  같은 창 링크를 앱 안내 버튼 옆에 나란히 둡니다. 주소 형식은 경도,위도 순서예요: {start}/{도착지}/{경유지:경유지}/car
+function navWebPt(name,ll){
+  return `${(+ll[1]).toFixed(6)},${(+ll[0]).toFixed(6)},${encodeURIComponent(name||'목적지')},,`;
+}
+function navWebStart(){
+  if(!(myPos&&myPos.at&&Date.now()-myPos.at<=NAV_SL_TTL))return '-';
+  return navWebPt('내 위치',[myPos.lat,myPos.lng]);
+}
+function navWebUrlAt(name,ll){
+  return `https://map.naver.com/p/directions/${navWebStart()}/${navWebPt(name,[ll[0],ll[1]])}/-/car`;
+}
+function patrolWebUrl(pts){
+  if(pts.length===1)return navWebUrlAt(pts[0][0],[pts[0][1],pts[0][2]]);
+  const d=pts[pts.length-1];
+  const wp=pts.slice(0,-1).map(p=>navWebPt(p[0], [p[1], p[2]])).join(':');
+  return `https://map.naver.com/p/directions/${navWebStart()}/${navWebPt(d[0], [d[1], d[2]])}/${wp}/car`;
 }
 // 스팟 이름 → 좌표가 있으면 내비게이션, 없으면(시외 직접 입력 등) 검색
 function navUrl(sp,raw){
