@@ -661,13 +661,10 @@
   </div>
   <div id="nearBox"></div>
   <div id="ordBar"></div>
-  <p class="hint" id="hint"></p>
-  <div class="legend2"><i class="cd h"></i>강추 <i class="cd w"></i>추천 <i class="cd m"></i>보통 <i class="cd l"></i>한산 <span>· 점이 클수록·붉을수록 사람이 많이 모이는 곳</span></div>
-  <div class="legend2"><i class="cw"></i>경유(지나가는 곳) <i class="cr"></i>이동경로</div>
+  <p class="hint" id="hint" style="display:none"></p>
   <div id="areaPanel"></div>
   <div class="info" id="info" style="display:none"></div>
   <div class="cards" id="cards" style="display:none"></div>
-  <p class="note">※ 여기 나오는 루트·소요시간은 실제 콜 통계가 아니라 새벽 도로 기준 대략치이고, 지역별 수요(점 색·크기)는 인천교통정보센터 「택시 승차 집중지역 TOP 50」(2026.08.05 평일 기준) 수요 지도만으로 만든 값이에요. 지도에서 <b>점</b>을 누르면 누른 순서대로 담겨 1·2·3이 찍히고, <b>지도 바로 아래 버튼 하나</b>로 그 순서대로 안내해요(담은 점을 다시 누르면 빠져요). <b>지역 이름표</b>를 누르면 그 지역 스팟이 펼쳐져요. 시외로 나갈지 말지는 <b>🧭 시외</b> 탭에서 이동 손해와 인천 기대수입을 견줘 정하면 돼요. 달력 탭의 근무·매출 기록에서 나온 실측 시간당 단가가 시외 기대값에 자동으로 쓰여요.</p>
 </div>
 
 <div id="viewOut" style="display:none">
@@ -1551,7 +1548,6 @@ function renderNear(){
   const el=document.getElementById('nearBox');
   if(!el)return;
   if(!near||!near.length){el.innerHTML='';return}
-  const far=near[0].d>GEO_AREA_KM;   // 콜 집계와 같은 기준(권역 중심 8km 밖) = 시외
   const me=nearOrigin();
   // 가까운 상위 3개 권역의 스팟을 권역 구분 없이 한 배열로 풀어요 (이름이 겹치면 먼저 나온 권역 것만)
   const flat=[],seen={};
@@ -1572,15 +1568,12 @@ function renderNear(){
   // 내 위치가 있으면 가까운 순 — 거리가 같거나 모를 때만 수요 점수 순 (핫함은 칩 색으로 보여요) (2026-12-21)
   const spots=flat.sort((a,b)=>me?((a.km==null?1e9:a.km)-(b.km==null?1e9:b.km)||b.d-a.d):(b.d-a.d||((a.mins==null?999:a.mins)-(b.mins==null?999:b.mins))));
   if(!spots.length){el.innerHTML='';return}
-  const foot=(rc?'눌러서 경로에 담기/빼기 · 도로 거리 기준(OSRM · 실시간 정체 미반영)':'눌러서 경로에 담기/빼기 · ※ 직선거리 기준 · 바다·다리 건너편은 실제 도로가 더 멀 수 있어요');
   // 경로에 담긴 스팟(ordIdx>=0)만 선택 표시 + 순번 배지(1 주안역 …) — 지도 위 노란 번호와 같은 순서
   el.innerHTML=`<div class="nrbx">`
     +`<div class="sprow arrsp">`+spots.map(x=>{
         const t=tierOf(x.d),oi=ordIdx(x.sp),on=oi>=0;
         return `<button type="button" class="spb ${t}${on?' on':''}" aria-pressed="${on?'true':'false'}" onclick="nbPick('${jsq(x.sp)}')">${on?'<b class="nrn">'+(oi+1)+'</b>':''}${x.d>=5?'🔥':''}${x.sp}${x.mins!=null?'<small>'+x.mins+'분</small>':''}</button>`;
       }).join('')+`</div>`
-    +`<div class="nrhead">📍 가까운 스팟 <small>${far?'지금은 인천 밖으로 보여요 · ':''}가까운 3개 권역 통합 · 가까운 순</small></div>`
-    +`<div class="arfoot">${foot}</div>`
     +`</div>`;
   // 직선거리로 먼저 그렸으면 도로 거리 조회를 뒤에서 한 번 — 같은 자리·같은 목록은 캐시로 건너뛰어요
   if(me&&!rc){
