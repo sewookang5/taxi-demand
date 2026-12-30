@@ -3439,7 +3439,7 @@ function seoulLate3(h){return h>=23||h<=2}   // 23~03시
 function seoulLate2(h){return h>=22||h<=2}   // 22~02시
 // 거점별 지금 시각 보너스 — score = bonus - hubMin*0.35 (오래 걸리는 곳은 자연스럽게 감점)
 function seoulBonus(k,h,peak){
-  if(k==='gangnam')return 10+(peak&&seoulLate3(h)?12:0);              // 밤~새벽 귀로 수요 1위
+  if(k==='gangnam')return peak&&seoulLate3(h)?12:10;                 // 밤~새벽 귀로 수요 1위 (금·토 심야는 이태원 14 > 강남 12)
   if(k==='jongno'){
     if(!peak&&(h>=21||h===0))return 11;                               // 평일 21~00시 회식·직장인 귀로
     if(peak&&seoulLate3(h))return 5;                                  // 금·토 23~03시
