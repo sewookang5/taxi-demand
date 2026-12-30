@@ -78,6 +78,7 @@
   .arr-lb .av{margin-left:3px;color:#ffe08a;font-size:9.5px;font-weight:700}
   .spot-lb{background:rgba(14,20,27,.88);border:1px solid #3f4f62;color:#eaf1f8;font-size:9.5px;font-weight:700;line-height:1.25;padding:0 3px;border-radius:4px;box-shadow:none;white-space:nowrap}
   .spot-lb:before,.leaflet-tooltip.spot-lb:before{display:none}
+  .spot-lb.is-stand{color:#5eead4}   /* 지도 위 공식 택시승강장 이름표 글씨색 */
   .gps-dot{background:none;border:0}
   .gps-dot i{position:absolute;inset:0;border-radius:50%;background:#3ba7ff;border:2px solid #fff;animation:gpul 1.8s ease-out infinite}
   @keyframes gpul{0%{box-shadow:0 0 0 0 rgba(59,167,255,.6)}70%{box-shadow:0 0 0 15px rgba(59,167,255,0)}100%{box-shadow:0 0 0 0 rgba(59,167,255,0)}}
@@ -451,6 +452,7 @@
   .spb.sp-warm{background:#362712;border-color:#ffaa44;color:#ffe3ba}
   .spb.sp-mid{background:#142230;border-color:#2f4b66;color:#c7d9ea}
   .spb.sp-low{background:#10171f;border-color:#1e2a36;color:#7e90a3}
+  .spb.is-stand{color:#5eead4}   /* 공식 택시승강장: 글씨색만 민트 — 담김(.on) 색이 뒤에서 우선 */
   .spb.on{background:var(--g);border-color:#a8ffd0;color:#07210f;font-weight:700;box-shadow:0 0 0 2px rgba(76,208,138,.4)}
   .spb.fr.on{background:var(--ac);border-color:#ffe38f;color:#111;box-shadow:0 0 0 2px rgba(255,201,51,.4)}
   .spleg{display:flex;align-items:center;gap:3px;flex-wrap:wrap;font-size:10.5px;color:var(--sub);margin:3px 0 4px}
@@ -1440,6 +1442,8 @@ const SPOT_LL={
   '왕산해수욕장':[37.45591,126.36834],
   '선녀바위 인근':[37.43844,126.37862],
 };
+// 🚖 인천 공식 택시승강장 12곳(사물주소 20260115) — 일반 스팟과 구분해 글씨색만 민트(#5eead4)로 표시해요 (2026-12-30)
+const TAXI_STANDS=new Set(['도화역','동암역','제물포역','인하대역','원인재역','동춘역','송도역','신포역','지식정보단지역','호구포역','가재울역','백운역']);
 function hav(a,b){const t=Math.PI/180,dA=(b[0]-a[0])*t,dO=(b[1]-a[1])*t;const x=Math.sin(dA/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dO/2)**2;return 12742*Math.asin(Math.sqrt(x))}
 let near=null;
 // 📍 내 위치에서 가까운 스팟 찾기: 가까운 지역 목록(#nearBox)과 지도(내 위치 줌 12 + 파란 점·정확도 링)를 한 번에
@@ -1618,7 +1622,7 @@ function renderNear(){
   el.innerHTML=`<div class="nrbx">`
     +`<div class="sprow arrsp">`+spots.map(x=>{
         const t=tierOf(x.d),oi=ordIdx(x.sp),on=oi>=0;
-        return `<button type="button" class="spb ${t}${on?' on':''}" aria-pressed="${on?'true':'false'}" onclick="nbPick('${jsq(x.sp)}')">${on?'<b class="nrn">'+(oi+1)+'</b>':''}${x.d>=5?'🔥':''}${x.sp}${x.mins!=null?'<small>'+x.mins+'분</small>':''}</button>`;
+        return `<button type="button" class="spb ${t}${on?' on':''}${TAXI_STANDS.has(x.sp)?' is-stand':''}" aria-pressed="${on?'true':'false'}" onclick="nbPick('${jsq(x.sp)}')">${on?'<b class="nrn">'+(oi+1)+'</b>':''}${x.d>=5?'🔥':''}${x.sp}${x.mins!=null?'<small>'+x.mins+'분</small>':''}</button>`;
       }).join('')+`</div>`
     +`</div>`;
   // 직선거리로 먼저 그렸으면 도로 거리 조회를 뒤에서 한 번 — 같은 자리·같은 목록은 캐시로 건너뛰어요
@@ -1706,7 +1710,7 @@ function initMap(){
     selLayer=L.layerGroup().addTo(lmap);      // 5) 고른 추천 스팟 강조(노란 점선·링·이름표)
     ordLayer=L.layerGroup().addTo(lmap);      // 6) 지도에서 눌러 담은 곳의 1·2·3 순번과 이어지는 점선(맨 위)
     mapStart();
-    lmap.on('zoomend',()=>renderMap());
+    lmap.on('zoomend moveend',()=>renderMap());   // 📍 내 위치처럼 같은 배율로 지도만 옮겨도(zoomend 없이 moveend만) 지금 화면 기준으로 스팟 이름표를 다시 붙여요 (2026-12-30)
     // 지도를 빈 곳을 누를 때 — 만들기 모드일 때만 담기로 쓰고, 아닐 때는 아무것도 하지 않아요
     // 지도 빈 곳을 누르면 가까운 스팟(0.85km 안)으로 맞춰 담아요 — 그 밖이면 무시(오작동 방지)
     lmap.on('click',ev=>{try{ordMapClick(ev)}catch(e){}});
@@ -2002,7 +2006,7 @@ function renderSpotDots(selK,z){
     if(big){
       const dir=lbSpot(o.sp,r);
       if(dir!==null){
-        if(!m._lb||m._lbDir!==dir){m._lb=true;m._lbDir=dir;m.bindTooltip(o.sp,{permanent:true,direction:dir?'right':'left',offset:[dir?r+3:-(r+3),0],className:'spot-lb'})}
+        if(!m._lb||m._lbDir!==dir){m._lb=true;m._lbDir=dir;m.bindTooltip(o.sp,{permanent:true,direction:dir?'right':'left',offset:[dir?r+3:-(r+3),0],className:'spot-lb'+(TAXI_STANDS.has(o.sp)?' is-stand':'')})}
       }else if(m._lb){m._lb=false;if(m.unbindTooltip)m.unbindTooltip()}
     }else if(m._lb){m._lb=false;if(m.unbindTooltip)m.unbindTooltip()}
   });
@@ -3082,7 +3086,7 @@ const SPLEG='<div class="spleg"><i class="h"></i>강추 <i class="w"></i>추천 
 function spotRowHtml(k,sel,cls,act){
   return N[k].spots.map((s,j)=>({s,j,d:spotScore(k,s)})).sort((a,b)=>b.d-a.d||a.j-b.j).map(x=>{
     const on=sel===x.s,t=tierOf(x.d);
-    return `<button class="spb${cls?' '+cls:''} ${t}${on?' on':''}" onclick="${act(x.j,x.s)}">${on?'✔ ':''}${t==='sp-hot'?'🔥':''}${x.s}</button>`;
+    return `<button class="spb${cls?' '+cls:''} ${t}${on?' on':''}${TAXI_STANDS.has(x.s)?' is-stand':''}" onclick="${act(x.j,x.s)}">${on?'✔ ':''}${t==='sp-hot'?'🔥':''}${x.s}</button>`;
   }).join('');
 }
 function renderAreaPanel(){
