@@ -598,6 +598,29 @@
   #recBox .recdir{flex:0 0 auto;color:#b9d4ee;font-size:11.5px;font-weight:700;white-space:nowrap}
   #recBox .recb.on .recdir{color:#ffe9a8}
   #recBox .recp{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* 🛣 서울 쏠까? — 경로 탭 얇은 판정 버튼 + 토글 카드 (2026-12-30) */
+  #seoulBtn{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;height:36px;margin:0 0 6px;padding:0 10px;border:1px solid #2f4b66;border-radius:9px;background:#101a24;color:#dce8f4;font-family:inherit;font-size:12.5px;font-weight:700;line-height:1.2;-webkit-tap-highlight-color:transparent}
+  #seoulBtn:active{background:#1c3145}
+  #seoulBtn.on{border-color:var(--ac);background:#2a2413;color:#ffe9a8;box-shadow:inset 0 0 0 1px rgba(255,201,51,.35)}
+  #seoulBox{display:none;background:#101a24;border:1px solid #2f4b66;border-radius:12px;padding:9px 10px;margin:0 0 94px}
+  #seoulBox.on{display:block}
+  #seoulBox .sbh{display:flex;align-items:center;gap:4px 6px;flex-wrap:wrap}
+  #seoulBox .sbd{display:inline-flex;align-items:center;padding:2px 8px;border-radius:7px;border:1px solid;font-size:12.5px;font-weight:800;line-height:1.3;white-space:nowrap}
+  #seoulBox .sbd.go{background:#16301f;border-color:var(--g);color:var(--g)}
+  #seoulBox .sbd.half{background:#3a2f12;border-color:#8a7420;color:var(--ac)}
+  #seoulBox .sbd.back{background:#142230;border-color:#2f4b66;color:#9fc0e0}
+  #seoulBox .sbmeta{margin-left:auto;font-size:10.5px;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+  #seoulBox .sbg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
+  #seoulBox .sbc{min-width:0;border:1px solid #2f4b66;border-radius:9px;padding:6px 8px;background:#0c141d}
+  #seoulBox .sbc .sbl{font-size:11px;font-weight:800;color:#9fc0e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #seoulBox .sbc .sbv{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;font-size:16px;font-weight:800;color:var(--tx);font-variant-numeric:tabular-nums;line-height:1.2}
+  #seoulBox .sbc .sbv em{font-style:normal;font-size:10px;font-weight:700;color:#f0b37a}
+  #seoulBox .sbc .sbv small{font-size:10px;font-weight:600;color:var(--sub)}
+  #seoulBox .sbw{margin-top:6px;font-size:12px;font-weight:600;color:#dce8f4;line-height:1.4;word-break:keep-all}
+  #seoulBox .sbgo{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:40px;margin-top:7px;padding:0 10px;border:0;border-radius:9px;background:#03c75a;color:#fff;font-family:inherit;font-size:13.5px;font-weight:800;text-decoration:none;-webkit-tap-highlight-color:transparent}
+  #seoulBox .sbgo:active{background:#02a94b}
+  #seoulBox .sbf{margin-top:5px;font-size:9.5px;color:#6f8399;line-height:1.35}
+  #seoulBox .sbnone{margin-bottom:6px;font-size:12.5px;font-weight:700;color:var(--tx);line-height:1.4}
   /* ✈️ 인천공항 대기 판정 — 시외 탭 맨 아래 얇은 카드 1장(T1/T2 두 칸 나란히 · 12/30 공공데이터 시간대별 평균) */
   .icnx{background:#101a24;border:1px solid #2f4b66;border-radius:12px;padding:9px 11px;margin:8px 0 94px}
   .icnx .ih{display:flex;align-items:center;gap:4px 6px;flex-wrap:wrap}
@@ -695,6 +718,8 @@
   <div id="nearBox"></div>
   <div id="ordBar"></div>
   <div id="recBox"></div>
+  <button type="button" id="seoulBtn" aria-pressed="false" onclick="seoulToggle()">🛣 서울 쏠까?</button>
+  <div id="seoulBox"></div>
   <p class="hint" id="hint" style="display:none"></p>
   <div id="areaPanel"></div>
   <div class="info" id="info" style="display:none"></div>
@@ -3339,6 +3364,114 @@ function recApply(spots,label){
   toast((label||'추천 루트')+' 담았어요 · '+ok.length+'곳');
 }
 
+// ---- 🛣 서울 쏠까? — 경로 탭 얇은 판정 버튼 + 토글 카드 (2026-12-30) ----
+//  📍 내 위치에서 가장 가까운 인천 고속도로 IC를 찾아, 인천 시내 복귀 vs 서울 귀로 거점(사당·강남 / 여의도·홍대 / 마곡·홍대)을
+//  지금 시간·요일·비/눈 기준(법인차 가스 0원)으로 한 줄 판정해요.
+//  좌표는 2026-12-30 maps places·OSM으로 확인. 도로 시간은 OSRM table 1회 호출(myPos→시내, myPos→IC, myPos→서울거점),
+//  실패·3.5초 타임아웃이면 직선거리×1.3÷평균속도 (추정)으로 대신해요.
+const SEOUL_ICS=[
+  {n:'서창IC',lat:37.43288,lng:126.73847,hub:'사당'},
+  {n:'남동IC',lat:37.43163,lng:126.71030,hub:'사당'},
+  {n:'송도IC',lat:37.40513,lng:126.64978,hub:'사당'},
+  {n:'계양IC',lat:37.54295,lng:126.74916,hub:'마곡'},
+  {n:'부평IC',lat:37.52379,lng:126.72213,hub:'여의도'},
+  {n:'서인천IC',lat:37.52104,lng:126.68033,hub:'여의도'},
+  {n:'청라IC',lat:37.57025,lng:126.67060,hub:'마곡'}
+];
+const SEOUL_HUBS={
+  '사당':{n:'사당·강남',lat:37.476559,lng:126.981633},
+  '여의도':{n:'여의도·홍대',lat:37.52157,lng:126.92431},
+  '마곡':{n:'마곡·홍대',lat:37.56192,lng:126.82692}
+};
+const SEOUL_CITY_SPOTS=['주안역','구월 로데오','부평역·문화의거리'];   // 인천 시내 복귀 기준점(가장 가까운 곳)
+const SEOUL_DIFF_PEAK=25, SEOUL_DIFF_WEEK=10;     // 강한 귀로 피크 / 평일 심야 시간차 기준(분)
+const SEOUL_TO=3500, SEOUL_TTL=10*60000, SEOUL_FAIL_TTL=30000;
+let seoulOpen=false, seoulCache={}, seoulFail={}, seoulInFlight=null, seoulSeq=0;
+function seoulToggle(){seoulOpen=!seoulOpen;renderSeoul()}
+function seoulHour(){const s=SLOTS[SI[slot]];return s?parseInt(s.n,10):0}
+function seoulNearestCity(me){let b=null,bd=1e9;SEOUL_CITY_SPOTS.forEach(sp=>{const d=hav(me,SPOT_LL[sp]);if(d<bd){bd=d;b=sp}});return b}
+function seoulNearestIc(me){let b=null,bd=1e9;SEOUL_ICS.forEach(ic=>{const d=hav(me,[ic.lat,ic.lng]);if(d<bd){bd=d;b=ic}});return b}
+// 판정: 강한 귀로 피크(금·토 심야 22~02 또는 비·눈 21~02)와 평일 심야(22~02)로 나눠 시간차(diff=서울−시내)를 봐요
+function seoulVerdict(h,dm,rn,diff,citySpot){
+  const late=(h>=22||h<=2);
+  const strong=(dm==='peak'&&late)||(rn&&(h>=21||h<=2));
+  if(strong){
+    if(diff<=SEOUL_DIFF_PEAK)return {k:'go',badge:'🚀 쏴볼 만함',why:'백콜 기대값 높음 · 가스비 0원 (귀로 4~5만)'};
+    return {k:'half',badge:'⚖️ 반반',why:'피크지만 시내 복귀보다 많이 멈 · 콜 보고 결정'};
+  }
+  if(late&&diff<=SEOUL_DIFF_WEEK)return {k:'half',badge:'⚖️ 반반',why:'시간 비슷 · 귀로 콜 확률 반반, 통행료 비교'};
+  return {k:'back',badge:'↩️ 시내 복귀',why:'지금 가면 백콜 힘들어요 · '+citySpot+'로 복귀!'};
+}
+function seoulFetch(me,key,ic,citySpot){
+  const hub=SEOUL_HUBS[ic.hub],c0=SPOT_LL[citySpot];if(!hub||!c0)return;
+  if(seoulInFlight&&seoulInFlight.key===key)return;
+  const pts=[[+me[1],+me[0]],[c0[1],c0[0]],[ic.lng,ic.lat],[hub.lng,hub.lat]];
+  const coords=pts.map(c=>c[0].toFixed(6)+','+c[1].toFixed(6)).join(';');
+  const seq=++seoulSeq;
+  const ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+  const job={key:key,seq:seq,ctrl:ctrl};
+  if(seoulInFlight){try{seoulInFlight.ctrl&&seoulInFlight.ctrl.abort()}catch(e){}}
+  seoulInFlight=job;
+  const to=setTimeout(()=>{try{ctrl&&ctrl.abort()}catch(e){}},SEOUL_TO);
+  fetch(ROAD_API+coords+'?annotations=distance,duration',ctrl?{signal:ctrl.signal}:{}).then(res=>{
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    return res.json();
+  }).then(data=>{
+    if(seoulInFlight!==job)return;
+    const D=data&&data.distances,U=data&&data.durations;
+    if(!data||data.code!=='Ok'||!Array.isArray(D)||!Array.isArray(D[0])||!Array.isArray(U)||!Array.isArray(U[0]))throw new Error('OSRM '+(data&&data.code));
+    const ck=D[0][1],cm=U[0][1],sk=D[0][3],sm=U[0][3];
+    if(!(isFinite(ck)&&isFinite(cm)&&isFinite(sk)&&isFinite(sm)&&ck>0&&sk>0))throw new Error('OSRM empty');
+    seoulCache[key]={cityKm:ck/1000,cityMin:Math.max(1,Math.round(cm/60)),seoulKm:sk/1000,seoulMin:Math.max(1,Math.round(sm/60)),at:Date.now()};
+    delete seoulFail[key];
+    seoulInFlight=null;clearTimeout(to);
+    if(seoulOpen)renderSeoul();
+  }).catch(err=>{
+    clearTimeout(to);
+    if(seoulInFlight!==job)return;
+    seoulInFlight=null;
+    seoulFail[key]={at:Date.now()};
+    if(seoulOpen)renderSeoul();
+  });
+}
+function renderSeoul(){
+  const btn=document.getElementById('seoulBtn'),box=document.getElementById('seoulBox');
+  if(!btn||!box)return;
+  btn.classList.toggle('on',seoulOpen);
+  btn.setAttribute('aria-pressed',seoulOpen?'true':'false');
+  if(!seoulOpen){box.className='';box.innerHTML='';return;}
+  box.className='on';
+  const me=recPos();
+  if(!me){
+    box.innerHTML='<div class="sbnone">📍 내 위치를 먼저 눌러 주세요!</div><button type="button" class="sbgo" onclick="findNear()">📍 내 위치 잡기</button>';
+    return;
+  }
+  const citySpot=seoulNearestCity(me),ic=seoulNearestIc(me),hub=ic&&SEOUL_HUBS[ic.hub];
+  if(!ic||!hub){box.innerHTML='';return;}
+  const key=me[0].toFixed(3)+','+me[1].toFixed(3)+'|'+citySpot+'|'+ic.n;
+  const rc=(seoulCache[key]&&Date.now()-seoulCache[key].at<SEOUL_TTL)?seoulCache[key]:null;
+  const est=!rc;
+  let cityKm,cityMin,seoulKm,seoulMin;
+  if(rc){cityKm=rc.cityKm;cityMin=rc.cityMin;seoulKm=rc.seoulKm;seoulMin=rc.seoulMin;}
+  else{
+    cityKm=hav(me,SPOT_LL[citySpot])*1.3;cityMin=Math.max(1,Math.round(cityKm/spdF()*60));
+    seoulKm=hav(me,[hub.lat,hub.lng])*1.3;seoulMin=Math.max(1,Math.round(seoulKm/spdF()*60));
+  }
+  const v=seoulVerdict(seoulHour(),dayMode,rain,seoulMin-cityMin,citySpot);
+  const meta=DAYN[dayMode]+' · '+slotName()+(rain?' · ☔ 비·눈':'');
+  const estTag=est?' <em>(추정)</em>':'';
+  box.innerHTML='<div class="sbh"><span class="sbd '+v.k+'">'+v.badge+'</span><span class="sbmeta">'+esc(meta)+'</span></div>'
+    +'<div class="sbg2">'
+    +'<div class="sbc"><div class="sbl">'+esc(citySpot)+' 복귀</div><div class="sbv">'+cityMin+'분'+estTag+'<small>'+r1(cityKm)+'km</small></div></div>'
+    +'<div class="sbc"><div class="sbl">'+esc(ic.n)+' → '+esc(hub.n)+'</div><div class="sbv">'+seoulMin+'분'+estTag+'<small>'+r1(seoulKm)+'km</small></div></div>'
+    +'</div>'
+    +'<div class="sbw">'+esc(v.why)+'</div>'
+    +'<a class="sbgo" href="'+navUrlAt(ic.n+' 나들목',[ic.lat,ic.lng])+'" onclick="return navCheck(event)">🧭 '+esc(ic.n)+' 길 안내</a>'
+    +'<div class="sbf">OSRM 기준 (신호·과속카메라 미반영)</div>';
+  const f=seoulFail[key];
+  if(!rc&&(!f||Date.now()-f.at>=SEOUL_FAIL_TTL))seoulFetch(me,key,ic,citySpot);
+}
+
 // 좌표로 네이버지도 내비게이션(자동차 길안내) 바로 열기
 //  출발지(slat·slng·sname)는 선택 파라미터예요 — 빼면 네이버지도가 기기 현재 위치에서 출발해요.
 //  (네이버클라우드 「지도 앱 연동 URL Scheme」 경로 탐색 공통 파라미터: slat·slng는 선택, 기본값 사용자 현 위치)
@@ -3552,6 +3685,7 @@ function renderRoute(){
   document.getElementById('cards').innerHTML='';   // 2026-12-29 핫스팟 카드 제거(승열님 "지금핫한곳은 안필요할듯")
   ordPaint();   // 지도에서 눌러 담은 곳 · 지도 바로 아래 순서대로 안내 버튼
   renderMap();   // 실제 도로 지도(Leaflet)도 같이 갱신
+  if(seoulOpen)try{renderSeoul()}catch(e){}   // 🛣 서울 쏠까? 카드가 열려 있으면 시간·요일·비눈 바뀔 때 다시 계산
 }
 
 function render(){
