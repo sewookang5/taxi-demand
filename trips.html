@@ -331,12 +331,13 @@
     for(var ak in adj){var av=adj[ak];if(Math.floor(+ak/10000)!==curY||Math.floor(+ak/100)%100-1!==curM)continue;aFare+=av.diff;if(av.ok){aCnt+=av.cnt;aRide+=av.rideSec;aDead+=av.deadSec;aKm+=av.km}}
     var tn=n+aCnt,tfare=fare+aFare,tkm=km+aKm,tdur=dur+aRide,tdsum=dsum+aDead,tmn=mn+aCnt;
     var avg=tmn?Math.round(tdsum/tmn):null;
+    var avgRide=tn?Math.round(tdur/tn):null;
     var ratio=(tdur+tdsum)>0?Math.round(tdur/(tdur+tdsum)*100):null;   /* 실차율 = 실차시간 ÷ (실차시간 + 공차시간) */
     document.getElementById('sumHead').innerHTML='<b>'+curY+'년 '+(curM+1)+'월</b> 합계';
     document.getElementById('sum').innerHTML=
       '<div class="sc"><span class="k">총 건수</span><span class="v">'+tn.toLocaleString('ko-KR')+'<small>건</small></span></div>'
       +'<div class="sc hi"><span class="k">누적 예상 요금</span><span class="v">'+won(tfare)+'</span></div>'
-      +'<div class="sc"><span class="k">누적 예상 거리</span><span class="v">'+km1(tkm)+'<small>km</small></span></div>'
+      +'<div class="sc"><span class="k">평균 실차시간</span><span class="v">'+(avgRide!=null?durShort(avgRide):'-')+'</span>'+(tn?'<span class="k" style="margin-top:2px">총 '+durShort(tdur)+'</span>':'')+'</div>'
       +'<div class="sc"><span class="k">평균 예상 요금</span><span class="v">'+(tn?won(Math.round(tfare/tn/100)*100):'-')+'</span></div>'
       +'<div class="drow" id="deadRow">'
         +'<div class="hi"><span class="k">총 공차시간</span><span class="v">'+(tn?durShort(tdsum):'-')+'</span></div>'
