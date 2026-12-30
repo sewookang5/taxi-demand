@@ -142,7 +142,7 @@
   .nrbx .nrhead{margin:0 0 6px}
   /* 🗺️ 가까운 스팟 카드(#nearBox)만 컴팩트하게 — 글씨·칩·여백 축소로 아래 지도가 덜 밀리게 */
   #nearBox .nrbx{margin-top:6px;margin-bottom:6px;padding:6px 8px 5px;border-radius:10px}
-  #nearBox .nrbx .nrhead{margin:0 0 4px;font-size:11.5px;line-height:1.25}
+  #nearBox .nrbx .nrhead{margin:4px 0 0;font-size:11.5px;line-height:1.25}
   #nearBox .nrbx .nrhead small{display:inline;font-size:10px;margin-left:4px;margin-top:0}
   #nearBox .nrbx .sprow.arrsp{margin:0;gap:4px}
   #nearBox .nrbx .arrsp .spb{font-size:11px;padding:3px 6px;border-radius:7px;line-height:1.2}
@@ -1575,11 +1575,11 @@ function renderNear(){
   const foot=(rc?'눌러서 경로에 담기/빼기 · 도로 거리 기준(OSRM · 실시간 정체 미반영)':'눌러서 경로에 담기/빼기 · ※ 직선거리 기준 · 바다·다리 건너편은 실제 도로가 더 멀 수 있어요');
   // 경로에 담긴 스팟(ordIdx>=0)만 선택 표시 + 순번 배지(1 주안역 …) — 지도 위 노란 번호와 같은 순서
   el.innerHTML=`<div class="nrbx">`
-    +`<div class="nrhead">📍 가까운 스팟 <small>${far?'지금은 인천 밖으로 보여요 · ':''}가까운 3개 권역 통합 · 가까운 순</small></div>`
     +`<div class="sprow arrsp">`+spots.map(x=>{
         const t=tierOf(x.d),oi=ordIdx(x.sp),on=oi>=0;
         return `<button type="button" class="spb ${t}${on?' on':''}" aria-pressed="${on?'true':'false'}" onclick="nbPick('${jsq(x.sp)}')">${on?'<b class="nrn">'+(oi+1)+'</b>':''}${x.d>=5?'🔥':''}${x.sp}${x.mins!=null?'<small>'+x.mins+'분</small>':''}</button>`;
       }).join('')+`</div>`
+    +`<div class="nrhead">📍 가까운 스팟 <small>${far?'지금은 인천 밖으로 보여요 · ':''}가까운 3개 권역 통합 · 가까운 순</small></div>`
     +`<div class="arfoot">${foot}</div>`
     +`</div>`;
   // 직선거리로 먼저 그렸으면 도로 거리 조회를 뒤에서 한 번 — 같은 자리·같은 목록은 캐시로 건너뛰어요
