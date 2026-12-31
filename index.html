@@ -2169,7 +2169,7 @@ const HUBS=[
  ['서울 강남',37.4979,127.0276],['서울 역삼·선릉',37.5045,127.0490],['서울 잠실',37.5133,127.1001],['서울 고속터미널',37.5049,127.0049],['서울 사당',37.4765,126.9816],
  ['서울 여의도',37.5216,126.9243],['서울 영등포',37.5159,126.9078],['서울 목동·오목교',37.5246,126.8751],['서울 홍대·마포',37.5563,126.9236],
  ['서울 신촌·이대',37.5598,126.9424],['서울역',37.5547,126.9707],['서울 용산',37.5301,126.9648],['서울 구로·가산',37.4854,126.9015],['서울 강서·마곡',37.5600,126.8255],
- ['김포공항',37.5586,126.7945],['김포 풍무·사우',37.6008,126.7150],['김포 장기·운양',37.6455,126.6700],['김포 구래·마산',37.6454,126.6287],
+ ['김포공항',37.5586,126.7945],['김포 풍무·사우',37.6167,126.7247],['김포 장기·운양',37.6455,126.6700],['김포 구래·마산',37.6454,126.6287],   // 풍무·사우 중심 = 풍무역·사우역 사이(김포시 북변동) — 예전 좌표 37.6008,126.7150은 인천 검단신도시 아라동이라 시외가 인천으로 오판됨(2026-12-31)
  ['부천 상동·중동',37.5040,126.7600],['부천역',37.4845,126.7826],['부천 송내역',37.4876,126.7530],['부천 옥길·범박',37.4617,126.8153],
  ['광명 KTX',37.4163,126.8845],['광명 철산',37.4794,126.8689],
  ['시흥 은계·신천',37.4390,126.7868],['시흥 배곧',37.3724,126.7273],['시흥 정왕·시화',37.3430,126.7340],['안산 중앙',37.3166,126.8383],
@@ -2365,11 +2365,18 @@ function hubSpotList(h){return h?(HUB_SPOTS_N[hubNorm(h[0])]||null):null}
 //  · 2모드 버튼을 없애고 '내 위치'라는 사실 하나로만 판정합니다 (2026-12-13)
 //  · cxPrevPos = 📍 내 위치를 다시 잡는 동안 먼저 그릴 '마지막 좌표' — GPS 응답을 기다리지 않고 판정부터 그려요 (2026-12-15)
 let cxPrevPos=null;
+// 인천 안/밖 판정 — 근접 권역(areaOfPos)이 아니라 실제 인천 경계(tripInIncheon)로 봐요.
+//  부천역·송내역·상동·시흥 배곧처럼 경계 바로 밖이어도 부평·논현 8km 안이라 '인천'으로 오판하던 것 수정 (2026-12-31)
+function cxInIcn(lat,lng){
+  if(typeof tripInIncheon==='function')return tripInIncheon(lat,lng);
+  // 첫 스크립트 초기화(cxInit) 때는 아래 tripFareJs가 아직 안 읽혔을 수 있어 그때만 예전 근접 판정으로
+  const a=areaOfPos(lat,lng);return a.k!=='out';
+}
 function cxLoc(){
   const p=(myPos&&Date.now()-myPos.at<=HOP_MY_TTL)?myPos:cxPrevPos;
   if(p&&isFinite(p.lat)&&isFinite(p.lng)){
     const ll=[p.lat,p.lng],a=areaOfPos(ll[0],ll[1]);
-    return {ll,a,at:p.at,in:a.k==='out'?'out':'in',prev:p!==myPos};
+    return {ll,a,at:p.at,in:cxInIcn(ll[0],ll[1])?'in':'out',prev:p!==myPos};
   }
   return {ll:null,a:null,at:null,in:null};
 }
@@ -2506,7 +2513,14 @@ function cxJudgePlan(){
     :D.src==='calBand'?`달력 ${rngN} 전체 평균`
     :D.src==='calAll'?'달력 전체 실측 평균'
     :`기본값 ${won(CFG_DEF.hourly)}/시간`;
-  const A=areaOfPos(ref[0],ref[1]),inside=(A.k!=='out'&&N[A.k]);
+  // 인천 안/밖은 실제 인천 경계(cxInIcn)로 — 부천역·송내역·시흥·김포는 경계 밖이면 무조건 시외(inside=false)
+  const refIn=cxInIcn(ref[0],ref[1]);
+  let A=areaOfPos(ref[0],ref[1]);
+  if(refIn&&(!A.k||A.k==='out'||!N[A.k])){   // 인천 경계 안인데 8km 안에 권역 중심이 없으면 가장 가까운 권역으로
+    let bk='',bd=1e9;Object.keys(LL).forEach(k=>{const d=hav(ref,LL[k]);if(d<bd){bd=d;bk=k}});
+    A={k:bk,sp:null,d:bd};
+  }
+  const inside=refIn&&A.k!=='out'&&!!N[A.k];
   // ① 인천 쪽 자리 — 인천에 있으면 그 권역에서 손님이 서는 스팟, 아니면 가장 가까운 인천 권역 중심
   const topSpot=k=>(N[k].spots||[]).filter(s=>SPOT_LL[s])
     .map(s=>({nm:s,ll:SPOT_LL[s],km:cxKm(ref,SPOT_LL[s]),w:spotScore(k,s)}))
@@ -2805,7 +2819,7 @@ function cxGps(){
     if(st.calc)st.calc.judged=was?cxSig():'';
     cxCalc(true);
     const a=areaOfPos(myPos.lat,myPos.lng);
-    toast(a.k==='out'?'시외예요 — 내가 가는 지역을 넣으면 복귀와 시외 영업을 견줘요':`인천 ${N[a.k]?N[a.k].n:''} 부근이에요`);
+    toast(!cxInIcn(myPos.lat,myPos.lng)?'시외예요 — 내가 가는 지역을 넣으면 복귀와 시외 영업을 견줘요':`인천 ${N[a.k]?N[a.k].n:''} 부근이에요`);
   },err=>{
     cxGpsBusy=false;
     if(cxPrevPos)cxCalc(true);   // 마지막 위치 기준 표시는 그대로 남겨요
