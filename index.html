@@ -5604,6 +5604,42 @@ function tripOutFrac(lat0,lng0,lat1,lng1){
   for(var i=0;i<N;i++){var t=(i+0.5)/N;if(!tripInIncheon(lat0+(lat1-lat0)*t,lng0+(lng1-lng0)*t))n++;}
   return n/N;
 }
+// 하차 순간 OSRM 실제 도로 경로 1회 조회 — 성공하면 routes[0](distance m, geometry.coordinates)를 돌려주고, 3.5초 타임아웃·실패 시 null
+var TRIP_ROUTE_API='https://router.project-osrm.org/route/v1/driving/',TRIP_ROUTE_TO=3500;
+function tripFetchRoute(lat0,lng0,lat1,lng1,cb){
+  var url=TRIP_ROUTE_API+(+lng0).toFixed(6)+','+(+lat0).toFixed(6)+';'+(+lng1).toFixed(6)+','+(+lat1).toFixed(6)+'?overview=simplified&geometries=geojson';
+  var ctrl=(typeof AbortController!=='undefined')?new AbortController():null,done=false;
+  function end(v){if(done)return;done=true;clearTimeout(to);cb(v)}
+  var to=setTimeout(function(){try{ctrl&&ctrl.abort()}catch(e){}end(null)},TRIP_ROUTE_TO);
+  try{
+    fetch(url,ctrl?{signal:ctrl.signal}:{}).then(function(res){
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      return res.json();
+    }).then(function(data){
+      var rt=data&&data.code==='Ok'&&data.routes&&data.routes[0];
+      if(!rt||typeof rt.distance!=='number'||!(rt.distance>0))throw new Error('OSRM empty');
+      end(rt);
+    }).catch(function(){end(null)});
+  }catch(e){end(null)}
+}
+// 실제 도로 경로 좌표열([[lng,lat],...])을 약 200m 간격으로 따라가며 인천 경계 밖 구간 비율(0~1)을 구해요 (좌표가 모자라면 null → 직선 60등분 fallback)
+function tripOutFracRoute(coords){
+  if(!coords||coords.length<2)return null;
+  var cum=[0],i;
+  for(i=1;i<coords.length;i++){
+    var a=coords[i-1],b=coords[i];
+    cum.push(cum[i-1]+hav([a[1],a[0]],[b[1],b[0]]));
+  }
+  var tot=cum[cum.length-1];if(!(tot>0))return null;
+  var N=Math.max(60,Math.ceil(tot/0.2)),n=0,j=1;
+  for(i=0;i<N;i++){
+    var s=(i+0.5)/N*tot;
+    while(j<cum.length-1&&cum[j]<s)j++;
+    var seg=cum[j]-cum[j-1],t=seg>0?(s-cum[j-1])/seg:0,p=coords[j-1],q=coords[j];
+    if(!tripInIncheon(p[1]+(q[1]-p[1])*t,p[0]+(q[0]-p[0])*t))n++;
+  }
+  return n/N;
+}
 function tripNightRateAt(ms){
   var d=new Date(ms),h=d.getHours()+d.getMinutes()/60;
   if(h>=23||h<2)return 0.40;
@@ -5769,7 +5805,7 @@ function tripCalcFare(distKm,durSec,startMs,endMs,slowSec,slowDistKm,outFrac){
     busy=true;b.classList.add('busy');b.classList.remove('riding');b.textContent='📍 하차 위치 확인 중...';
     var endTime=Date.now(),done=false;
     function finish(lat,lng,how){
-      if(done)return;done=true;busy=false;
+      if(done)return;done=true;
       var straightKm=hav([s.startLat,s.startLng],[lat,lng]);
       var gpsKm=(s.gpsDistM||0)/1000;
       var useGps=gpsKm>=0.05&&gpsKm>=straightKm*0.98;      // GPS 누적거리가 직선거리보다 작거나 거의 없으면 직선×1.28을 써요
@@ -5777,21 +5813,33 @@ function tripCalcFare(distKm,durSec,startMs,endMs,slowSec,slowDistKm,outFrac){
       var durSec=Math.max(0,(endTime-s.startTime)/1000);
       var startIn=tripInIncheon(s.startLat,s.startLng),endIn=tripInIncheon(lat,lng);
       var outFrac=(startIn&&!endIn)?tripOutFrac(s.startLat,s.startLng,lat,lng):0;   // 인천 안→밖으로 나갈 때만 시계외 30% (시외→인천 귀로는 미적용)
-      var r=tripCalcFare(estKm,durSec,s.startTime,endTime,useGps?(s.slowSec||0):null,useGps?(s.slowDistM||0)/1000:0,outFrac);
-      var outPct=Math.round(outFrac*100);
-      var rec={id:'t'+endTime.toString(36)+Math.floor(Math.random()*46656).toString(36),
-        startTime:s.startTime,endTime:endTime,durationSec:Math.round(durSec),
-        startLat:+s.startLat.toFixed(6),startLng:+s.startLng.toFixed(6),endLat:+lat.toFixed(6),endLng:+lng.toFixed(6),
-        straightKm:Math.round(straightKm*100)/100,estKm:Math.round(estKm*100)/100,distSource:useGps?'gps':'straight',
-        estFare:r.fare,nightRate:r.nightRate,nightPct:Math.round(r.nightRate*100),
-        outAreaPct:outPct,outAreaKm:Math.round(estKm*outFrac*10)/10,outRate:r.outRate,
-        surchargeLabel:surchargeLabel(r.nightRate,outFrac,startIn,endIn),
-        endSource:how,savedAt:Date.now()};
-      if(how==='last')toast('하차 위치를 못 받아 마지막 GPS 위치로 계산했어요');
-      var h=lsGet(HK);if(!Array.isArray(h))h=[];
-      h.unshift(rec);lsSet(HK,h.slice(0,TRIP_FARE.keep));
-      act=null;stopWatch();stopTick();lsDel(AK);render();
-      showResult(rec,straightKm,useGps);
+      function save(distKm,frac,src){
+        busy=false;
+        var r=tripCalcFare(distKm,durSec,s.startTime,endTime,useGps?(s.slowSec||0):null,useGps?(s.slowDistM||0)/1000:0,frac);
+        var outPct=Math.round(frac*100);
+        var rec={id:'t'+endTime.toString(36)+Math.floor(Math.random()*46656).toString(36),
+          startTime:s.startTime,endTime:endTime,durationSec:Math.round(durSec),
+          startLat:+s.startLat.toFixed(6),startLng:+s.startLng.toFixed(6),endLat:+lat.toFixed(6),endLng:+lng.toFixed(6),
+          straightKm:Math.round(straightKm*100)/100,estKm:Math.round(distKm*100)/100,distSource:useGps?'gps':'straight',distSrc:src,
+          estFare:r.fare,nightRate:r.nightRate,nightPct:Math.round(r.nightRate*100),
+          outAreaPct:outPct,outAreaKm:Math.round(distKm*frac*10)/10,outRate:r.outRate,
+          surchargeLabel:surchargeLabel(r.nightRate,frac,startIn,endIn),
+          endSource:how,savedAt:Date.now()};
+        if(how==='last')toast('하차 위치를 못 받아 마지막 GPS 위치로 계산했어요');
+        var h=lsGet(HK);if(!Array.isArray(h))h=[];
+        h.unshift(rec);lsSet(HK,h.slice(0,TRIP_FARE.keep));
+        act=null;stopWatch();stopTick();lsDel(AK);render();
+        showResult(rec,straightKm,useGps);
+      }
+      if(straightKm<0.1){save(estKm,outFrac,'est');return}   // 너무 짧으면 OSRM 없이 기존 근사
+      busy=true;b.classList.add('busy');b.classList.remove('riding');b.textContent='🧮 계산 중...';
+      tripFetchRoute(s.startLat,s.startLng,lat,lng,function(rt){   // 도로 경로 1회 조회 (최대 3.5초)
+        if(rt){
+          var f=(startIn&&!endIn)?tripOutFracRoute(rt.geometry&&rt.geometry.coordinates):0;
+          if(f==null)f=outFrac;
+          save(rt.distance/1000,f,'osrm');
+        }else save(estKm,outFrac,'est');                          // 실패·타임아웃 → 즉시 직선×1.28 근사
+      });
     }
     function fallback(){if(s.lx!=null)finish(s.lx,s.ly,'last');else finish(s.startLat,s.startLng,'start')}
     if(!navigator.geolocation||!navigator.geolocation.getCurrentPosition){fallback();return}
@@ -5804,7 +5852,9 @@ function tripCalcFare(distKm,durSec,startMs,endMs,slowSec,slowDistKm,outFrac){
 
   function showResult(rec,straightKm,useGps){
     var o=document.getElementById('tripMdl');if(!o)return;
-    var distLine=useGps
+    var distLine=rec.distSrc==='osrm'
+      ?'도로 <b>'+km1(rec.estKm)+'km</b> <small>(직선 '+km1(straightKm)+'km)</small>'
+      :useGps
       ?'GPS <b>'+km1(rec.estKm)+'km</b> <small>(직선 '+km1(straightKm)+'km)</small>'
       :'직선 '+km1(straightKm)+'km → 예상 <b>'+km1(rec.estKm)+'km</b>';
     var surLabel=rec.surchargeLabel||(rec.nightPct>0?'심야 '+rec.nightPct+'%':'주간');
@@ -5818,7 +5868,7 @@ function tripCalcFare(distKm,durSec,startMs,endMs,slowSec,slowDistKm,outFrac){
       +'<div class="trow"><span class="k">예상 이동 거리</span><span class="v">'+distLine+'</span></div>'
       +surLine
       +'<div class="trfoot"><a class="trlink" href="./trips.html">기록 보기 →</a><button type="button" class="trbtn" id="tripClose">닫기</button></div>'
-      +'<p class="trnote">직선×1.28 근사 · 인천 중형 기준(4,800원/1.6km, 135m·33초당 100원) · 시계외 30%(인천 경계 밖) 반영 · 통행료 별도</p>'
+      +'<p class="trnote">'+(rec.distSrc==='osrm'?'도로 거리(OSRM)':'직선×1.28 근사')+' · 인천 중형 기준(4,800원/1.6km, 135m·33초당 100원) · 시계외 30%(인천 경계 밖) 반영 · 통행료 별도</p>'
       +'</div>';
     o.classList.add('on');
     function close(){o.classList.remove('on');o.innerHTML='';o.onclick=null}
