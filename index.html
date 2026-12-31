@@ -650,6 +650,7 @@
   .icnx .itm .itn{font-size:11px;font-weight:800;color:#9fc0e0;letter-spacing:.3px}
   .icnx .itm .itc{font-size:16px;font-weight:800;color:var(--tx);font-variant-numeric:tabular-nums;line-height:1.15}
   .icnx .itm .itd{font-size:10px;font-weight:700;color:#f0b37a;white-space:nowrap}
+  .icnx .itm .itx{display:block;margin-top:3px;font-size:10.5px;font-weight:700;color:#8fd0ff;line-height:1.25;white-space:nowrap;font-variant-numeric:tabular-nums}
   .icnx .itm .ibd{display:inline-flex;align-items:center;margin-top:5px;padding:2px 7px;border-radius:7px;border:1px solid;font-size:11.5px;font-weight:800;line-height:1.3;white-space:nowrap}
   .icnx .itm.wait{border-color:#2c6a45}
   .icnx .itm.wait .ibd{background:#16301f;border-color:var(--g);color:var(--g)}
@@ -3018,11 +3019,21 @@ const ICN_BANDS=[            // 6시간 합계 ÷ 6 → 시간당 편수(반올�
   {h0:18,h1:24,label:'18~24시',t1:15,t2:10}
 ];
 function icnBandAt(h){h=((h%24)+24)%24;return ICN_BANDS.find(b=>h>=b.h0&&h<b.h1)||ICN_BANDS[0]}
-function icnBadge(n){
+function icnTaxiN(t){const v=(t&&t.incheon!=null&&t.incheon!=='')?+t.incheon:NaN;return isFinite(v)?Math.round(v):null}
+// 2026-12-31 실시간 인천 대기 택시 수(t1/t2.incheon)가 있으면 2단계 ✅ 대기 / ↩️ 복귀 유지한 채 함께 판정:
+//   대기 ≤15대 & 도착 ≥12편 → ✅ 대기 · 대기 ≥35대 또는 도착 <12편 → ↩️ 복귀 · 그 외(16~34대)는 기존 도착 편수 기준(≥18편 ✅ 대기)
+function icnBadge(n,taxi){
+  const c=icnTaxiN(taxi);
+  if(c!=null){
+    if(c<=15&&n>=12)return {cls:'wait',badge:'✅ 대기',s:'대기',act:'인천 대기 '+c+'대(15대 이하) · 1~2시간 뒤 '+n+'편(12편 이상) → 번호표 1시간 버틸 기대값 OK'};
+    if(c>=35||n<12)return {cls:'go',badge:'↩️ 복귀',s:'복귀',act:(c>=35?'인천 대기 '+c+'대(35대 이상)':'1~2시간 뒤 '+n+'편(12편 미만)')+' · 1시간 날리지 말고 영종/인천대교 복귀'};
+  }
   if(n>=18)return {cls:'wait',badge:'✅ 대기',s:'대기',act:'1~2시간 뒤 입국 몰림(18편 이상) · 번호표 1시간 버틸 기대값 OK'};
   return {cls:'go',badge:'↩️ 복귀',s:'복귀',act:'1~2시간 뒤 뜸함(18편 미만) · 1시간 날리지 말고 영종/인천대교 복귀'};
 }
 let icnLive=null,icnFetching=false,icnAutoAt=0;   // icnLive = 마지막으로 읽은 icn-arrivals.json
+let icnTaxiBusy=false;                            // st.icnTaxi = 마지막으로 받은 실시간 인천공항 대기 택시(action=icnTaxi) — 메모리에만 둠
+try{if(st.icnTaxi)delete st.icnTaxi}catch(e){}    // 지난 세션에 저장됐을 수 있는 값은 안 씀
 function icnPad(n){return String(n).padStart(2,'0')}
 function icnHm(ms){const d=new Date(ms);return icnPad(d.getHours())+':'+icnPad(d.getMinutes())}
 function icnFreshAt(){
@@ -3055,17 +3066,52 @@ function icnStats(){
   return null;
 }
 function icnBtn(){return `<button type="button" class="ibtn" onclick="icnLiveNow()">${icnFetching?'⏳ 확인 중…':'🔄 실시간 판단'}</button>`}
-function icnBox(name,n,delay,live){
-  const j=icnBadge(n);
-  return `<div class="itm ${j.cls}"><div class="itl"><span class="itn">${name}</span><span class="itc">${n}편</span>${live?`<span class="itd">지연 ${delay}</span>`:''}</div><span class="ibd" title="${j.act}">${j.badge}</span></div>`;
+// 실시간 대기 택시 한 줄 — 예: '인천 대기 12대 · 약 15분' (waitMin 이 0/null 이면 '인천 대기 12대')
+function icnTaxiLine(taxi){
+  const c=icnTaxiN(taxi);if(c==null)return '';
+  const w=(taxi&&taxi.waitMin!=null&&taxi.waitMin!=='')?+taxi.waitMin:0;
+  return '인천 대기 '+c+'대'+(isFinite(w)&&w>0?' · 약 '+Math.round(w)+'분':'');
+}
+function icnTaxiHm(taxi){
+  const m=/(\d{1,2}):(\d{2})/.exec(String((taxi&&taxi.updatedAt)||''));
+  return m?(icnPad(+m[1])+':'+m[2]):icnHm(Date.now());
+}
+// 달력 동기화 주소(localStorage 'taxi-sync:url' — ?key=… 포함)의 Apps Script 웹앱에 action=icnTaxi 를 물어봐요
+function icnTaxiCfg(){
+  let u='';try{u=(localStorage.getItem('taxi-sync:url')||'').trim()}catch(e){}
+  if(!u)return null;
+  const m=/[?&]key=([^&#\s]+)/.exec(u);if(!m)return null;
+  const base=u.split(/[?#]/)[0];if(!/^https?:\/\//i.test(base))return null;
+  return {url:base+'?key='+m[1]+'&action=icnTaxi'};
+}
+// [🔄 실시간 판단]을 누를 때 도착 편수 조회와 병렬로 1회 — AbortController 3.5초 타임아웃, 실패·타임아웃·주소 없음은 조용히 무시
+function icnTaxiRun(){
+  if(icnTaxiBusy)return;
+  const cfg=icnTaxiCfg();
+  if(!cfg||typeof fetch!=='function'){if(st.icnTaxi){st.icnTaxi=null;icnPaint()}return}
+  icnTaxiBusy=true;
+  const ctl=(typeof AbortController==='function')?new AbortController():null;
+  const tm=ctl?setTimeout(()=>{try{ctl.abort()}catch(e){}},3500):null;
+  const end=()=>{if(tm)clearTimeout(tm);icnTaxiBusy=false;try{icnPaint()}catch(e){}};
+  try{
+    fetch(cfg.url,ctl?{cache:'no-store',signal:ctl.signal}:{cache:'no-store'})
+      .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+      .then(j=>{st.icnTaxi=(j&&j.ok&&(j.t1||j.t2))?j:null})
+      .catch(()=>{st.icnTaxi=null})
+      .then(end,end);
+  }catch(e){st.icnTaxi=null;end()}
+}
+function icnBox(name,n,delay,live,taxi){
+  const j=icnBadge(n,taxi),tx=icnTaxiLine(taxi);
+  return `<div class="itm ${j.cls}"><div class="itl"><span class="itn">${name}</span><span class="itc">${n}편</span>${live?`<span class="itd">지연 ${delay}</span>`:''}</div>${tx?`<span class="itx">${tx}</span>`:''}<span class="ibd" title="${j.act}">${j.badge}</span></div>`;
 }
 function icnHtml(h){
-  const s=icnStats();
+  const s=icnStats(),tx=st.icnTaxi,tnote=tx?' · 택시 실시간 · '+icnTaxiHm(tx):'';
   if(s){
-    return `<div class="icnx"><div class="ih"><span class="it">✈️ 인천공항 대기 판정</span><small>실시간 · ${icnHm(s.upd)}</small>${icnBtn()}</div><div class="igrid">${icnBox('T1',s.t1.n,s.t1.delay,1)}${icnBox('T2',s.t2.n,s.t2.delay,1)}</div><div class="ifn">1~2시간 뒤 도착 · 기본 대기 1시간 기준 · ${icnHm(s.upd)} 갱신</div></div>`;
+    return `<div class="icnx"><div class="ih"><span class="it">✈️ 인천공항 대기 판정</span><small>실시간 · ${icnHm(s.upd)}</small>${icnBtn()}</div><div class="igrid">${icnBox('T1',s.t1.n,s.t1.delay,1,tx&&tx.t1)}${icnBox('T2',s.t2.n,s.t2.delay,1,tx&&tx.t2)}</div><div class="ifn">1~2시간 뒤 도착 · 기본 대기 1시간 기준 · ${icnHm(s.upd)} 갱신${tnote}</div></div>`;
   }
   const b=icnBandAt((h==null?new Date().getHours():h)+1);   // 1~2시간 뒤 기준 → (지금 시각+1시) 구간
-  return `<div class="icnx"><div class="ih"><span class="it">✈️ 인천공항 대기 판정</span><small>1~2시간 뒤 ${b.label} (평균)</small>${icnBtn()}</div><div class="igrid">${icnBox('T1',b.t1,0,0)}${icnBox('T2',b.t2,0,0)}</div><div class="ifn">1~2시간 뒤 도착 · 기본 대기 1시간 기준 · ${ICN_AVG_NOTE}</div></div>`;
+  return `<div class="icnx"><div class="ih"><span class="it">✈️ 인천공항 대기 판정</span><small>1~2시간 뒤 ${b.label} (평균)</small>${icnBtn()}</div><div class="igrid">${icnBox('T1',b.t1,0,0,tx&&tx.t1)}${icnBox('T2',b.t2,0,0,tx&&tx.t2)}</div><div class="ifn">1~2시간 뒤 도착 · 기본 대기 1시간 기준 · ${ICN_AVG_NOTE}${tnote}</div></div>`;
 }
 function icnPaint(h){const el=document.getElementById('icnJudge');if(el)el.innerHTML=icnHtml(h)}
 // icn-arrivals.json 을 읽어 카드만 바로 다시 그림 — 페이지 이동 없음(silent=true 면 실패해도 조용히 평균 유지)
@@ -3077,9 +3123,14 @@ function icnFetch(silent){
     const s=icnStats();
     icnPaint();
     if(silent)return;
-    if(s)toast('✈️ T1 '+s.t1.n+'편('+icnBadge(s.t1.n).s+') · T2 '+s.t2.n+'편('+icnBadge(s.t2.n).s+')');
-    else if(ok)toast('✈️ 실시간 데이터가 오래됐어요(3시간 초과) · 평균 기준으로 보여요');
-    else toast('✈️ 실시간 데이터를 못 불러왔어요 · 평균 기준으로 보여요');
+    const say=()=>{
+      if(s)toast('✈️ T1 '+s.t1.n+'편('+icnBadge(s.t1.n,st.icnTaxi&&st.icnTaxi.t1).s+') · T2 '+s.t2.n+'편('+icnBadge(s.t2.n,st.icnTaxi&&st.icnTaxi.t2).s+')');
+      else if(ok)toast('✈️ 실시간 데이터가 오래됐어요(3시간 초과) · 평균 기준으로 보여요');
+      else toast('✈️ 실시간 데이터를 못 불러왔어요 · 평균 기준으로 보여요');
+    };
+    // 실시간 택시 조회가 아직이면 그 결과(최대 3.5초)까지 기다렸다가 판정이 맞는 안내를 띄워요
+    if(icnTaxiBusy&&s){let w=0;const iv=setInterval(()=>{w+=100;if(!icnTaxiBusy||w>=3700){clearInterval(iv);say()}},100)}
+    else say();
   };
   fetch(ICN_JSON+'?t='+Date.now(),{cache:'no-store'})
     .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
@@ -3089,7 +3140,7 @@ function icnFetch(silent){
       done(true);   // 읽기는 성공 — 오래됐으면 done 안에서 icnStats() 가 null 이라 '오래됐어요'로 안내
     }).catch(()=>{icnLive=null;done(false)});
 }
-function icnLiveNow(){icnFetch(false)}
+function icnLiveNow(){if(icnFetching)return;icnTaxiRun();icnFetch(false)}
 function icnAutoFetch(){       // 시외 탭을 열 때 1회 조용히 시도(1분 안에 이미 시도했으면 넘어감)
   if(icnFetching||Date.now()-icnAutoAt<60000)return;
   icnAutoAt=Date.now();icnFetch(true);
