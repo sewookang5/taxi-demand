@@ -3399,7 +3399,12 @@ const SEOUL_HUBS=[
   {k:'itaewon',n:'이태원',node:'이태원역',lat:37.534542,lng:126.994596}
 ];
 const SEOUL_CITY_SPOTS=['주안역','구월 로데오','부평역·문화의거리'];   // 인천 시내 복귀 기준점(가장 가까운 곳)
-const SEOUL_DIFF_PEAK=35, SEOUL_DIFF_WEEK=20;     // 강한 귀로 피크 / 평일 심야 시간차 기준(분)
+// 🛣 서울 쏠까? 왕복 동일 시간 기대수익 공식 상수 — 숫자만 바꾸면 판정이 바뀝니다
+const SEOUL_CITY_RATE={low:24000,mid:28000,peak:34000,rain:6000};   // 인천 시내 시간당 기대매출(원) — 한산 / 보통·평일 밤 / 금·토 피크 + 비·눈 가산
+const SEOUL_CITY_ADJ=5;                                             // OSRM 시내 도로시간 보정(신호·과속카메라) 분
+const SEOUL_BACK_FARE={night:{gangnam:48000,itaewon:48000,jongno:52000},day:{gangnam:42000,itaewon:42000,jongno:46000}};   // 귀로 요금(심야 22~04시 / 그 외)
+const SEOUL_FAIL_RATE=18000;                                        // 백콜 실패 시 서울 단거리 영업 보정(원/시간) — 낯선 서울 배회는 인천 시내보다 낮게
+const SEOUL_GO_WON=4000;                                            // 기대수익 차이 판정 문턱(원)
 const SEOUL_TO=3500, SEOUL_TTL=10*60000, SEOUL_FAIL_TTL=30000;
 let seoulOpen=false, seoulCache={}, seoulFail={}, seoulInFlight=null, seoulSeq=0, seoulSel=null, seoulLastK=null;
 function seoulToggle(){seoulOpen=!seoulOpen;if(!seoulOpen)seoulSel=null;seoulPaintBtn();renderSeoul()}
@@ -3426,42 +3431,36 @@ function seoulPick(k){seoulSel=(seoulLastK==='back'&&seoulSel===k)?null:k;render
 function seoulHour(){const s=SLOTS[SI[slot]];return s?parseInt(s.n,10):0}
 function seoulNearestCity(me){let b=null,bd=1e9;SEOUL_CITY_SPOTS.forEach(sp=>{const d=hav(me,SPOT_LL[sp]);if(d<bd){bd=d;b=sp}});return b}
 function seoulNearestIc(me){let b=null,bd=1e9;SEOUL_ICS.forEach(ic=>{const d=hav(me,[ic.lat,ic.lng]);if(d<bd){bd=d;b=ic}});return b}
-function seoulLate3(h){return h>=23||h<=2}   // 23~03시
-function seoulLate2(h){return h>=22||h<=2}   // 22~02시
-// 거점별 지금 시각 보너스 — score = bonus - hubMin*0.35 (오래 걸리는 곳은 자연스럽게 감점)
-function seoulBonus(k,h,peak){
-  if(k==='gangnam')return peak&&seoulLate3(h)?12:10;                 // 밤~새벽 귀로 수요 1위 (금·토 심야는 이태원 14 > 강남 12)
-  if(k==='jongno'){
-    if(!peak&&(h>=21||h===0))return 11;                               // 평일 21~00시 회식·직장인 귀로
-    if(peak&&seoulLate3(h))return 5;                                  // 금·토 23~03시
-    if(h>=1&&h<=2)return 4;                                           // 그 외 심야 01~03시
-    return 0;
-  }
-  if(k==='itaewon'){
-    if(peak&&seoulLate3(h))return 14;                                 // 금·토 심야 외국인·라운지 피크
-    if(!peak&&h>=21&&h<=22)return 2;                                  // 평일 밤 21~23시
-    return 0;
-  }
-  return 0;
+function seoulCityRate(dm,rn){
+  const base=SEOUL_CITY_RATE[dm==='quiet'?'low':dm==='peak'?'peak':'mid'];
+  return base+(rn?SEOUL_CITY_RATE.rain:0);
 }
-function seoulWhy(k,h,peak){
-  if(k==='gangnam')return '밤~새벽 귀로 수요 1위 · 안정적';
-  if(k==='jongno')return (!peak&&(h>=21||h===0))?'평일 회식·직장인 귀로 강함':'도심·을지로 귀로';
-  if(k==='itaewon')return (peak&&seoulLate3(h))?'금·토 심야 외국인·피크 강함':'평소엔 강남·종로 유리';
-  return '';
+// 백콜 성공 확률 — 거점·시각·요일(한산/보통/피크)·비·눈
+function seoulProb(k,h,dm,rn){
+  if(k==='gangnam')return ((dm==='peak'||rn)&&(h>=22||h<=2))?0.80:((h>=21||h<=3)?0.65:0.25);
+  if(k==='itaewon')return ((dm==='peak'||rn)&&(h>=23||h<=2))?0.84:((h>=21||h<=2)?0.50:0.15);
+  if(k==='jongno')return (dm!=='peak'&&(h>=21||h===0))?0.72:(((dm==='peak'||rn)&&(h>=22||h<=2))?0.70:0.22);
+  return 0.22;
 }
-// 전체 판정: 강한 귀로 피크(불금·토 22~02 또는 비·눈 21~02) diff≤35 🚀 / 평일 심야(22~02) diff≤20 ⚖️ / 그 외 ↩️
-function seoulVerdict(h,dm,rn,diff,citySpot){
-  const late=seoulLate2(h);
-  const strong=(dm==='peak'&&late)||(rn&&(h>=21||h<=2));
-  if(strong){
-    if(diff<=SEOUL_DIFF_PEAK)return {k:'go',badge:'🚀 쏴볼 만함',why:'지금 백콜 기대값 높음'};
-    return {k:'half',badge:'⚖️ 반반',why:'피크지만 시내 복귀보다 많이 멈 · 콜 보고 결정'};
-  }
-  if(late&&dm!=='peak'){
-    if(diff<=SEOUL_DIFF_WEEK)return {k:'half',badge:'⚖️ 반반',why:'시간 비슷 · 귀로 콜 확률 반반, 통행료 비교'};
-  }
-  return {k:'back',badge:'↩️ 시내 복귀',why:'지금 가면 백콜 힘들어요 · '+citySpot+'로 복귀!'};
+// 거점 하나의 왕복 동일 시간(T=hubMin×2) 기대수익 — 서울(백콜 기대) vs 인천 시내(영업 기대). 통행료는 아직 미확인이라 차감 없이 순수 매출 기대값
+function seoulHubCalc(k,hubMin,h,dm,rn,cityMin){
+  const cityMinAdj=cityMin+SEOUL_CITY_ADJ;                 // OSRM 시내 시간 + 신호·과속카메라 보정
+  const T=hubMin*2;                                        // 가는 시간 + 오는 시간(왕복 동일 시간)
+  const cityWorkMin=Math.max(0,T-cityMinAdj);
+  const cityExp=Math.round((cityWorkMin/60)*seoulCityRate(dm,rn));
+  const backFare=(h>=22||h<=4?SEOUL_BACK_FARE.night:SEOUL_BACK_FARE.day)[k]||42000;
+  const prob=seoulProb(k,h,dm,rn);
+  const failFare=Math.round((hubMin/60)*SEOUL_FAIL_RATE);
+  const seoulExp=Math.round(prob*backFare+(1-prob)*failFare);
+  return {T:T,cityMinAdj:cityMinAdj,cityWorkMin:cityWorkMin,cityExp:cityExp,backFare:backFare,prob:prob,failFare:failFare,seoulExp:seoulExp,diffWon:seoulExp-cityExp};
+}
+const seoulMan=w=>(Math.abs(w)/10000).toFixed(1);
+const seoulSignedMan=w=>(w>0?'+':w<0?'-':'')+seoulMan(w)+'만';
+// 기대수익 차이(diffWon = seoulExp - cityExp) 판정: +4000원 이상 🚀 / -4000원 초과 ⚖️ / 그 이하 ↩️
+function seoulVerdict(diffWon,citySpot){
+  if(diffWon>=SEOUL_GO_WON)return {k:'go',badge:'🚀 쏴볼 만함'};
+  if(diffWon>-SEOUL_GO_WON)return {k:'half',badge:'⚖️ 반반'};
+  return {k:'back',badge:'↩️ 시내 복귀'};
 }
 function seoulFetch(me,key,citySpot){
   const c0=SPOT_LL[citySpot];if(!c0)return;
@@ -3527,14 +3526,13 @@ function renderSeoul(){
     cityKm=hav(me,SPOT_LL[citySpot])*1.3;cityMin=Math.max(1,Math.round(cityKm/spdF()*60));
     hubs={};SEOUL_HUBS.forEach(h=>{const km=hav(me,[h.lat,h.lng])*1.3;hubs[h.k]={km:km,min:Math.max(1,Math.round(km/spdF()*60))}});
   }
-  const h=seoulHour(),peak=(dayMode==='peak');
+  const h=seoulHour();
   const rows=SEOUL_HUBS.map(hub=>{
-    const r={hub:hub,min:hubs[hub.k].min,km:hubs[hub.k].km,bonus:seoulBonus(hub.k,h,peak)};
-    r.score=r.bonus-r.min*0.35;r.why=seoulWhy(hub.k,h,peak);
-    return r;
-  });
-  let best=rows[0];rows.forEach(r=>{if(r.score>best.score+1e-9)best=r});
-  const v=seoulVerdict(h,dayMode,rain,best.min-cityMin,citySpot);
+    const c=seoulHubCalc(hub.k,hubs[hub.k].min,h,dayMode,rain,cityMin);
+    return {hub:hub,min:hubs[hub.k].min,km:hubs[hub.k].km,calc:c,diffWon:c.diffWon};
+  }).sort((a,b)=>b.diffWon-a.diffWon);                 // 기대수익 차이 큰 순서 — 1위가 기본 추천
+  const best=rows[0];
+  const v=seoulVerdict(best.diffWon,citySpot);
   seoulLastK=v.k;
   const isBack=(v.k==='back');                                           // ↩️ 시내 복귀 판정 — 시내 복귀를 기본으로, 서울 3곳은 참고(흐리게)
   const userPick=(seoulSel&&rows.some(r=>r.hub.k===seoulSel))?seoulSel:null;
@@ -3543,24 +3541,27 @@ function renderSeoul(){
   const meta=DAYN[dayMode]+' · '+slotName()+(rain?' · ☔ 비·눈':'');
   let rowsHtml='';
   rows.forEach(r=>{
-    const on=(r.hub.k===pickKey);
-    rowsHtml+='<button type="button" class="sbhub'+(on?' on':'')+'" data-hub="'+r.hub.k+'" title="'+esc(r.why)+'" onclick="seoulPick(\''+r.hub.k+'\')">'
+    const on=(r.hub.k===pickKey),c=r.calc;
+    const tip='기대수익 '+seoulSignedMan(c.diffWon)+' · 백콜 확률 약 '+Math.round(c.prob*100)+'%';
+    rowsHtml+='<button type="button" class="sbhub'+(on?' on':'')+'" data-hub="'+r.hub.k+'" title="'+esc(tip)+'" onclick="seoulPick(\''+r.hub.k+'\')">'
       +'<div class="sbhl1"><span class="sbhn">'+esc(r.hub.n)+'</span>'
       +(r===best?(isBack?'<span class="sbhr ref">참고</span>':'<span class="sbhr">⭐</span>'):'')
       +'</div>'
       +'<div class="sbht">'+r.min+'분</div>'
-      +'<div class="sbhk">'+r1(r.km)+'km'+(est?' <em>(추정)</em>':'')+'</div></button>';
+      +'<div class="sbhk">약 '+seoulMan(c.seoulExp)+'만'+(est?' <em>(추정)</em>':'')+'</div></button>';
   });
   const cityLl=SPOT_LL[citySpot];
   const cityBtn='<a class="sbgo" href="'+(cityLl?navUrlAt(citySpot,cityLl):'')+'" onclick="return navCheck(event)">🧭 '+esc(citySpot)+' 안내</a>';
   const hubBtn=pick?('<a class="sbgo" href="'+seoulNavUrl(pick.hub)+'" onclick="return navCheck(event)">🧭 '+esc(pick.hub.n)+' 안내</a>'):'';
   // ↩️ 시내 복귀(back)도 🚀 쏴볼 만함과 똑같은 1:1 구조 — 전용 강조 박스 없이 같은 비교 줄(.sbcmp)·3칸·이유(.sbw)·초록 안내 버튼
+  const dh=pick||best,c=dh.calc;                                                    // 비교 줄·이유 줄은 보고 있는 거점(선택 없으면 1위) 기준
   const head='<div class="sbh"><span class="sbd '+v.k+'">'+v.badge+'</span><span class="sbmeta">'+esc(meta)+'</span></div>';
-  const cmp='<div class="sbcmp"><span class="sbcl">'+esc(citySpot)+' 복귀 <b>'+cityMin+'분</b> <small>('+r1(cityKm)+'km)</small>'+(est?' <em>(추정)</em>':'')+'</span>'
+  const cmp='<div class="sbcmp"><span class="sbcl">'+esc(dh.hub.n)+' 왕복 <b>'+c.T+'분</b> 약 <b>'+seoulMan(c.seoulExp)+'만</b> vs '+esc(citySpot)+' <b>'+c.cityMinAdj+'분</b>+영업<b>'+c.cityWorkMin+'분</b> 약 <b>'+seoulMan(c.cityExp)+'만</b>'+(est?' <em>(추정)</em>':'')+'</span>'
     +'<span class="sbic">가까운 IC: <b>'+esc(ic.n)+'</b></span></div>';
+  const why='기대수익 '+seoulSignedMan(c.diffWon)+' · 백콜 확률 약 '+Math.round(c.prob*100)+'%';
   box.innerHTML=head+cmp
     +'<div class="sblist'+(isBack?' muted':'')+'">'+rowsHtml+'</div>'
-    +'<div class="sbw">'+esc(v.why)+'</div>'
+    +'<div class="sbw">'+esc(why)+'</div>'
     +(isBack?(pick?hubBtn:cityBtn):hubBtn);
   const f=seoulFail[key];
   if(!rc&&(!f||Date.now()-f.at>=SEOUL_FAIL_TTL))seoulFetch(me,key,citySpot);
