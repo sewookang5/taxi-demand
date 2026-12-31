@@ -497,6 +497,8 @@
   /* 🧭 시외 탭(2026-12-15): 입력 카드 하나 → [🧭 판단하기] → 결과 카드 하나 */
   .cxlbl{display:block;font-size:11.5px;font-weight:700;color:var(--sub);margin:8px 0 4px}
   .cxlbl small{display:block;font-weight:400;color:#71849a;font-size:10.5px;margin-top:1px;line-height:1.35}
+  .cxref{display:inline-flex;align-items:center;margin-left:5px;padding:1px 6px;border-radius:6px;border:1px solid #3d5268;background:#142230;color:#9fc0e0;font-size:10px;font-weight:700;line-height:1.45;white-space:nowrap;vertical-align:1px}
+  .cxref.dest{border-color:#2c6a45;background:#16301f;color:var(--g)}
   .cxsea.big input{font-size:16px;padding:11px 12px}
   .cxgo{display:block;width:100%;margin-top:10px;padding:15px 10px;min-height:54px;border:0;border-radius:11px;background:var(--g);color:#07210f;font-size:17px;font-weight:800;font-family:inherit;-webkit-tap-highlight-color:transparent}
   .cxgo:active{filter:brightness(.93)}
@@ -651,8 +653,6 @@
   .icnx .itm .ibd{display:inline-flex;align-items:center;margin-top:5px;padding:2px 7px;border-radius:7px;border:1px solid;font-size:11.5px;font-weight:800;line-height:1.3;white-space:nowrap}
   .icnx .itm.wait{border-color:#2c6a45}
   .icnx .itm.wait .ibd{background:#16301f;border-color:var(--g);color:var(--g)}
-  .icnx .itm.maybe{border-color:#6b5a1c}
-  .icnx .itm.maybe .ibd{background:#3a2f12;border-color:#8a7420;color:var(--ac)}
   .icnx .itm.go .ibd{background:#142230;border-color:#2f4b66;color:#8fb3d9}
   .icnx .ifn{margin-top:6px;font-size:10px;color:var(--sub);line-height:1.4;word-break:keep-all}
   .ord-bn{pointer-events:none}
@@ -748,9 +748,9 @@
       <div id="cxWhere" style="min-width:0"></div>
     </div>
     <label class="cxlbl" for="cxDestIn">내가 가는 지역<small>손님이 내려 줄 곳 — 이름을 치면 후보가 떠요</small></label>
-    <div class="cxsea big"><input id="cxDestIn" type="search" placeholder="예) 광명, 사당, 잠실, 홍대" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" oninput="cxDestInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();cxJudgeDo()}"></div>
+    <div class="cxsea big"><input id="cxDestIn" type="search" placeholder="예) 광명, 사당, 잠실, 홍대" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" oninput="cxDestInput()" onblur="cxDestBlur()" onkeydown="if(event.key==='Enter'){event.preventDefault();cxJudgeDo()}"></div>
     <div id="cxDestRes"></div>
-    <label class="cxlbl" for="cxHub">시외 영업 거점</label>
+    <label class="cxlbl" for="cxHub">시외 영업 거점 <span id="cxRefBadge" class="cxref" style="display:none"></span></label>
     <select id="cxHub" onchange="cxHubPick()"></select>
     <div class="cxrng"><span>기준 시간대</span><div class="seg" id="cxRngBar"><button type="button" class="segbtn" id="cxRngNight" onclick="cxRng('night')">🌙 밤 18~24</button><button type="button" class="segbtn" id="cxRngDawn" onclick="cxRng('dawn')">🌌 새벽 00~06</button></div></div>
     <label class="prelbl" id="cxPreWrap" style="display:none"><input type="checkbox" id="cxPre" onchange="cxPre(this.checked)"> 00시 출근 전 미리 출발 (가는 이동시간 제외)</label>
@@ -2473,15 +2473,17 @@ function cxBackAt(ll){
 }
 // 📍 내 위치 한 줄 — 인천인지 시외인지만 알려 줘요
 function cxWhereHtml(){
-  const L=cxLoc();
-  if(!L.ll)return `<div class="cxw">📍 <b>내 위치는 아직 몰라요</b> <small>📍 버튼을 누르거나, 내가 가는 지역만 넣어도 판단해요</small></div>`;
+  const L=cxLoc(),c=st.calc||{},d=(c.dest&&isFinite(c.dest.lat)&&isFinite(c.dest.lng))?c.dest:null;
+  // (2026-12-31) 2번(내가 가는 지역)이 있으면 그 곳이 판단 기준 — 위 줄에서도 한눈에 보이게
+  const ref=d?` <span class="cxref dest">🧭 판단 기준 ${esc(d.nm)}</span>`:'';
+  if(!L.ll)return `<div class="cxw">📍 <b>내 위치는 아직 몰라요</b> <small>📍 버튼을 누르거나, 내가 가는 지역만 넣어도 판단해요</small>${ref}</div>`;
   const t=hhmm(L.at);
   if(L.in==='out'){
     const nb=HUBS.map(h=>({h:h,d:havc(L.ll[0],L.ll[1],h[1],h[2])})).sort((a,b)=>a.d-b.d)[0];
-    return `<div class="cxw out">📍 <b>지금 시외</b>${nb?` · ${esc(nb.h[0])}${nb.d<1?' 부근':' '+r1(nb.d)+'km'}`:''} <small>${t} 확인</small></div>`;
+    return `<div class="cxw out">📍 <b>지금 시외</b>${nb?` · ${esc(nb.h[0])}${nb.d<1?' 부근':' '+r1(nb.d)+'km'}`:''} <small>${t} 확인</small>${ref}</div>`;
   }
   const nm=(L.a&&L.a.k!=='out'&&N[L.a.k])?N[L.a.k].n:'인천';
-  return `<div class="cxw in">📍 <b>지금 인천 · ${esc(nm)} 부근</b> <small>${t} 확인</small></div>`;
+  return `<div class="cxw in">📍 <b>지금 인천 · ${esc(nm)} 부근</b> <small>${t} 확인</small>${ref}</div>`;
 }
 function cxWherePaint(){const el=document.getElementById('cxWhere');if(el)el.innerHTML=cxWhereHtml()}
 // 입력 지문 — 이게 바뀌면 결과 카드는 '판단하기를 누르세요'로 돌아가요
@@ -2561,19 +2563,32 @@ function cxJudgePlan(){
     workDest:W.dest});
 }
 // [🧭 판단하기] — 입력을 그대로 믿고(치는 중인 이름이 있으면 첫 후보로) 판단해 카드를 그려요
+let cxJudgeIn=false;
 function cxJudgeDo(){
-  const c=st.calc=st.calc||{},el=document.getElementById('cxDestIn');
-  const q=el?String(el.value||'').trim():'';
-  c.badDest='';
-  c.flip='';   // 새로 판단할 때는 앱이 고른 쪽부터 보여 줘요
-  if(q&&(!c.dest||destNorm(c.dest.nm)!==destNorm(q))){
-    const hits=cxDestFind(q);
-    if(hits.length){cxDestSet(hits[0].nm,hits[0].ll[0],hits[0].ll[1],hits[0].hub);if(el)el.value=hits[0].nm;cxDestHitsClear();}
-    else{c.dest=null;c.badDest=q;}
-  }
-  c.judged=cxSig();save();
-  if(el&&el.blur)try{el.blur()}catch(e){}   // 키보드는 닫아 두고 결과만 봐요
-  cxCalc(true);   // 화면은 끌고 가지 않아요 — 결과 카드는 버튼 바로 아래에 있어요
+  if(cxJudgeIn)return;cxJudgeIn=true;
+  try{
+    const c=st.calc=st.calc||{},el=document.getElementById('cxDestIn');
+    const q=el?String(el.value||'').trim():'';
+    c.badDest='';
+    c.flip='';   // 새로 판단할 때는 앱이 고른 쪽부터 보여 줘요
+    if(q&&(!c.dest||destNorm(c.dest.nm)!==destNorm(q))){
+      const hits=cxDestFind(q);
+      if(hits.length){cxDestSet(hits[0].nm,hits[0].ll[0],hits[0].ll[1],hits[0].hub);if(el)el.value=hits[0].nm;cxDestHitsClear();}
+      else{c.dest=null;c.badDest=q;}
+    }
+    c.judged=cxSig();save();
+    if(el&&el.blur)try{el.blur()}catch(e){}   // 키보드는 닫아 두고 결과만 봐요
+    cxCalc(true);   // 화면은 끌고 가지 않아요 — 결과 카드는 버튼 바로 아래에 있어요
+  }finally{cxJudgeIn=false}
+}
+// (2026-12-31) 입력창에서 손을 떼면(blur) 이름이 덜 맞아도 첫 후보로 확정 — 이미 확정된 이름이면 아무것도 안 해요
+function cxDestBlur(){
+  const el=document.getElementById('cxDestIn');if(!el)return;
+  const q=String(el.value||'').trim();if(!q)return;
+  const c=st.calc||{},d=c.dest;
+  if(d&&destNorm(d.nm)===destNorm(q))return;
+  if(c.badDest&&c.badDest===q)return;
+  cxJudgeDo();
 }
 function cxIdleHtml(){
   const c=st.calc||{},L=cxLoc();
@@ -2682,13 +2697,22 @@ function cxDestMode(){
 }
 function cxDestInput(){
   const el=document.getElementById('cxDestIn');cxDestQ=((el&&el.value)||'').trim();
+  const c=st.calc=st.calc||{};
   if(!cxDestQ){   // 지우면 목적지 기준을 놓고 스팟·거점·📍 내 위치 기준으로 되돌아가요
     cxDestHits=[];
-    if(st.calc&&st.calc.dest){st.calc.dest=null;save();cxCalc(true)}
+    if(c.dest){const was=!!c.judged;c.dest=null;if(was)c.judged=cxSig();save();cxCalc(true)}
     cxDestPaint();return;
   }
-  if(st.calc&&st.calc.dest&&destNorm(st.calc.dest.nm)!==destNorm(cxDestQ)){st.calc.dest=null;save();cxCalc(true)}  // 고른 것과 다른 이름을 치면 기준을 놓아요
-  cxDestHits=cxDestFind(cxDestQ);cxDestPaint();
+  cxDestHits=cxDestFind(cxDestQ);
+  // (2026-12-31) 후보 칩을 누르기 전이라도 이름이 정확히 같으면 바로 2번(내가 가는 지역)을 기준으로 확정해요
+  const exact=cxDestHits.find(x=>destNorm(x.nm)===destNorm(cxDestQ));
+  if(exact){
+    const same=c.dest&&destNorm(c.dest.nm)===destNorm(exact.nm)&&c.dest.lat===exact.ll[0]&&c.dest.lng===exact.ll[1];
+    if(!same){cxDestSet(exact.nm,exact.ll[0],exact.ll[1],exact.hub);c.judged=cxSig();save();cxCalc(true)}
+  }else if(c.dest&&destNorm(c.dest.nm)!==destNorm(cxDestQ)){   // 고른 것과 다른 이름을 치면 기준을 놓아요
+    c.dest=null;save();cxCalc(true);
+  }
+  cxDestPaint();
 }
 function cxDestPaint(){
   const box=document.getElementById('cxDestRes');if(!box)return;
@@ -2810,6 +2834,14 @@ function cxHubInit(){
 // 시외 영업 거점 목록 — 내가 가는 지역(없으면 📍 내 위치) 기준 가까운 순으로 다시 늘어놓아요 (2026-12-21)
 //  목록만 바꾸고 고른 값(c.hub)은 그대로 둬요. 기준 위치가 없으면 원래 순서 그대로.
 let cxHubOrdKey='';
+// 3번(가고 싶은 곳) 라벨 옆 기준 배지 — 2번(내가 가는 지역)이 있으면 🧭 그 지역 기준, 없으면 📍 내 위치 기준(좌표 없으면 숨김)
+function cxRefBadgePaint(){
+  const el=document.getElementById('cxRefBadge');if(!el)return;
+  const c=st.calc||{},d=(c.dest&&isFinite(c.dest.lat)&&isFinite(c.dest.lng))?c.dest:null,L=cxLoc();
+  if(d){el.style.display='';el.className='cxref dest';el.textContent='🧭 '+d.nm+' 기준';}
+  else if(L.ll){el.style.display='';el.className='cxref';el.textContent='📍 내 위치 기준';}
+  else {el.style.display='none';el.textContent='';}
+}
 function cxHubFill(ref){
   const sel=document.getElementById('cxHub');if(!sel)return;
   const rows=ref?HUBS.map(h=>({h:h,km:cxKm(ref,[h[1],h[2]])})).sort((a,b)=>a.km-b.km||(a.h[0]<b.h[0]?-1:a.h[0]>b.h[0]?1:0)):HUBS.map(h=>({h:h,km:null}));
@@ -2959,7 +2991,7 @@ function calAutoLoad(){calSync(true);calFillFromJson()}
    T2 00~06 34→6/h, 06~12 53→9/h, 12~18 116→19/h, 18~24 61→10/h)이고,
    [🔄 실시간 판단]을 누르면 같은 저장소의 icn-arrivals.json(30분마다 GitHub Actions가 갱신 · 공공데이터포털
    인천공항 도착 정보)을 페이지 이동 없이 읽어 지금부터 1~2시간 뒤(60~120분 뒤) 도착 편수를 T1·T2 따로 세어
-   지연 편수와 배지를 다시 계산해요. 기준: 터미널별 ≥20편 ✅ 대기 추천 · 12~19편 ⚖️ 줄 보고 결정 · <12편 ↩️ 바로 복귀.
+   지연 편수와 배지를 다시 계산해요. 기준(2026-12-31 2단계 단순화): 터미널별 ≥18편 ✅ 대기 · <18편 ↩️ 복귀 (평균 기준도 같음).
    (공항 번호표 기본 대기 1시간을 감안해 '지금~1시간'이 아니라 1~2시간 뒤 도착 기준으로 판정하고,
    평균 기준도 지금 시각+1시간의 구간을 봐요.) 데이터가 없거나 3시간 넘게 오래됐으면 정직하게 '(평균)'으로 돌아갑니다. */
 const ICN_JSON='./icn-arrivals.json';
@@ -2973,9 +3005,8 @@ const ICN_BANDS=[            // 6시간 합계 ÷ 6 → 시간당 편수(반올�
 ];
 function icnBandAt(h){h=((h%24)+24)%24;return ICN_BANDS.find(b=>h>=b.h0&&h<b.h1)||ICN_BANDS[0]}
 function icnBadge(n){
-  if(n>=20)return {cls:'wait',badge:'✅ 대기 추천',s:'대기',act:'1~2시간 뒤 입국 몰림 · 번호표 1시간 버틸 기대값 OK'};
-  if(n>=12)return {cls:'maybe',badge:'⚖️ 줄 보고 결정',s:'줄',act:'1시간 대기 기회비용 비교 · 줄 길면 복귀'};
-  return {cls:'go',badge:'↩️ 바로 복귀',s:'복귀',act:'1~2시간 뒤 뜸함 · 1시간 날리지 말고 영종/인천대교 복귀'};
+  if(n>=18)return {cls:'wait',badge:'✅ 대기',s:'대기',act:'1~2시간 뒤 입국 몰림(18편 이상) · 번호표 1시간 버틸 기대값 OK'};
+  return {cls:'go',badge:'↩️ 복귀',s:'복귀',act:'1~2시간 뒤 뜸함(18편 미만) · 1시간 날리지 말고 영종/인천대교 복귀'};
 }
 let icnLive=null,icnFetching=false,icnAutoAt=0;   // icnLive = 마지막으로 읽은 icn-arrivals.json
 function icnPad(n){return String(n).padStart(2,'0')}
@@ -3088,9 +3119,9 @@ function cxModePaint(){
 // 결과 카드 하나만 그려요 — [판단하기]를 누른 뒤 입력이 그대로면 결론을, 바뀌었으면 '판단하기를 누르세요'를
 function cxCalc(noSave){
   const box=document.getElementById('cxRes');if(!box)return;
-  cxWherePaint();cxModePaint();cxRngPaint();
+  cxWherePaint();cxModePaint();cxRngPaint();cxRefBadgePaint();
   const c0=st.calc||{},d0=(c0.dest&&isFinite(c0.dest.lat)&&isFinite(c0.dest.lng))?c0.dest:null,L0=cxLoc();
-  cxHubFill(d0?[d0.lat,d0.lng]:L0.ll);   // 거점 목록은 내가 가는 지역/내 위치 기준 가까운 순
+  cxHubFill(d0?[d0.lat,d0.lng]:L0.ll);   // 거점 목록은 2번(내가 가는 지역) 1순위 / 없을 때만 📍 내 위치 기준 가까운 순
   const P=cxJudgePlan(),c=st.calc||{};
   box.innerHTML=(c.judged&&c.judged===cxSig())?cxResHtml(P):cxIdleHtml();
   cxSyncFields(P);
