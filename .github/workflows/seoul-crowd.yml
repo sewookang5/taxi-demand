@@ -1,0 +1,49 @@
+name: Update Seoul crowd (seoul-crowd.json)
+
+# '서울 쏠까?' 거점 3곳(강남역·이태원·종로) 실시간 인구 혼잡도를 15분마다 갱신합니다.
+# GitHub Repository Secrets 에 SEOUL_API_KEY (서울 열린데이터광장 무료 일반 인증키) 가 있어야 동작합니다.
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: seoul-crowd
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch Seoul real-time citydata population
+        env:
+          SEOUL_API_KEY: ${{ secrets.SEOUL_API_KEY }}
+        run: python3 scripts/fetch_seoul_crowd.py
+
+      - name: Commit seoul-crowd.json if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -f seoul-crowd.json ]; then
+            git add seoul-crowd.json
+          fi
+          if git diff --cached --quiet; then
+            echo "seoul-crowd.json: no changes"
+          else
+            git commit -m "chore: update seoul-crowd.json [skip ci]"
+            git push
+          fi
