@@ -3508,7 +3508,32 @@ const SEOUL_FAIL_RATE=18000;                                        // 백콜 �
 const SEOUL_GO_WON=4000;                                            // 기대수익 차이 판정 문턱(원)
 const SEOUL_TO=3500, SEOUL_TTL=10*60000, SEOUL_FAIL_TTL=30000;
 let seoulOpen=false, seoulCache={}, seoulFail={}, seoulInFlight=null, seoulSeq=0, seoulSel=null, seoulLastK=null;
-function seoulToggle(){seoulOpen=!seoulOpen;if(!seoulOpen)seoulSel=null;seoulPaintBtn();renderSeoul()}
+let seoulCrowd=null, seoulCrowdAt=0, seoulCrowdBusy=false;
+function seoulLoadCrowd(){
+  if(seoulCrowdBusy||Date.now()-seoulCrowdAt<5*60000)return;
+  seoulCrowdBusy=true;seoulCrowdAt=Date.now();
+  fetch('seoul-crowd.json?t='+Math.floor(Date.now()/60000)).then(r=>r.ok?r.json():null).then(d=>{
+    seoulCrowdBusy=false;
+    if(d&&d.hubs){seoulCrowd=d;if(seoulOpen)renderSeoul();}
+  }).catch(()=>{seoulCrowdBusy=false;});
+}
+function seoulCrowdLvl(k){
+  const r=seoulCrowd&&seoulCrowd.hubs&&seoulCrowd.hubs[k];
+  return (r&&r.congest_lvl)?r:null;
+}
+function seoulHolInfo(h){
+  if(typeof window._krHolName!=='function')return '';
+  const now=new Date();
+  const hn=window._krHolName(now.getFullYear(),now.getMonth()+1,now.getDate());
+  if(hn)return hn;
+  if(h<=4){
+    const prev=new Date(now.getTime()-86400000);
+    const pn=window._krHolName(prev.getFullYear(),prev.getMonth()+1,prev.getDate());
+    if(pn)return pn+' 밤';
+  }
+  return '';
+}
+function seoulToggle(){seoulOpen=!seoulOpen;if(!seoulOpen)seoulSel=null;if(seoulOpen)seoulLoadCrowd();seoulPaintBtn();renderSeoul()}
 // 버튼 표시: 외곽(시내 기준점 3km 초과)+IC 5km 이내일 때만 강조(.near-ic), 시내·IC 멀면 흐림(.dim)
 function seoulBtnInfo(){
   const me=recPos();
@@ -3628,38 +3653,41 @@ function renderSeoul(){
     hubs={};SEOUL_HUBS.forEach(h=>{const km=hav(me,[h.lat,h.lng])*1.3;hubs[h.k]={km:km,min:Math.max(1,Math.round(km/spdF()*60))}});
   }
   const h=seoulHour();
+  const hol=seoulHolInfo(h);
   const rows=SEOUL_HUBS.map(hub=>{
     const c=seoulHubCalc(hub.k,hubs[hub.k].min,h,dayMode,rain,cityMin);
     return {hub:hub,min:hubs[hub.k].min,km:hubs[hub.k].km,calc:c,diffWon:c.diffWon};
   }).sort((a,b)=>b.diffWon-a.diffWon);                 // 기대수익 차이 큰 순서 — 1위가 기본 추천
   const best=rows[0];
-  const v=seoulVerdict(best.diffWon,citySpot);
+  let v=seoulVerdict(best.diffWon,citySpot);
+  if(hol&&v.k!=='back')v={k:'back',badge:'↩️ 시내 복귀'};
   seoulLastK=v.k;
   const isBack=(v.k==='back');                                           // ↩️ 시내 복귀 판정 — 시내 복귀를 기본으로, 서울 3곳은 참고(흐리게)
   const userPick=(seoulSel&&rows.some(r=>r.hub.k===seoulSel))?seoulSel:null;
   const pickKey=isBack?userPick:(userPick||best.hub.k);
   const pick=rows.find(r=>r.hub.k===pickKey)||(isBack?null:best);
-  const meta=DAYN[dayMode]+' · '+slotName()+(rain?' · ☔ 비·눈':'');
+  const meta=DAYN[dayMode]+' · '+slotName()+(rain?' · ☔ 비·눈':'')+(hol?' · ⚠ '+hol:'');
   let rowsHtml='';
   rows.forEach(r=>{
-    const on=(r.hub.k===pickKey),c=r.calc;
+    const on=(r.hub.k===pickKey),c=r.calc,cr=seoulCrowdLvl(r.hub.k);
     const tip='기대수익 '+seoulSignedMan(c.diffWon)+' · 백콜 확률 약 '+Math.round(c.prob*100)+'%';
     rowsHtml+='<button type="button" class="sbhub'+(on?' on':'')+'" data-hub="'+r.hub.k+'" title="'+esc(tip)+'" onclick="seoulPick(\''+r.hub.k+'\')">'
       +'<div class="sbhl1"><span class="sbhn">'+esc(r.hub.n)+'</span>'
       +(r===best?(isBack?'<span class="sbhr ref">참고</span>':'<span class="sbhr">⭐</span>'):'')
       +'</div>'
       +'<div class="sbht">'+r.min+'분</div>'
-      +'<div class="sbhk">약 '+seoulMan(c.seoulExp)+'만'+(est?' <em>(추정)</em>':'')+'</div></button>';
+      +'<div class="sbhk">약 '+seoulMan(c.seoulExp)+'만'+(cr?' · '+esc(cr.congest_lvl):(est?' <em>(추정)</em>':''))+'</div></button>';
   });
   const cityLl=SPOT_LL[citySpot];
   const cityBtn='<a class="sbgo" href="'+(cityLl?navUrlAt(citySpot,cityLl):'')+'" onclick="return navCheck(event)">🧭 '+esc(citySpot)+' 안내</a>';
   const hubBtn=pick?('<a class="sbgo" href="'+seoulNavUrl(pick.hub)+'" onclick="return navCheck(event)">🧭 '+esc(pick.hub.n)+' 안내</a>'):'';
   // ↩️ 시내 복귀(back)도 🚀 쏴볼 만함과 똑같은 1:1 구조 — 전용 강조 박스 없이 같은 비교 줄(.sbcmp)·3칸·이유(.sbw)·초록 안내 버튼
-  const dh=pick||best,c=dh.calc;                                                    // 비교 줄·이유 줄은 보고 있는 거점(선택 없으면 1위) 기준
+  const dh=pick||best,c=dh.calc,dcr=seoulCrowdLvl(dh.hub.k);                                                    // 비교 줄·이유 줄은 보고 있는 거점(선택 없으면 1위) 기준
   const head='<div class="sbh"><span class="sbd '+v.k+'">'+v.badge+'</span><span class="sbmeta">'+esc(meta)+'</span></div>';
   const cmp='<div class="sbcmp"><span class="sbcl">'+esc(dh.hub.n)+' 왕복 <b>'+c.T+'분</b> 약 <b>'+seoulMan(c.seoulExp)+'만</b> vs '+esc(citySpot)+' <b>'+c.cityMinAdj+'분</b>+영업<b>'+c.cityWorkMin+'분</b> 약 <b>'+seoulMan(c.cityExp)+'만</b>'+(est?' <em>(추정)</em>':'')+'</span>'
     +'<span class="sbic">가까운 IC: <b>'+esc(ic.n)+'</b></span></div>';
-  const why='기대수익 '+seoulSignedMan(c.diffWon)+' · 백콜 확률 약 '+Math.round(c.prob*100)+'%';
+  const crowdTxt=dcr?(' · 실시간 '+dcr.congest_lvl+' ('+Math.round(dcr.ppltn_min/1000)+'천~'+Math.round(dcr.ppltn_max/1000)+'천명)'):'';
+  const why='기대수익 '+seoulSignedMan(c.diffWon)+' · 백콜 확률 약 '+Math.round(c.prob*100)+'%'+crowdTxt+(hol?' · '+hol+' 연휴 주의(시내 우선)':'');
   box.innerHTML=head+cmp
     +'<div class="sblist'+(isBack?' muted':'')+'">'+rowsHtml+'</div>'
     +'<div class="sbw">'+esc(why)+'</div>'
@@ -4027,6 +4055,7 @@ render();
   (function () { for (var _y in HOL) HOL_Y[_y.slice(0, 4)] = 1; })();
   function holKey(y, m, d) { return y + '-' + pad(m) + '-' + pad(d); }
   function holName(y, m, d) { return HOL[holKey(y, m, d)] || ''; }
+  window._krHolName = holName;
   /* 그 달 공휴일 날짜 (일요일 포함) */
   function holDays(y, m) {
     var n = new Date(y, m, 0).getDate(), out = [];
